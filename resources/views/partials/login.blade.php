@@ -1,34 +1,64 @@
 <!-- Login Modal -->
 <div class="modal login-modal" id="loginModal">
-    <div class="modal-content">
+    <div class="modal-content" role="dialog" aria-labelledby="loginTitle" aria-modal="true">
         <button class="close-btn close-modal" id="closeLoginModal" aria-label="Close">&times;</button>
-        <h2>LOGIN</h2>
-        <form action="{{ route('login') }}" method="POST" class="login-form">
+        <h2 id="loginTitle">{{ session('otp_pending') ? 'VERIFY CODE' : 'LOGIN' }}</h2>
+
+        {{-- Flash messages --}}
+        @if (session('status'))
+            <div class="alert alert-success" role="status">{{ session('status') }}</div>
+        @endif
+        @if (session('error'))
+            <div class="alert alert-error" role="alert">{{ session('error') }}</div>
+        @endif
+
+        {{-- Step 1: Credentials Form --}}
+        <form action="{{ route('login') }}" method="POST" class="login-form" id="credentialsForm" style="display: {{ session('otp_pending') ? 'none' : 'block' }};">
             @csrf
             <div class="form-group">
-                <input id="email" name="email" type="email" placeholder="Email Address" required>
+                <label class="sr-only" for="login_email">Email Address</label>
+                <input id="login_email" name="email" type="email" placeholder="Email Address" value="{{ old('email') }}" required autocomplete="username">
             </div>
             <div class="form-group password-group">
-                <input id="password" name="password" type="password" placeholder="Password" required>
-                <button type="button" class="toggle-password">
+                <label class="sr-only" for="login_password">Password</label>
+                <input id="login_password" name="password" type="password" placeholder="Password" required autocomplete="current-password">
+                <button type="button" class="toggle-password" aria-label="Toggle password visibility">
                     <i class="far fa-eye"></i>
                 </button>
             </div>
             <div class="form-options">
                 <label class="remember-me">
-                    <input type="checkbox" name="remember">
+                    <input type="checkbox" name="remember" {{ old('remember') ? 'checked' : '' }}>
                     <span class="checkmark"></span>
                     Remember me
                 </label>
                 <a href="{{ route('password.request') }}" class="forgot-password" id="forgotPassword">Forgot Password?</a>
             </div>
-            <button type="submit" class="submit-btn">Login</button>
+            <button type="submit" class="submit-btn">Continue</button>
             <p class="register-link">
                 Don't have an account? <a href="#" id="showRegister">REGISTER</a>
             </p>
         </form>
+
+        {{-- Step 2: OTP Verification Form --}}
+        <form action="{{ route('login.otp.verify') }}" method="POST" class="otp-form" id="otpForm" style="display: {{ session('otp_pending') ? 'block' : 'none' }};">
+            @csrf
+            <div class="form-group">
+                <label for="otp" class="sr-only">Enter 6-digit code</label>
+                <input id="otp" name="otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="Enter 6-digit code" required>
+            </div>
+            <div class="form-options" style="justify-content: center;">
+                <button type="submit" class="submit-btn">Verify</button>
+            </div>
+        </form>
+
+        <form action="{{ route('login.otp.resend') }}" method="POST" id="resendOtpForm" style="display: {{ session('otp_pending') ? 'block' : 'none' }}; text-align:center; margin-top:12px;">
+            @csrf
+            <button type="submit" class="link-btn" style="background:none; border:none; color:#1f7aec; cursor:pointer;">Resend code</button>
+        </form>
     </div>
 </div>
+
 <!-- Register Modal -->
 <div class="modal register-modal" id="registerModal">
     <div class="modal-content">
@@ -71,6 +101,9 @@
         const loginBtn = document.getElementById('loginBtn');
         const loginModal = document.getElementById('loginModal');
         const loginForm = document.querySelector('.login-form');
+        const otpForm = document.getElementById('otpForm');
+        const loginTitle = document.getElementById('loginTitle');
+
         const registerModal = document.getElementById('registerModal');
         const showRegister = document.getElementById('showRegister');
         const showLogin = document.getElementById('showLogin');
@@ -83,6 +116,13 @@
                 loginModal.classList.add('active');
             });
         }
+
+        // Auto-open modal if OTP step is pending
+        @if (session('otp_pending'))
+            loginModal.classList.add('active');
+            // Focus OTP input
+            setTimeout(() => { document.getElementById('otp')?.focus(); }, 50);
+        @endif
 
         // Modal switches
         if (showRegister) {
@@ -136,25 +176,29 @@
         });
 
         // Handle Remember Me
-        const rememberMe = loginForm.querySelector('input[name="remember"]');
+        const rememberMe = loginForm ? loginForm.querySelector('input[name="remember"]') : null;
 
         // Check if there's a saved email
-        const savedEmail = localStorage.getItem('rememberedEmail');
-        if (savedEmail) {
-            loginForm.querySelector('input[type="email"]').value = savedEmail;
-            rememberMe.checked = true;
+        if (rememberMe && loginForm) {
+            const savedEmail = localStorage.getItem('rememberedEmail');
+            if (savedEmail) {
+                const emailInput = loginForm.querySelector('input[type="email"]');
+                if (emailInput) emailInput.value = savedEmail;
+                rememberMe.checked = true;
+            }
         }
 
         // Handle login submission
-        rememberMe.addEventListener('change', () => {
-            const email = loginForm.querySelector('input[name="email"]').value;
-            if (rememberMe.checked) {
-                localStorage.setItem('rememberedEmail', email);
-            } else {
-                localStorage.removeItem('rememberedEmail');
-            }
-
-        });
+        if (rememberMe && loginForm) {
+            rememberMe.addEventListener('change', () => {
+                const email = loginForm.querySelector('input[name="email"]').value;
+                if (rememberMe.checked) {
+                    localStorage.setItem('rememberedEmail', email);
+                } else {
+                    localStorage.removeItem('rememberedEmail');
+                }
+            });
+        }
 
         // Handle Forgot Password
         const forgotPassword = document.getElementById('forgotPassword');
