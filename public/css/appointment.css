@@ -1,0 +1,110 @@
+/* Appointment Modal Styles */
+.modal.appointment-modal {
+    display: none;
+    position: fixed;
+    z-index: 1200;
+    left: 0;
+    top: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(30, 30, 30, 0.45);
+    align-items: center;
+    justify-content: center;
+}
+
+.modal.appointment-modal.active {
+    display: flex;
+}
+
+.appointment-modal .modal-content {
+    background: #fff;
+    border-radius: 18px;
+    padding: 1.2rem;
+    width: 100%;
+    max-width: 340px;
+    position: relative;
+}
+
+.service-type-tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    justify-content: center;
+}
+
+.service-tab {
+    padding: 0.5rem 1.2rem;
+    border: 2px solid var(--primary-color, #67a980);
+    border-radius: 20px;
+    background: transparent;
+    color: var(--primary-color, #67a980);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.service-tab.active {
+    background:  var(--secondary-color, #e5a853);
+    color: #fff;
+    border-color: transparent;
+}
+
+.service-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+}
+
+.datetime-group {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.datetime-group input {
+    flex: 1;
+}
+
+.form-row {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.form-group {
+    flex: 1;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.3rem;
+    font-size: 0.9rem;
+    color: #555;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 0.9rem;
+}
+
+.duration-note {
+    color: #e5a853;
+    font-size: 0.8rem;
+}
+
+.submit-btn {
+    background: var(--primary-color, #67a980);
+    color: #fff;
+    padding: 0.7rem;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.submit-btn:hover {
+    background:var(--secondary-color, #e5a853);
+}

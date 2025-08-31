@@ -1,0 +1,115 @@
+.services-container {
+    max-width: 500px;
+    margin: 0 auto;
+    padding: 1rem;
+}
+
+.services-header {
+    text-align: center;
+    margin-bottom: 3rem;
+    background: #f4811e;
+    color: white;
+    padding: 1.5rem;
+    border-radius: 8px;
+}
+
+.services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 1rem;
+    padding: 1rem;
+}
+
+.service-card {
+    background: rgb(212, 211, 211);
+    border-radius: 8px;
+    padding: 1rem;
+    position: relative;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    transition: transform 0.3s ease;
+}
+
+.service-card:hover {
+    transform: translateY(-5px);
+}
+
+.service-image {
+    width: 100%;
+    height: 150px; /* Reduced from 200px */
+    object-fit: cover;
+    border-radius: 6px;
+    margin-bottom: 0.75rem;
+}
+
+.service-duration {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 15px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    background-color: rgba(244, 129, 30, 0.1);
+    color: #f4811e;
+}
+
+.service-title {
+    color: #333;
+    font-size: 1.1rem; /* Reduced from 1.25rem */
+    margin-bottom: 0.5rem;
+    font-weight: 350;
+    font-family: playfair, serif; /* Use Playfair Display font */
+}
+
+.service-description {
+    color: #666;
+    margin-bottom: 1rem;
+    line-height: 1.4;
+    font-size: 0.9rem; /* Added smaller font size */
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-family: playfair, serif; /* Use Playfair Display font */
+}
+
+.book-service-btn {
+    width: 100%;
+    background: #f4811e;
+    color: white;
+    border: none;
+    padding: 0.6rem; /* Reduced from 0.75rem */
+    border-radius: 6px;
+    font-weight: 500;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+
+.book-service-btn:hover {
+    background: #e67300;
+}
+
+/* Responsive breakpoints */
+@media (min-width: 1200px) {
+    .services-grid {
+        grid-template-columns: repeat(4, 1fr); /* Show 4 cards per row on large screens */
+    }
+}
+
+@media (max-width: 1199px) and (min-width: 768px) {
+    .services-grid {
+        grid-template-columns: repeat(3, 1fr); /* Show 3 cards per row on medium screens */
+    }
+}
+
+@media (max-width: 767px) {
+    .services-grid {
+        grid-template-columns: repeat(2, 1fr); /* Show 2 cards per row on small screens */
+    }
+}
+
+@media (max-width: 480px) {
+    .services-grid {
+        grid-template-columns: 1fr; /* Show 1 card per row on very small screens */
+    }
+}
