@@ -1,218 +1,184 @@
-<!DOCTYPE html>
-<html lang="en">
+@extends('admin.layouts.app')
 
-<head>
-    <meta charset="UTF-8">
-    <title>J4WIN Dashboard</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'poppins', serif;
-            background: #f6fafd;
-        }
+@php
+    $activeRoute = 'admin.reports';
+@endphp
 
-        .sidebar-link.active {
-            background: #ff6b35;
-            color: #fff;
-            font-family: 'times new roman', serif;
-        }
-
-        .sidebar-link {
-            transition: background 0.2s, color 0.2s;
-        }
-
-        .card {
-            background: #eafaf3;
-            border-radius: 16px;
-            box-shadow: 0 2px 8px #0001;
-        }
-
-        .card-header {
-            font-weight: 600;
-        }
-
-        .card-metric {
-            font-size: 1.5rem;
-            font-weight: bold;
-        }
-
-        .card-sub {
-            color: #888;
-            font-size: 0.95rem;
-        }
-
-        .divider {
-            border-bottom: 1px solid #e5e7eb;
-            margin: 12px 0;
-        }
-    </style>
-</head>
-
-<body>
-    <div class="flex min-h-screen">
-        <!-- Sidebar -->
-        <aside class="w-64 bg-white shadow flex flex-col py-6 px-4">
-            <div class="mb-8">
-                <span class="text-2xl font-bold text-[#222]">J4WIN Dashboard</span>
+@section('content')
+    <!-- Reports Content -->
+    <div class="space-y-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-2xl font-bold text-gray-900 mb-2">Reports & Analytics</h2>
+                <p class="text-gray-600">View comprehensive business insights and performance metrics</p>
             </div>
-            <nav class="flex-1">
-                <ul class="space-y-2">
-                    <li><a href="admin-dashboard" class="sidebar-link  flex items-center px-4 py-2 rounded"><i
-                                class="fas fa-home mr-2"></i>Dashboard</a></li>
-                    <li><a href="admin-appointment" class="sidebar-link flex items-center px-4 py-2 rounded"><i
-                                class="fas fa-calendar-check mr-2"></i>Appointments</a></li>
-                    <li><a href="admin-dservice" class="sidebar-link flex items-center px-4 py-2 rounded"><i
-                                class="fas fa-concierge-bell mr-2"></i>Services</a></li>
-                    <li><a href="admin-therapist" class="sidebar-link flex items-center px-4 py-2 rounded"><i
-                                class="fas fa-user-md mr-2"></i>Therapists</a></li>
-                    <li><a href="admin-reports" class="sidebar-link active flex items-center px-4 py-2 rounded"><i
-                                class="fas fa-chart-bar mr-2"></i>Reports</a></li>
-                    <li><a href="admin-historylogs" class="sidebar-link flex items-center px-4 py-2 rounded"><i
-                                class="fas fa-history mr-2"></i>History Logs</a></li>
-                    <li><a href="admin-backup&restore" class="sidebar-link flex items-center px-4 py-2 rounded"><i
-                                class="fas fa-database mr-2"></i>Backup & Restore</a></li>
-                    <li><a href="homepage" class="sidebar-link flex items-center px-4 py-2 rounded"><i
-                                class="fas fa-sign-out-alt mr-2"></i>Logout</a></li>
-                </ul>
-            </nav>
-        </aside>
-        <!-- Main Content -->
-        <main class="flex-1 px-8 py-6">
-            <!-- Header -->
-            <div class="flex items-center justify-between mb-6">
-                <div>
-                    <div class="flex items-center space-x-3">
-                        <img src="../images/icon-logo/Group-Logo.png" alt="J4WIN MASSAGE" class="h-8 inline-block mr-2"
-                            style="align-items: center;">
+            <div class="flex items-center space-x-4">
+                <div class="flex items-center text-sm text-gray-600">
+                    <i class="fas fa-calendar mr-2"></i>
+                    <span>Last 6 months</span>
+                </div>
+                <button class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">
+                    <i class="fas fa-download mr-2"></i>Export Report
+                </button>
+            </div>
+        </div>
+
+        <!-- Key Metrics Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="card p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <span class="text-sm font-medium text-gray-600">Total Revenue</span>
+                    <i class="fas fa-dollar-sign text-2xl text-green-500"></i>
+                </div>
+                <div class="text-3xl font-bold text-gray-900 mb-2">₱97,100</div>
+                <div class="text-sm text-green-600">+12.5% from last period</div>
+            </div>
+
+            <div class="card p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <span class="text-sm font-medium text-gray-600">Total Appointments</span>
+                    <i class="fas fa-calendar-check text-2xl text-blue-500"></i>
+                </div>
+                <div class="text-3xl font-bold text-gray-900 mb-2">1,305</div>
+                <div class="text-sm text-green-600">+8.2% from last period</div>
+            </div>
+
+            <div class="card p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <span class="text-sm font-medium text-gray-600">Average Rating</span>
+                    <i class="fas fa-star text-2xl text-yellow-500"></i>
+                </div>
+                <div class="text-3xl font-bold text-gray-900 mb-2">4.8/5.0</div>
+                <div class="text-sm text-green-600">+0.3 from last period</div>
+            </div>
+
+            <div class="card p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <span class="text-sm font-medium text-gray-600">New Clients</span>
+                    <i class="fas fa-users text-2xl text-purple-500"></i>
+                </div>
+                <div class="text-3xl font-bold text-gray-900 mb-2">286</div>
+                <div class="text-sm text-green-600">+15.3% from last period</div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Revenue Overview -->
+            <div class="card p-6">
+                <h3 class="text-lg font-semibold mb-4">Revenue Overview</h3>
+                <div class="h-64 flex items-center justify-center bg-gray-50 rounded-lg">
+                    <div class="text-center">
+                        <i class="fas fa-chart-line text-4xl text-gray-400 mb-2"></i>
+                        <p class="text-gray-500">Revenue Chart</p>
+                        <p class="text-sm text-gray-400">Chart visualization would go here</p>
                     </div>
                 </div>
-                <div class="flex items-center space-x-3">
-                    <div class="flex items-center bg-[#f3f6fa] px-3 py-2 rounded-full">
-                        <div
-                            class="bg-[#67a980] text-white rounded-full w-8 h-8 flex items-center justify-center font-bold mr-2">
-                            AS</div>
-                        <div>
-                            <div class="text-sm font-semibold">Admin Staff</div>
-                            <div class="text-xs text-gray-500">admin@j4winmassage.com</div>
+            </div>
+
+            <!-- Service Distribution -->
+            <div class="card p-6">
+                <h3 class="text-lg font-semibold mb-4">Service Distribution</h3>
+                <div class="h-64 flex items-center justify-center bg-gray-50 rounded-lg">
+                    <div class="text-center">
+                        <i class="fas fa-chart-pie text-4xl text-gray-400 mb-2"></i>
+                        <p class="text-gray-500">Service Distribution Chart</p>
+                        <p class="text-sm text-gray-400">Pie chart visualization would go here</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detailed Reports -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Monthly Performance -->
+            <div class="card p-6">
+                <h3 class="text-lg font-semibold mb-4">Monthly Performance</h3>
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-600">January 2025</span>
+                        <div class="flex items-center space-x-4">
+                            <span class="text-sm font-medium">₱18,500</span>
+                            <span class="text-xs text-green-600">+5.2%</span>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-600">December 2024</span>
+                        <div class="flex items-center space-x-4">
+                            <span class="text-sm font-medium">₱17,200</span>
+                            <span class="text-xs text-green-600">+3.8%</span>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-600">November 2024</span>
+                        <div class="flex items-center space-x-4">
+                            <span class="text-sm font-medium">₱16,800</span>
+                            <span class="text-xs text-red-600">-2.1%</span>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-600">October 2024</span>
+                        <div class="flex items-center space-x-4">
+                            <span class="text-sm font-medium">₱17,100</span>
+                            <span class="text-xs text-green-600">+7.3%</span>
                         </div>
                     </div>
                 </div>
             </div>
-            <!-- Reports & Analytics Hero Section -->
-            <div class="bg-[#eafaf3] rounded-2xl p-6 shadow mb-8">
-                <div class="flex flex-wrap items-center justify-between mb-6 gap-2">
-                    <h2 class="text-2xl font-semibold text-[#ff6b35]">Reports & Analytics</h2>
-                    <div class="flex items-center gap-3">
-                        <span class="flex items-center text-gray-500 text-sm"><i
-                                class="fas fa-calendar-alt mr-2"></i>Last 6 months</span>
-                        <button
-                            class="bg-[#ff6b35] text-white px-5 py-2 rounded font-semibold hover:bg-[#e5a853] transition flex items-center gap-2">
-                            <i class="fas fa-download"></i> Export Report
-                        </button>
+
+            <!-- Top Performing Services -->
+            <div class="card p-6">
+                <h3 class="text-lg font-semibold mb-4">Top Performing Services</h3>
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-600">Combination Massage</span>
+                        <div class="flex items-center space-x-4">
+                            <span class="text-sm font-medium">156 bookings</span>
+                            <span class="text-xs text-green-600">+12%</span>
+                        </div>
                     </div>
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
-                    <!-- Revenue Overview Chart -->
-                    <div>
-                        <div class="font-semibold text-gray-700 mb-2">Revenue Overview</div>
-                        <canvas id="revenueChart" height="180"></canvas>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-600">Deep Tissue Massage</span>
+                        <div class="flex items-center space-x-4">
+                            <span class="text-sm font-medium">134 bookings</span>
+                            <span class="text-xs text-green-600">+8%</span>
+                        </div>
                     </div>
-                    <!-- Service Distribution Chart -->
-                    <div>
-                        <div class="font-semibold text-gray-700 mb-2">Service Distribution</div>
-                        <canvas id="serviceChart" height="180"></canvas>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-600">Swedish Massage</span>
+                        <div class="flex items-center space-x-4">
+                            <span class="text-sm font-medium">128 bookings</span>
+                            <span class="text-xs text-green-600">+5%</span>
+                        </div>
                     </div>
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-                    <div class="bg-white rounded-xl p-5 shadow flex flex-col items-start">
-                        <div class="text-xs text-gray-500 mb-1">Total Revenue</div>
-                        <div class="text-2xl font-bold text-[#222] mb-1">₱97,100</div>
-                        <div class="text-xs text-green-600 font-semibold">+12.5% from last period</div>
-                    </div>
-                    <div class="bg-white rounded-xl p-5 shadow flex flex-col items-start">
-                        <div class="text-xs text-gray-500 mb-1">Total Appointments</div>
-                        <div class="text-2xl font-bold text-[#222] mb-1">1,305</div>
-                        <div class="text-xs text-green-600 font-semibold">+8.2% from last period</div>
-                    </div>
-                    <div class="bg-white rounded-xl p-5 shadow flex flex-col items-start">
-                        <div class="text-xs text-gray-500 mb-1">Average Rating</div>
-                        <div class="text-2xl font-bold text-[#222] mb-1">4.8/5.0</div>
-                        <div class="text-xs text-green-600 font-semibold">+0.3 from last period</div>
-                    </div>
-                    <div class="bg-white rounded-xl p-5 shadow flex flex-col items-start">
-                        <div class="text-xs text-gray-500 mb-1">New Clients</div>
-                        <div class="text-2xl font-bold text-[#222] mb-1">286</div>
-                        <div class="text-xs text-green-600 font-semibold">+15.3% from last period</div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-600">Hot Stone Therapy</span>
+                        <div class="flex items-center space-x-4">
+                            <span class="text-sm font-medium">98 bookings</span>
+                            <span class="text-xs text-red-600">-3%</span>
+                        </div>
                     </div>
                 </div>
             </div>
-            <!-- Chart.js CDN -->
-            <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-            <script>
-                // Revenue Overview Line Chart
-                const revenueCtx = document.getElementById('revenueChart').getContext('2d');
-                new Chart(revenueCtx, {
-                    type: 'line',
-                    data: {
-                        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
-                        datasets: [{
-                            label: 'Revenue',
-                            data: [12000, 13500, 15000, 16000, 17500, 19700],
-                            borderColor: '#4f46e5',
-                            backgroundColor: 'rgba(79,70,229,0.08)',
-                            pointBackgroundColor: '#ff6b35',
-                            pointBorderColor: '#ff6b35',
-                            tension: 0.3,
-                            fill: false
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        plugins: { legend: { display: false } },
-                        scales: {
-                            y: { beginAtZero: true }
-                        }
-                    }
-                });
+        </div>
 
-                // Service Distribution Bar Chart
-                const serviceCtx = document.getElementById('serviceChart').getContext('2d');
-                new Chart(serviceCtx, {
-                    type: 'bar',
-                    data: {
-                        labels: ['Swedish', 'Deep Tissue', 'Hot Stone', 'Other'],
-                        datasets: [{
-                            label: 'Service Count',
-                            data: [36, 27, 20, 7],
-                            backgroundColor: [
-                                '#ff6b35', '#ff6b35', '#e5e7eb', '#ff6b35'
-                            ],
-                            borderColor: [
-                                '#ff6b35', '#ff6b35', '#4f46e5', '#ff6b35'
-                            ],
-                            borderWidth: [0, 0, 3, 0],
-                            borderSkipped: false
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        plugins: {
-                            legend: { display: false },
-                            tooltip: {
-                                callbacks: {
-                                    label: function (context) {
-                                        if (context.label === 'Hot Stone') {
-                                            return 'Hot Stone\nvalue : 20';
-                                        }
-                                        return context.dataset.label + ' : ' + context.parsed.y;
-                                    }
-                                }
-                            }
-                        },
-                        scales: {
-                            y: { beginAtZero: true }
-                        }
-                    }
-                });
-            </script>
+        <!-- Customer Insights -->
+        <div class="card p-6">
+            <h3 class="text-lg font-semibold mb-4">Customer Insights</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-gray-900 mb-2">68%</div>
+                    <div class="text-sm text-gray-600">Repeat Customers</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-gray-900 mb-2">4.2</div>
+                    <div class="text-sm text-gray-600">Average Visits per Customer</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-gray-900 mb-2">₱1,250</div>
+                    <div class="text-sm text-gray-600">Average Revenue per Customer</div>
+                </div>
+            </div>
+        </div>
+    </div>
+@endsection

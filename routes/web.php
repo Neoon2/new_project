@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminAuthController;
 use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\MainController;
 use App\Http\Controllers\ProfileController;
@@ -17,7 +18,7 @@ Route::get('send-mail', function () {
 
 Route::get('/', function () {
     return view('homepage');
-});
+})->name('homepage');
 Route::get('/service', function () {
     return view('service');
 });
@@ -127,32 +128,42 @@ Route::get('/user-baguio', function () {
     return view('list1.user-baguio');
 });
 
-Route::get('/admin-appointment', function () {
-    return view('admin.admin-appointment');
+// Admin authentication routes
+Route::prefix('admin')->group(function () {
+    Route::get('/login', [AdminAuthController::class, 'showLoginForm'])->name('admin.login');
+    Route::post('/login', [AdminAuthController::class, 'login']);
+    Route::post('/logout', [AdminAuthController::class, 'logout'])->name('admin.logout');
 });
 
-Route::get('/admin-backup&restore', function () {
-    return view('admin.admin-backup&restore');
-});
+// Admin routes - protected by admin middleware
+Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
+    Route::get('/appointment', function () {
+        return view('admin.admin-appointment');
+    })->name('admin.appointment');
 
-Route::get('/admin-dashboard', function () {
-    return view('admin.admin-dashboard');
-});
+    Route::get('/backup&restore', function () {
+        return view('admin.admin-backup-restore');
+    })->name('admin.backup');
 
-Route::get('/admin-historylogs', function () {
-    return view('admin.admin-historylogs');
-});
+    Route::get('/dashboard', function () {
+        return view('admin.admin-dashboard');
+    })->name('admin.dashboard');
 
-Route::get('/admin-reports', function () {
-    return view('admin.admin-reports');
-});
+    Route::get('/historylogs', function () {
+        return view('admin.admin-historylogs');
+    })->name('admin.historylogs');
 
-Route::get('/admin-dservice', function () {
-    return view('admin.admin-dservice');
-});
+    Route::get('/reports', function () {
+        return view('admin.admin-reports');
+    })->name('admin.reports');
 
-Route::get('/admin-therapist', function () {
-    return view('admin.admin-therapist');
+    Route::get('/service', function () {
+        return view('admin.admin-dservice');
+    })->name('admin.service');
+
+    Route::get('/therapist', function () {
+        return view('admin.admin-therapist');
+    })->name('admin.therapist');
 });
 
 Route::get('/recent-actions', function () {
