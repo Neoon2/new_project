@@ -91,7 +91,7 @@
           display: flex;
           flex-direction: column;
           align-items: center;
-          height: 85%;
+          height: fit-content;
         ">
                 <div class="service-type-tabs" style="display: flex; justify-content: center; margin-bottom: 12px;">
                     <button id="openHomeBtn" class="service-tab active" type="button" data-type="home"
@@ -109,13 +109,19 @@
                             <input type="time" name="time" required style="flex:1; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
                         </div>
                     </div>
-                    <div class="form-group" style="margin-bottom: 8px;">
-                        <label style="font-size: 12px;">Contact #</label>
-                        <input type="tel" name="contact_number" placeholder="+63" required style="width: 100%; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+                    <div class="form-row" style="display: flex; column-gap: 6px; margin-bottom: 10px;">
+                        <div class="form-group" style="flex:1;">
+                            <label style="font-size: 12px;">Contact #</label>
+                            <input type="tel" name="contact_number" placeholder="+63" required style="width: 100%; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+                        </div>
+                        <div class="form-group" style="flex:1;">
+                            <label style="font-size: 12px;">Pax</label>
+                            <input type="number" name="pax" min="1" required style="width: 100%; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+                        </div>
                     </div>
                     <div class="form-group" style="margin-bottom: 8px;">
                         <label style="font-size: 12px;">Address</label>
-                        <input type="text" name="hotel_info" placeholder="St, Brgy, City" required style="width: 100%; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+                        <input type="text" name="home_address" placeholder="St, Brgy, City" required style="width: 100%; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
                     </div>
                     <div class="form-group" style="margin-bottom: 8px;">
                         <label style="font-size: 12px;">Landmark <span style="color: red; font-weight: lighter; font-size: 12px;">*Required</span></label>
@@ -123,8 +129,13 @@
                     </div>
                     <div class="form-row" style="display: flex; gap: 6px; margin-bottom: 8px;">
                         <div class="form-group" style="flex:1;">
-                            <label style="font-size: 12px;">Pax</label>
-                            <input type="number" name="pax" min="1" required style="width: 100%; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+                            <label style="font-size: 12px;">Service Offer</label>
+                            <select name="service" style="width: 100%; padding: 6px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+                                <option value="">Select Service</option>
+                                @foreach($services as $service)
+                                <option value="{{ $service->id }}">{{ $service->name }}</option>
+                                @endforeach
+                            </select>
                         </div>
                         <div class="form-group" style="flex:1;">
                             <label style="font-size: 12px;">Hours <span style="font-size: 11px;">*Max 2H</span></label>
@@ -151,10 +162,10 @@
                             </select>
                         </div>
                     </div>
-                    <button type="submit" class="submit-btn"
+                    <button type="button" class="submit-btn hero-book-btn" onclick="showBookingSummary('home')"
                         style="display: block; margin: -15px auto 0 auto; background: #1abc9c; color: #fff; font-size: 15px; padding: 6px 0; border-radius: 10px; border: none; width: 100px; text-align: center;">Book</button>
                 </form>
-                <!-- Hotel Form (hidden by default) -->
+                <!-- Hotel Form (hidden by default)-->
                 <form class="service-form tab-form" id="hotelForm" action="{{ route('appointment.store.hotel') }}" method="POST" style="display: none;">
                     @csrf
                     <div class="form-group" style="margin-bottom: 8px;">
@@ -164,9 +175,15 @@
                             <input type="time" name="time" required style="flex:1; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
                         </div>
                     </div>
-                    <div class="form-group" style="margin-bottom: 8px;">
-                        <label style="font-size: 12px;">Contact #</label>
-                        <input type="tel" name="contact_number" placeholder="+63" required style="width: 100%; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+                    <div class="form-row" style="display: flex; column-gap: 6px; margin-bottom: 10px;">
+                        <div class="form-group" style="flex:1;">
+                            <label style="font-size: 12px;">Contact #</label>
+                            <input type="tel" name="contact_number" placeholder="+63" required style="width: 100%; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+                        </div>
+                        <div class="form-group" style="flex:1;">
+                            <label style="font-size: 12px;">Pax</label>
+                            <input type="number" name="pax" min="1" required style="width: 100%; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+                        </div>
                     </div>
                     <div class="form-group" style="margin-bottom: 8px;">
                         <label style="font-size: 12px;">Hotel & Room Number</label>
@@ -178,8 +195,13 @@
                     </div>
                     <div class="form-row" style="display: flex; gap: 6px; margin-bottom: 8px;">
                         <div class="form-group" style="flex:1;">
-                            <label style="font-size: 12px;">Pax</label>
-                            <input type="number" name="pax" min="1" required style="width: 100%; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+                            <label style="font-size: 12px;">Service Offer</label>
+                            <select name="service" style="width: 100%; padding: 6px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+                                <option value="">Select Service</option>
+                                @foreach($services as $service)
+                                <option value="{{ $service->id }}">{{ $service->name }}</option>
+                                @endforeach
+                            </select>
                         </div>
                         <div class="form-group" style="flex:1;">
                             <label style="font-size: 12px;">Hours <span style="font-size: 11px;">*Max 2H</span></label>
@@ -206,7 +228,7 @@
                             </select>
                         </div>
                     </div>
-                    <button type="submit" class="submit-btn"
+                    <button type="button" class="submit-btn hero-book-btn" onclick="showBookingSummary('hotel')"
                         style="display: block; margin: -15px auto 0 auto; background: #1abc9c; color: #fff; font-size: 15px; padding: 6px 0; border-radius: 10px; border: none; width: 100px; text-align: center;">Book</button>
                 </form>
             </div>
@@ -225,8 +247,8 @@
                         <p style="font-size: 15px; margin: 0;">Professional massage services delivered to your home or office</p>
                     </div>
                 </div>
-                <div class="feature-card" style="flex: 1; display: flex; align-items: center; gap: 18px; background: transparent; color: #fff; padding: 32px 0;">
-                    <div style="font-size: 38px; background: #fff; color: #2d5c47; border-radius: 50%; width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;">
+                <div class="feature-card" style="flex: 1; display: flex; align-items: center; gap: 18px; background: transparent; color: #fff; padding: 32px 0 32px 32px;">
+                    <div style="font-size: 38px; background: #fff; color: #2d5c47; width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;">
                         <i class="fas fa-user-md"></i>
                     </div>
                     <div>
@@ -388,11 +410,11 @@
                         <i class="fas fa-quote-right" style="color: #222; font-size: 1.2rem;"></i>
                     </div>
                     <p style="color: #222; font-size: 1rem; margin-bottom: 18px;">Malambot ang kamay.</p>
-                    <p style="color: #444; font-size: 0.90rem; margin-bottom: 18px;">Magaling naman mag massage. Kaya lang medjo minadali na. Overall ok naman siya. Mabait, madali kausap at malambot ang kamay.</p>
+                    <p style="color: #444; font-size: 0.90rem; margin-bottom: 18px;">legit and professional ang mga therapist, highly recommended home service. Sulit ang aming Bayad. Sa uulitin po.</p>
                     <div style="display: flex; align-items: center; gap: 12px;">
-                        <img src="{{ asset('images/testimonials/user1.jpg') }}" alt="Client" style="width: 38px; height: 38px; border-radius: 50%; object-fit: cover;">
+                        <img src="{{ asset('person/person2.jpg') }}" alt="Client" style="width: 38px; height: 38px; border-radius: 50%; object-fit: cover;">
                         <div>
-                            <div style="color: #222; font-weight: 600; font-size: 1rem;">Ronald Richards</div>
+                            <div style="color: #222; font-weight: 600; font-size: 1rem;">Rica Dela Cruz</div>
                         </div>
                     </div>
                 </div>
@@ -407,7 +429,7 @@
                     <p style="color: #222; font-size: 1.rem; margin-bottom: 18px;">Magaling yung nag-massage.</p>
                     <p style="color: #444; font-size: 0.90rem; margin-bottom: 18px;">Fyi po. Recommended po Howard excellent service po siya lahat ng stress point nawala po. 100 score niya super bait pa.</p>
                     <div style="display: flex; align-items: center; gap: 12px;">
-                        <img src="{{ asset('images/testimonials/user2.jpg') }}" alt="Client" style="width: 38px; height: 38px; border-radius: 50%; object-fit: cover;">
+                        <img src="{{ asset('person/person1.jpg') }}" alt="Client" style="width: 38px; height: 38px; border-radius: 50%; object-fit: cover;">
                         <div>
                             <div style="color: #222; font-weight: 600; font-size: 1rem;">Ronald Richards</div>
                         </div>
@@ -421,12 +443,12 @@
                         </div>
                         <i class="fas fa-quote-right" style="color: #222; font-size: 1.2rem;"></i>
                     </div>
-                    <p style="color: #222; font-size: 1rem; margin-bottom: 18px;">Magaling yung nag-massage.</p>
-                    <p style="color: #444; font-size: 0.90rem; margin-bottom: 18px;">Fyi po. Recommended po Howard excellent service po siya lahat ng stress point nawala po. 100 score niya super bait pa.</p>
+                    <p style="color: #222; font-size: 1rem; margin-bottom: 18px;">Very professional and skilled.</p>
+                    <p style="color: #444; font-size: 0.90rem; margin-bottom: 18px;">Kudos sa mga massage therapist nyo po! 5 star to All your masseuse and masseur! until my next booking thankyou..</p>
                     <div style="display: flex; align-items: center; gap: 12px;">
-                        <img src="{{ asset('images/testimonials/user3.jpg') }}" alt="Client" style="width: 38px; height: 38px; border-radius: 50%; object-fit: cover;">
+                        <img src="{{ asset('person/person3.jpg') }}" alt="Client" style="width: 38px; height: 38px; border-radius: 50%; object-fit: cover;">
                         <div>
-                            <div style="color: #222; font-weight: 600; font-size: 1rem;">Ronald Richards</div>
+                            <div style="color: #222; font-weight: 600; font-size: 1rem;">Weng Dellova</div>
                         </div>
                     </div>
                 </div>
@@ -503,134 +525,13 @@
             Copyright © 2025. All rights reserved.
         </div>
     </footer>
-
-    <!-- Appointment Modal with Tabs -->
-    <div class="modal appointment-modal" id="appointmentModal">
-        <div class="modal-content">
-            <button class="close-btn close-modal" id="closeAppointmentModal" aria-label="Close">&times;</button>
-            <div class="service-type-tabs">
-                <button id="openHomeBtn" class="service-tab active" type="button" data-type="home">Home</button>
-                <button id="openHotelBtn" class="service-tab" type="button" data-type="hotel">Hotel</button>
-            </div>
-            <!-- Home Form -->
-            <form class="service-form tab-form" id="homeForm" action="{{ route('appointment.store.home') }}" method="POST">
-                @csrf
-                <div class="form-group">
-                    <label>Date & Time:</label>
-                    <div class="datetime-group">
-                        <input type="date" name="date" required>
-                        <input type="time" name="time" required>
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label>Contact Number:</label>
-                    <input type="tel" name="contact_number" required>
-                </div>
-                <div class="form-group">
-                    <label>Home Address:</label>
-                    <input type="text" name="home_address" required>
-                </div>
-                <div class="form-group">
-                    <label>Landmark: <span style="color: red; font-weight: lighter">*Required</span></label>
-                    <input type="text" name="landmark" required>
-                </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Pax:</label>
-                        <input type="number" name="pax" min="1" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Hours: *Max 2H</label>
-                        <input type="number" name="hours" min="2" required>
-                    </div>
-                </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>branches</label>
-                        <select name="branch">
-                            <option value="">Select Branch</option>
-                            <option value="Pampanga">Pampanga</option>
-                            <option value="Baliuag">Baliuag</option>
-                            <option value="La Union">La Union</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Therapist:</label>
-                        <select name="therapist">
-                            <option value="">Select Therapist</option>
-                            <option value="Snow">Snow</option>
-                            <option value="Hanna">Hanna</option>
-                            <option value="Sky">Sky</option>
-                        </select>
-                    </div>
-                </div>
-                <button type="submit" class="submit-btn">DONE</button>
-            </form>
-            <!-- Hotel Form -->
-            <form class="service-form tab-form" id="hotelForm" style="display:flex;" action="{{ route('appointment.store.hotel') }}" method="POST">
-                @csrf
-                <div class="form-group">
-                    <label>Date & Time:</label>
-                    <div class="datetime-group">
-                        <input type="date" name="date" required>
-                        <input type="time" name="time" required>
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label>Contact Number:</label>
-                    <input type="tel" name="contact_number" required>
-                </div>
-                <div class="form-group">
-                    <label>Name of Hotel & Room Number:</label>
-                    <input type="text" name="hotel_info" required>
-                </div>
-                <div class="form-group">
-                    <label>Landmark:</label>
-                    <input type="text" name="landmark">
-                </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Pax:</label>
-                        <input type="number" name="pax" min="1" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Hours: *Max 2H</label>
-                        <input type="number" name="hours" min="2" required>
-                    </div>
-                </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>branches</label>
-                        <select name="branch">
-                            <option value="">Select Branch</option>
-                            <option value="Pampanga">Pampanga</option>
-                            <option value="Baliuag">Baliuag</option>
-                            <option value="La Union">La Union</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Therapist:</label>
-                        <select name="therapist">
-                            <option value="">Select Therapist</option>
-                            <option value="Snow">Snow</option>
-                            <option value="Hanna">Hanna</option>
-                            <option value="Sky">Sky</option>
-                        </select>
-                    </div>
-                </div>
-                <button type="submit" class="submit-btn">DONE</button>
-            </form>
-        </div>
-    </div>
-
     <!-- Chatbot Widget Embed -->
     <div class="chatbot-toggle" aria-label="Open chat">
         <i class="fas fa-comments"></i>
     </div>
     <div class="chatbot-widget" role="dialog" aria-modal="true" aria-labelledby="chatbotTitle">
         <div class="chatbot-header">
-            <span id="chatbotTitle">Virtual Assistant</span>
+            <span id="chatbotTitle">JAWIN</span>
             <button class="close-chatbot" aria-label="Close chat">&times;</button>
         </div>
         <div class="chatbot-messages" tabindex="0"></div>
@@ -908,6 +809,9 @@
         }
     </script>
     <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+
+    @include('partials.booking-summary')
+    @include('partials.appointment-modal')
 </body>
 
 </html>

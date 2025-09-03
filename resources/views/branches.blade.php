@@ -481,6 +481,8 @@
             Copyright © 2025. All rights reserved.
         </div>
     </footer>
+    @include('partials.login')
+
     <!-- Chatbot Widget Embed -->
     <div class="chatbot-toggle" aria-label="Open chat">
         <i class="fas fa-comments"></i>

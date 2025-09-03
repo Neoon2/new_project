@@ -598,97 +598,6 @@
     </div>
   </div>
 </section>
-<!-- Appointment Modal with Tabs -->
-<div class="modal appointment-modal" id="appointmentModal">
-  <div class="modal-content">
-    <button class="close-btn close-modal" id="closeAppointmentModal" aria-label="Close">&times;</button>
-    <div class="service-type-tabs">
-      <button id="openHomeBtn" class="service-tab active" type="button" data-type="home">Home</button>
-      <button id="openHotelBtn" class="service-tab" type="button" data-type="hotel">Hotel</button>
-    </div>
-    <!-- Home Form -->
-    <form class="service-form tab-form" id="homeForm">
-      <div class="form-group">
-        <label>Date & Time:</label>
-        <div class="datetime-group">
-          <input type="date" required>
-          <input type="time" required>
-        </div>
-      </div>
-      <div class="form-group">
-        <label>Contact Number:</label>
-        <input type="tel" required>
-      </div>
-      <div class="form-group">
-        <label>Home Address:</label>
-        <input type="text" required>
-      </div>
-      <div class="form-group">
-        <label>Landmark:</label>
-        <input type="text">
-      </div>
-      <div class="form-row">
-        <div class="form-group">
-          <label>Pax:</label>
-          <input type="number" min="1" required>
-        </div>
-        <div class="form-group">
-          <label>Hours:</label>
-          <input type="number" min="2" required>
-          <p class="note">*Minimum 2 hours</p>
-        </div>
-      </div>
-      <div class="form-group">
-        <label>Therapist:</label>
-        <select required>
-          <option value="">Select Therapist</option>
-        </select>
-      </div>
-      <button type="submit" class="submit-btn">DONE</button>
-    </form>
-    <!-- Hotel Form -->
-    <form class="service-form tab-form" id="hotelForm" style="display:flex;">
-      <div class="form-group">
-        <label>Date & Time:</label>
-        <div class="datetime-group">
-          <input type="date" required>
-          <input type="time" required>
-        </div>
-      </div>
-      <div class="form-group">
-        <label>Contact Number:</label>
-        <input type="tel" required>
-      </div>
-      <div class="form-group">
-        <label>Name of Hotel & Room Number:</label>
-        <input type="text" required>
-      </div>
-      <div class="form-group">
-        <label>Landmark:</label>
-        <input type="text">
-      </div>
-      <div class="form-row">
-        <div class="form-group">
-          <label>Pax:</label>
-          <input type="number" min="1" required>
-        </div>
-
-        <div class="form-group">
-          <label>Hours:</label>
-          <input type="number" min="2" required>
-          <p class="note">*Minimum 2 hours</p>
-        </div>
-      </div>
-      <div class="form-group">
-        <label>Therapist:</label>
-        <select required>
-          <option value="">Select Therapist</option>
-        </select>
-      </div>
-      <button type="submit" class="submit-btn">DONE</button>
-    </form>
-  </div>
-</div>
 <!-- Chatbot Widget Embed -->
 <div class="chatbot-toggle" aria-label="Open chat">
   <i class="fas fa-comments"></i>
@@ -776,8 +685,9 @@
     </div>
   </div>
   <div style="border-top: 1px solid #fff; margin-top: 38px; padding: 18px 0 0 0; text-align: center; font-size: 1rem;">
-    Copyright © 2025. All rights reserved.
+    Copyright 2025. All rights reserved.
   </div>
 </footer>
+@include('partials.appointment-modal')
 <script src="../chatbot.js"></script>
 <script src="../appointment.js"></script>

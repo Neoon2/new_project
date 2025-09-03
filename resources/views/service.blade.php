@@ -395,6 +395,8 @@
   </footer>
   </body>
 </html>
+@include('partials.login')
+
 <!-- Chatbot Widget Embed -->
 <div class="chatbot-toggle" aria-label="Open chat">
   <i class="fas fa-comments"></i>

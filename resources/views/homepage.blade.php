@@ -11,6 +11,80 @@
   <link rel="icon" type="image/png" href="{{ asset('images/icon-logo/icon-j4win.png') }}">
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Playwrite+AU+SA:wght@100..400&display=swap');
+    
+    /* Authentication Modal Styles */
+    .auth-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .auth-modal-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(4px);
+    }
+    
+    .auth-modal-content {
+      position: relative;
+      background: white;
+      border-radius: 16px;
+      padding: 2rem;
+      max-width: 450px;
+      width: 90%;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      text-align: center;
+      animation: modalSlideIn 0.3s ease-out;
+    }
+    
+    @keyframes modalSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-20px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    
+    .auth-modal-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    
+    .auth-btn {
+      transition: all 0.3s ease;
+    }
+    
+    .auth-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+    
+    .login-btn:hover {
+      background: #146b3a !important;
+    }
+    
+    .register-btn:hover {
+      background: #e6731a !important;
+    }
+    
+    .close-btn:hover {
+      background: #999 !important;
+    }
   </style>
   <!-- Add this after your main CSS -->
   <link rel="stylesheet" href="{{ asset('css/login.css') }}">
@@ -39,7 +113,11 @@
           <li><a href="service">Services</a></li>
           <li><a href="branches">Branches</a></li>
         </ul>
-        <a href="#login" class="login-icon" id="loginBtn"><i class="fas fa-user"></i></a>
+        <div style="margin-left: 20px;">
+          <button href="#login" class="login-signup-btn" id="loginBtn" style="background: #178a4c; color: #fff; border: none; border-radius: 8px; padding: 8px 16px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.3s ease;">
+            Log in / Sign up
+          </button>
+        </div>
       </div>
     </div>
   </nav>
@@ -91,7 +169,7 @@
           display: flex;
           flex-direction: column;
           align-items: center;
-          height: 85%;
+          height: fit-content;
         ">
         <div class="service-type-tabs" style="display: flex; justify-content: center; margin-bottom: 12px;">
           <button id="openHomeBtn" class="service-tab active" type="button" data-type="home"
@@ -109,9 +187,15 @@
               <input type="time" name="time" required style="flex:1; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
             </div>
           </div>
-          <div class="form-group" style="margin-bottom: 8px;">
-            <label style="font-size: 12px;">Contact #</label>
-            <input type="tel" name="contact_number" placeholder="+63" required style="width: 100%; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+          <div class="form-row" style="display: flex; column-gap: 6px; margin-bottom: 10px;">
+            <div class="form-group" style="flex:1;">
+              <label style="font-size: 12px;">Contact #</label>
+              <input type="tel" name="contact_number" placeholder="+63" required style="width: 100%; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+            </div>
+            <div class="form-group" style="flex:1;">
+              <label style="font-size: 12px;">Pax</label>
+              <input type="number" name="pax" min="1" required style="width: 100%; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+            </div>
           </div>
           <div class="form-group" style="margin-bottom: 8px;">
             <label style="font-size: 12px;">Address</label>
@@ -123,8 +207,13 @@
           </div>
           <div class="form-row" style="display: flex; gap: 6px; margin-bottom: 8px;">
             <div class="form-group" style="flex:1;">
-              <label style="font-size: 12px;">Pax</label>
-              <input type="number" name="pax" min="1" required style="width: 100%; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+              <label style="font-size: 12px;">Service Offer</label>
+              <select name="service" style="width: 100%; padding: 6px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+                <option value="">Select Service</option>
+                <option value="Pampanga">Swedish Massage</option>
+                <option value="Baliuag">Thai Massage</option>
+                <option value="La Union">Combination Massage</option>
+              </select>
             </div>
             <div class="form-group" style="flex:1;">
               <label style="font-size: 12px;">Hours <span style="font-size: 11px;">*Max 2H</span></label>
@@ -151,8 +240,8 @@
               </select>
             </div>
           </div>
-          <button type="submit" class="submit-btn"
-            style="display: block; margin: -15px auto 0 auto; background: #1abc9c; color: #fff; font-size: 15px; padding: 6px 0; border-radius: 10px; border: none; width: 100px; text-align: center;">Book</button>
+          <button type="button" class="submit-btn book-btn" data-form="homeForm"
+            style="display: block; margin: -15px auto 0 auto; background: #1abc9c; color: #fff; font-size: 15px; padding: 6px 0; border-radius: 10px; border: none; width: 100px; text-align: center; cursor: pointer;">Book</button>
         </form>
         <!-- Hotel Form (hidden by default) -->
         <form class="service-form tab-form" id="hotelForm" action="{{ route('appointment.store.hotel') }}" method="POST" style="display: none;">
@@ -164,22 +253,33 @@
               <input type="time" name="time" required style="flex:1; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
             </div>
           </div>
-          <div class="form-group" style="margin-bottom: 8px;">
-            <label style="font-size: 12px;">Contact #</label>
-            <input type="tel" name="contact_number" placeholder="+63" required style="width: 100%; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+          <div class="form-row" style="display: flex; column-gap: 6px; margin-bottom: 10px;">
+            <div class="form-group" style="flex:1;">
+              <label style="font-size: 12px;">Contact #</label>
+              <input type="tel" name="contact_number" placeholder="+63" required style="width: 100%; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+            </div>
+            <div class="form-group" style="flex:1;">
+              <label style="font-size: 12px;">Pax</label>
+              <input type="number" name="pax" min="1" required style="width: 100%; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+            </div>
           </div>
           <div class="form-group" style="margin-bottom: 8px;">
             <label style="font-size: 12px;">Hotel & Room Number</label>
             <input type="text" name="home_address" placeholder="Hotel & Room Number" required style="width: 100%; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
           </div>
           <div class="form-group" style="margin-bottom: 8px;">
-            <label style="font-size: 12px;">Landmark <span style="color: red; font-weight: lighter; font-size: 12px;">*Required</span></label>
+            <label style="font-size: 12px;">Landmark</label>
             <input type="text" name="landmark" required style="width: 100%; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
           </div>
           <div class="form-row" style="display: flex; gap: 6px; margin-bottom: 8px;">
             <div class="form-group" style="flex:1;">
-              <label style="font-size: 12px;">Pax</label>
-              <input type="number" name="pax" min="1" required style="width: 100%; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+              <label style="font-size: 12px;">Service Offer</label>
+              <select name="service" style="width: 100%; padding: 6px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+                <option value="">Select Service</option>
+                <option value="Pampanga">Swedish Massage</option>
+                <option value="Baliuag">Thai Massage</option>
+                <option value="La Union">Combination Massage</option>
+              </select>
             </div>
             <div class="form-group" style="flex:1;">
               <label style="font-size: 12px;">Hours <span style="font-size: 11px;">*Max 2H</span></label>
@@ -206,8 +306,8 @@
               </select>
             </div>
           </div>
-          <button type="submit" class="submit-btn"
-            style="display: block; margin: -15px auto 0 auto; background: #1abc9c; color: #fff; font-size: 15px; padding: 6px 0; border-radius: 10px; border: none; width: 100px; text-align: center;">Book</button>
+          <button type="button" class="submit-btn book-btn" data-form="hotelForm"
+            style="display: block; margin: -15px auto 0 auto; background: #1abc9c; color: #fff; font-size: 15px; padding: 6px 0; border-radius: 10px; border: none; width: 100px; text-align: center; cursor: pointer;">Book</button>
         </form>
       </div>
     </div>
@@ -292,7 +392,7 @@
       <div class="services-card-grid" style="display: flex; gap: 28px; flex-wrap: wrap; justify-content: flex-start;">
         <!-- Swedish Massage Card -->
         <div class="service-card" style="background: #fff; border-radius: 18px; box-shadow: 0 4px 18px rgba(44,62,80,0.10); padding: 0 0 18px 0; width: 260px; display: flex; flex-direction: column; align-items: center;">
-          <img src="{{ asset('Services/Swedish.png') }}" alt="Swedish Massage" style="width: 100%; height: 140px; object-fit: cover; border-top-left-radius: 18px; border-top-right-radius: 18px;">
+          <img src="{{ asset('services/Swedish.png') }}" alt="Swedish Massage" style="width: 100%; height: 140px; object-fit: cover; border-top-left-radius: 18px; border-top-right-radius: 18px;">
           <div style="padding: 0 18px;">
             <h3 style="color: #178a4c; font-size: 1.1rem; font-weight: 700; margin: 12px 0 4px 0;">Swedish Massage</h3>
             <div style="color: #222; font-size: 1.05rem; font-weight: 600; margin-bottom: 4px;">1000/2 hr</div>
@@ -318,7 +418,7 @@
         </div>
         <!-- Thai Massage Card -->
         <div class="service-card" style="background: #fff; border-radius: 18px; box-shadow: 0 4px 18px rgba(44,62,80,0.10); padding: 0 0 18px 0; width: 260px; display: flex; flex-direction: column; align-items: center;">
-          <img src="{{ asset('Services/Thai.png') }}" alt="Thai Massage" style="width: 100%; height: 140px; object-fit: cover; border-top-left-radius: 18px; border-top-right-radius: 18px;">
+          <img src="{{ asset('services/Thai.png') }}" alt="Thai Massage" style="width: 100%; height: 140px; object-fit: cover; border-top-left-radius: 18px; border-top-right-radius: 18px;">
           <div style="padding: 0 18px;">
             <h3 style="color: #178a4c; font-size: 1.1rem; font-weight: 700; margin: 12px 0 4px 0;">Thai Massage</h3>
             <div style="color: #222; font-size: 1.05rem; font-weight: 600; margin-bottom: 4px;">1000/2 hr</div>
@@ -331,7 +431,7 @@
         </div>
         <!-- Combination Massage Card -->
         <div class="service-card" style="background: #fff; border-radius: 18px; box-shadow: 0 4px 18px rgba(44,62,80,0.10); padding: 0 0 18px 0; width: 260px; display: flex; flex-direction: column; align-items: center;">
-          <img src="{{ asset('Services/Combination.png') }}" alt="Combination Massage" style="width: 100%; height: 140px; object-fit: cover; border-top-left-radius: 18px; border-top-right-radius: 18px;">
+          <img src="{{ asset('services/Combination.png') }}" alt="Combination Massage" style="width: 100%; height: 140px; object-fit: cover; border-top-left-radius: 18px; border-top-right-radius: 18px;">
           <div style="padding: 0 18px;">
             <h3 style="color: #178a4c; font-size: 1.1rem; font-weight: 700; margin: 12px 0 4px 0;">Combination Massage</h3>
             <div style="color: #222; font-size: 1.05rem; font-weight: 600; margin-bottom: 4px;">1000/2 hr</div>
@@ -362,7 +462,7 @@
         </div>
         <!-- Right: Image -->
         <div style="flex: 1; display: flex; justify-content: flex-end;">
-          <img src="{{ asset('Services/Combination.png') }}" alt="Combination Massage" style="width: 370px; height: 220px; object-fit: cover; border-radius: 18px;">
+          <img src="{{ asset('services/Combination.png') }}" alt="Combination Massage" style="width: 370px; height: 220px; object-fit: cover; border-radius: 18px;">
         </div>
       </div>
     </div>
@@ -387,11 +487,11 @@
             <i class="fas fa-quote-right" style="color: #222; font-size: 1.2rem;"></i>
           </div>
           <p style="color: #222; font-size: 1rem; margin-bottom: 18px;">Malambot ang kamay.</p>
-          <p style="color: #444; font-size: 0.90rem; margin-bottom: 18px;">Magaling naman mag massage. Kaya lang medjo minadali na. Overall ok naman siya. Mabait, madali kausap at malambot ang kamay.</p>
+          <p style="color: #444; font-size: 0.90rem; margin-bottom: 18px;">legit and professional ang mga therapist, highly recommended home service. Sulit ang aming Bayad. Sa uulitin po.</p>
           <div style="display: flex; align-items: center; gap: 12px;">
-            <img src="{{ asset('images/testimonials/user1.jpg') }}" alt="Client" style="width: 38px; height: 38px; border-radius: 50%; object-fit: cover;">
+            <img src="{{ asset('person/person2.jpg') }}" alt="Client" style="width: 38px; height: 38px; border-radius: 50%; object-fit: cover;">
             <div>
-              <div style="color: #222; font-weight: 600; font-size: 1rem;">Ronald Richards</div>
+              <div style="color: #222; font-weight: 600; font-size: 1rem;">Rica Dela Cruz</div>
             </div>
           </div>
         </div>
@@ -406,7 +506,7 @@
           <p style="color: #222; font-size: 1.rem; margin-bottom: 18px;">Magaling yung nag-massage.</p>
           <p style="color: #444; font-size: 0.90rem; margin-bottom: 18px;">Fyi po. Recommended po Howard excellent service po siya lahat ng stress point nawala po. 100 score niya super bait pa.</p>
           <div style="display: flex; align-items: center; gap: 12px;">
-            <img src="{{ asset('images/testimonials/user2.jpg') }}" alt="Client" style="width: 38px; height: 38px; border-radius: 50%; object-fit: cover;">
+            <img src="{{ asset('person/person1.jpg') }}" alt="Client" style="width: 38px; height: 38px; border-radius: 50%; object-fit: cover;">
             <div>
               <div style="color: #222; font-weight: 600; font-size: 1rem;">Ronald Richards</div>
             </div>
@@ -420,21 +520,15 @@
             </div>
             <i class="fas fa-quote-right" style="color: #222; font-size: 1.2rem;"></i>
           </div>
-          <p style="color: #222; font-size: 1rem; margin-bottom: 18px;">Magaling yung nag-massage.</p>
-          <p style="color: #444; font-size: 0.90rem; margin-bottom: 18px;">Fyi po. Recommended po Howard excellent service po siya lahat ng stress point nawala po. 100 score niya super bait pa.</p>
+          <p style="color: #222; font-size: 1rem; margin-bottom: 18px;">Very professional and skilled.</p>
+          <p style="color: #444; font-size: 0.90rem; margin-bottom: 18px;">Kudos sa mga massage therapist nyo po! 5 star to All your masseuse and masseur! until my next booking thankyou..</p>
           <div style="display: flex; align-items: center; gap: 12px;">
-            <img src="{{ asset('images/testimonials/user3.jpg') }}" alt="Client" style="width: 38px; height: 38px; border-radius: 50%; object-fit: cover;">
+            <img src="{{ asset('person/person3.jpg') }}" alt="Client" style="width: 38px; height: 38px; border-radius: 50%; object-fit: cover;">
             <div>
-              <div style="color: #222; font-weight: 600; font-size: 1rem;">Ronald Richards</div>
+              <div style="color: #222; font-weight: 600; font-size: 1rem;">Weng Dellova</div>
             </div>
           </div>
         </div>
-      </div>
-      <!-- Slider navigation dots (static for demo) -->
-      <div style="display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 28px;">
-        <div style="width: 38px; height: 6px; background: #178a4c; border-radius: 3px;"></div>
-        <div style="width: 38px; height: 6px; background: #d8d6d6; border-radius: 3px;"></div>
-        <div style="width: 38px; height: 6px; background: #d8d6d6; border-radius: 3px;"></div>
       </div>
     </div>
   </section>
@@ -509,126 +603,28 @@
       Copyright © 2025. All rights reserved.
     </div>
   </footer>
-  <!-- Appointment Modal with Tabs -->
-  <div class="modal appointment-modal" id="appointmentModal">
-    <div class="modal-content">
-      <button class="close-btn close-modal" id="closeAppointmentModal" aria-label="Close">&times;</button>
-      <div class="service-type-tabs">
-        <button id="openHomeBtn" class="service-tab active" type="button" data-type="home">Home</button>
-        <button id="openHotelBtn" class="service-tab" type="button" data-type="hotel">Hotel</button>
-      </div>
-      <!-- Home Form -->
-      <form class="service-form tab-form" id="homeForm" action="{{ route('appointment.store.home') }}" method="POST">
-        @csrf
-        <div class="form-group">
-          <label>Date & Time:</label>
-          <div class="datetime-group">
-            <input type="date" name="date" required>
-            <input type="time" name="time" required>
-          </div>
-        </div>
-        <div class="form-group">
-          <label>Contact Number:</label>
-          <input type="tel" name="contact_number" required>
-        </div>
-        <div class="form-group">
-          <label>Home Address:</label>
-          <input type="text" name="home_address" required>
-        </div>
-        <div class="form-group">
-          <label>Landmark: <span style="color: red; font-weight: lighter">*Required</span></label>
-          <input type="text" name="landmark" required>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label>Pax:</label>
-            <input type="number" name="pax" min="1" required>
-          </div>
-          <div class="form-group">
-            <label>Hours: *Max 2H</label>
-            <input type="number" name="hours" min="2" required>
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label>branches</label>
-            <select name="branch">
-              <option value="">Select Branch</option>
-              <option value="Pampanga">Pampanga</option>
-              <option value="Baliuag">Baliuag</option>
-              <option value="La Union">La Union</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Therapist:</label>
-            <select name="therapist">
-              <option value="">Select Therapist</option>
-              <option value="Snow">Snow</option>
-              <option value="Hanna">Hanna</option>
-              <option value="Sky">Sky</option>
-            </select>
-          </div>
-        </div>
-        <button type="submit" class="submit-btn">DONE</button>
-      </form>
-      <!-- Hotel Form -->
-      <form class="service-form tab-form" id="hotelForm" style="display:none;" action="{{ route('appointment.store.hotel') }}" method="POST">
-        @csrf
-        <div class="form-group">
-          <label>Date & Time:</label>
-          <div class="datetime-group">
-            <input type="date" name="date" required>
-            <input type="time" name="time" required>
-          </div>
-        </div>
-        <div class="form-group">
-          <label>Contact Number:</label>
-          <input type="tel" name="contact_number" required>
-        </div>
-        <div class="form-group">
-          <label>Name of Hotel & Room Number:</label>
-          <input type="text" name="hotel_info" required>
-        </div>
-        <div class="form-group">
-          <label>Landmark:</label>
-          <input type="text" name="landmark">
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label>Pax:</label>
-            <input type="number" name="pax" min="1" required>
-          </div>
-          <div class="form-group">
-            <label>Hours: *Max 2H</label>
-            <input type="number" name="hours" min="2" required>
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label>branches</label>
-            <select name="branch">
-              <option value="">Select Branch</option>
-              <option value="Pampanga">Pampanga</option>
-              <option value="Baliuag">Baliuag</option>
-              <option value="La Union">La Union</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Therapist:</label>
-            <select name="therapist">
-              <option value="">Select Therapist</option>
-              <option value="Snow">Snow</option>
-              <option value="Hanna">Hanna</option>
-              <option value="Sky">Sky</option>
-            </select>
-          </div>
-        </div>
-        <button type="submit" class="submit-btn">DONE</button>
-      </form>
-    </div>
-  </div>
 
   @include('partials.login')
+
+  <!-- Authentication Notification Modal -->
+  <div id="authNotificationModal" class="auth-modal" style="display: none;">
+    <div class="auth-modal-overlay"></div>
+    <div class="auth-modal-content">
+      <div class="auth-modal-header">
+        <i class="fas fa-exclamation-circle" style="color: #f4811e; font-size: 2.5rem; margin-bottom: 1rem;"></i>
+        <h3 style="color: #333; font-size: 1.5rem; font-weight: 600; margin-bottom: 0.5rem;">Sign In Required</h3>
+      </div>
+      <div class="auth-modal-body">
+        <p style="color: #666; font-size: 1.1rem; text-align: center; margin-bottom: 1.5rem; line-height: 1.5;">To continue booking please log in to your account.<br>
+        Don’t have one yet? Register now!</p>
+      </div>
+      <div class="auth-modal-actions">
+        <button id="loginModalBtn" class="auth-btn login-btn" style="background: #178a4c; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-size: 1rem; font-weight: 500; cursor: pointer; margin-right: 10px;">Log In</button>
+        <button id="registerModalBtn" class="auth-btn register-btn" style="background: #f4811e; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-size: 1rem; font-weight: 500; cursor: pointer; margin-right: 10px;">Register</button>
+        <button id="closeAuthModal" class="auth-btn close-btn" style="background: #ccc; color: #333; border: none; padding: 12px 24px; border-radius: 8px; font-size: 1rem; font-weight: 500; cursor: pointer;"><i class="fas fa-times"></i></button>
+      </div>
+    </div>
+  </div>
 
   <!-- Chatbot Widget Embed -->
   <div class="chatbot-toggle" aria-label="Open chat">
@@ -657,3 +653,85 @@
 <script src="{{ asset('js/appointment.js') }}"></script>
 <script src="{{ asset('js/script.js') }}"></script>
 <script src="{{ asset('js/chatbot.js') }}"></script>
+
+<script>
+// Authentication check and modal functionality
+document.addEventListener('DOMContentLoaded', function() {
+    // Function to check if user is logged in
+    function checkUserLogin() {
+        // Check if user is authenticated using Laravel's auth system
+        // This will be true if user is logged in, false otherwise
+        @auth
+            return true;
+        @else
+            return false;
+        @endauth
+    }
+
+    // Get all book buttons
+    const bookButtons = document.querySelectorAll('.book-btn');
+    const authModal = document.getElementById('authNotificationModal');
+    const closeModalBtn = document.getElementById('closeAuthModal');
+    const loginModalBtn = document.getElementById('loginModalBtn');
+    const registerModalBtn = document.getElementById('registerModalBtn');
+
+    // Add click event listeners to all book buttons
+    bookButtons.forEach(button => {
+        button.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            // Check if user is logged in
+            if (!checkUserLogin()) {
+                // Show authentication modal
+                authModal.style.display = 'flex';
+            } else {
+                // User is logged in, submit the form
+                const formId = this.getAttribute('data-form');
+                const form = document.getElementById(formId);
+                if (form) {
+                    // Change button type back to submit and submit form
+                    this.type = 'submit';
+                    form.submit();
+                }
+            }
+        });
+    });
+
+    // Close modal when close button is clicked
+    closeModalBtn.addEventListener('click', function() {
+        authModal.style.display = 'none';
+    });
+
+    // Close modal when overlay is clicked
+    document.querySelector('.auth-modal-overlay').addEventListener('click', function() {
+        authModal.style.display = 'none';
+    });
+
+    // Handle login button click
+    loginModalBtn.addEventListener('click', function() {
+        authModal.style.display = 'none';
+        // Trigger the existing login modal
+        const loginBtn = document.getElementById('loginBtn');
+        if (loginBtn) {
+            loginBtn.click();
+        }
+    });
+
+    // Handle register button click
+    registerModalBtn.addEventListener('click', function() {
+        authModal.style.display = 'none';
+        // Show the existing register modal
+        const registerModal = document.getElementById('registerModal');
+        if (registerModal) {
+            registerModal.classList.add('active');
+        }
+    });
+
+    // Close modal with Escape key
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && authModal.style.display === 'flex') {
+            authModal.style.display = 'none';
+        }
+    });
+});
+</script>

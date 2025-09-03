@@ -23,8 +23,21 @@ class Appointment extends Model
         'landmark',
         'pax',
         'hours',
+        'service',
         'branch',
         'therapist',
         'status',
+        'review_rating',
+        'review_text',
+        'reviewed_at',
     ];
+    public function service()
+    {
+        return $this->belongsTo(Service::class, 'service', 'id');
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'user_id', 'id');
+    }
 }

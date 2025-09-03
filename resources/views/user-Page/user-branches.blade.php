@@ -430,3 +430,5 @@
         </div>
     </div>
     <script src="{{ asset('js/chatbot.js') }}"></script>
+    
+    @include('partials.appointment-modal')

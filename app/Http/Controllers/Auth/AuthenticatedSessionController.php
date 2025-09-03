@@ -145,6 +145,12 @@ class AuthenticatedSessionController extends Controller
         $request->session()->forget('otp_login_user');
         $request->session()->regenerate();
 
+        // Check if the authenticated user is an admin and redirect accordingly
+        $user = Auth::user();
+        if ($user && $user->user_type === 'admin') {
+            return redirect()->route('admin.dashboard')->with('success', 'Admin login successful! Welcome to the dashboard.');
+        }
+
         return redirect()->route('user.homepage')->with('success', 'Login successful! Welcome back.');
     }
 

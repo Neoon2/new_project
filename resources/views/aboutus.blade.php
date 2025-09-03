@@ -22,6 +22,7 @@
   </head>
 
   <body>
+    @include('partials.session-message')
     <!-- Navigation -->
     <nav class="navbar" style="background: rgba(26, 25, 25, 0.1); backdrop-filter: blur(6px);">
       <div class="container">
@@ -470,6 +471,8 @@
     Copyright © 2025. All rights reserved.
   </div>
 </footer>
+@include('partials.login')
+
 <script src="{{ asset('js/login.js') }}"></script>
 <script src="{{ asset('js/appointment.js') }}"></script>
 <script src="{{ asset('js/chatbot.js') }}"></script>
