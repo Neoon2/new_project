@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminAuthController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AppointmentController;
+use App\Http\Controllers\FaqController;
 use App\Http\Controllers\MainController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\UserController;
@@ -75,9 +76,18 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     
     Route::get('/reports/chart-data', [AdminController::class, 'getChartData'])->name('admin.reports.chart-data');
     Route::get('/reports/services-data', [AdminController::class, 'getServicesData'])->name('admin.reports.services-data');
+    Route::get('/dashboard/weekly-appointments', [AdminController::class, 'getWeeklyAppointmentData'])->name('admin.dashboard.weekly-appointments');
     
     // Appointment status update route
     Route::put('/appointments/{appointment}/status', [AdminController::class, 'updateAppointmentStatus'])->name('admin.appointments.update-status');
+    
+    // FAQ API routes
+    Route::get('/faqs', [FaqController::class, 'adminIndex'])->name('admin.faqs.index');
+    Route::post('/faqs', [FaqController::class, 'store'])->name('admin.faqs.store');
+    Route::get('/faqs/{faq}', [FaqController::class, 'show'])->name('admin.faqs.show');
+    Route::put('/faqs/{faq}', [FaqController::class, 'update'])->name('admin.faqs.update');
+    Route::delete('/faqs/{faq}', [FaqController::class, 'destroy'])->name('admin.faqs.destroy');
+    Route::patch('/faqs/{faq}/toggle-status', [FaqController::class, 'toggleStatus'])->name('admin.faqs.toggle-status');
     
     // Debug route for revenue calculation
     Route::get('/debug-revenue', function() {
@@ -233,5 +243,52 @@ Route::get('/user-sanrafael', function () {
 Route::get('/user-baguio', function () {
     return view('list1.user-baguio');
 });
+
+Route::get('/user-tagaytay', function () {
+    return view('list1.user-tagaytay');
+});
+
+Route::get('/user-bataan', function () {
+    return view('list1.user-bataan');
+});
+
+Route::get('/user-tarlac', function () {
+    return view('list1.user-tarlac');
+});
+
+Route::get('/user-launion', function () {
+    return view('list1.user-launion');
+});
+
+Route::get('/user-vigan', function () {
+    return view('list1.user-vigan');
+});
+
+Route::get('/user-dagupan', function () {
+    return view('list1.user-dagupan');
+});
+
+Route::get('/user-makati-mandaluyong', function () {
+    return view('list1.user-makati-mandaluyong');
+});
+
+Route::get('/user-batangas', function () {
+    return view('list1.user-batangas');
+});
+
+Route::get('/user-laoag', function () {
+    return view('list1.user-laoag');
+});
+
+Route::get('/user-olongapo', function () {
+    return view('list1.user-olongapo');
+});
+
+Route::get('/user-malolos', function () {
+    return view('list1.user-malolos');
+});
+// Public FAQ API routes (for customer chatbot)
+Route::get('/api/faqs', [FaqController::class, 'index'])->name('api.faqs.index');
+
 require __DIR__.'/auth.php';
 

@@ -239,9 +239,16 @@ $activeRoute = 'admin.service';
         width: 100%;
         height: 100%;
         background-color: rgba(0, 0, 0, 0.5);
-        animation: fadeIn 0.3s ease;
-        overflow-y: auto;
+        backdrop-filter: blur(2px);
         padding: 20px 0;
+    }
+
+    .modal.hidden {
+        display: none !important;
+    }
+
+    .modal.show {
+        display: block !important;
     }
 
     .modal-content {
@@ -1048,6 +1055,31 @@ $activeRoute = 'admin.service';
         </form>
     </div>
 </div>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteConfirmationModal" class="modal hidden">
+    <div style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; border-radius: 8px; width: 450px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); padding: 0;">
+        <div style="padding: 24px 24px 20px 24px;">
+            <div style="display: flex; align-items: center; margin-bottom: 16px;">
+                <div style="width: 40px; height: 40px; background: #fee2e2; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 12px;">
+                    <span style="color: #dc2626; font-size: 20px; font-weight: bold;">⚠</span>
+                </div>
+                <h2 style="margin: 0; font-size: 18px; font-weight: 600; color: #111827;">Delete Service</h2>
+            </div>
+            <p style="margin: 0 0 16px 0; color: #6b7280; font-size: 14px; line-height: 1.5;">
+                Are you sure you want to delete this service? This action cannot be undone and will permanently remove the service from the system.
+            </p>
+            <div style="background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 6px; padding: 12px; margin-bottom: 24px;">
+                <span style="color: #374151; font-size: 14px; font-style: italic;" id="deleteServiceName"></span>
+            </div>
+            <div style="display: flex; gap: 12px; justify-content: flex-end;">
+                <button onclick="closeDeleteConfirmation()" style="padding: 8px 16px; background: #f9fafb; color: #374151; border: 1px solid #d1d5db; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 500;">Cancel</button>
+                <button id="confirmDeleteBtn" style="padding: 8px 16px; background: #dc2626; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 500;">Delete Service</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script>
     // Services data storage with localStorage persistence
     const defaultServices = [{
@@ -1170,12 +1202,48 @@ $activeRoute = 'admin.service';
 
     // Delete Service functionality
     function deleteService(serviceId) {
-        if (confirm('Are you sure you want to delete this service? This action cannot be undone.')) {
-            services = services.filter(s => s.id !== serviceId);
-            saveServicesToStorage();
-            renderServices();
-            showNotification('Service deleted successfully!', 'success');
+        const service = services.find(s => s.id === serviceId);
+        if (service) {
+            showDeleteConfirmation(serviceId, service.name);
         }
+    }
+
+    // Show delete confirmation popup
+    function showDeleteConfirmation(serviceId, serviceName) {
+        const deleteModal = document.getElementById('deleteConfirmationModal');
+        const serviceNameSpan = document.getElementById('deleteServiceName');
+        const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+        
+        serviceNameSpan.textContent = serviceName;
+        deleteModal.classList.remove('hidden');
+        deleteModal.classList.add('show');
+        deleteModal.style.display = 'block';
+        
+        // Remove any existing event listeners
+        const newConfirmBtn = confirmDeleteBtn.cloneNode(true);
+        confirmDeleteBtn.parentNode.replaceChild(newConfirmBtn, confirmDeleteBtn);
+        
+        // Add new event listener for this specific service
+        newConfirmBtn.addEventListener('click', function() {
+            performServiceDeletion(serviceId);
+        });
+    }
+
+    // Perform actual service deletion
+    function performServiceDeletion(serviceId) {
+        services = services.filter(s => s.id !== serviceId);
+        saveServicesToStorage();
+        renderServices();
+        showNotification('Service deleted successfully!', 'success');
+        closeDeleteConfirmation();
+    }
+
+    // Close delete confirmation popup
+    function closeDeleteConfirmation() {
+        const deleteModal = document.getElementById('deleteConfirmationModal');
+        deleteModal.classList.add('hidden');
+        deleteModal.classList.remove('show');
+        deleteModal.style.display = 'none';
     }
 
     // Toggle Visibility functionality
@@ -1376,17 +1444,30 @@ $activeRoute = 'admin.service';
 
     // Close modal when clicking outside
     window.onclick = function(event) {
-        const modal = document.getElementById('serviceModal');
-        if (event.target === modal) {
+        const serviceModal = document.getElementById('serviceModal');
+        const deleteModal = document.getElementById('deleteConfirmationModal');
+        
+        if (event.target === serviceModal) {
             closeModal();
+        }
+        
+        if (event.target === deleteModal) {
+            closeDeleteConfirmation();
         }
     }
 
     // Keyboard shortcuts
     document.addEventListener('keydown', function(e) {
-        // Escape key to close modal
+        // Escape key to close modals
         if (e.key === 'Escape') {
-            closeModal();
+            const deleteModal = document.getElementById('deleteConfirmationModal');
+            const serviceModal = document.getElementById('serviceModal');
+            
+            if (deleteModal && !deleteModal.classList.contains('hidden')) {
+                closeDeleteConfirmation();
+            } else if (serviceModal && serviceModal.style.display === 'block') {
+                closeModal();
+            }
         }
 
         // Ctrl+N to add new service

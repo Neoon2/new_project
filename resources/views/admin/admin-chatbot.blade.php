@@ -6,6 +6,123 @@ $activeRoute = 'admin.backup';
 
 @section('content')
 <style>
+    /* FAQ Deletion Popup Notice Styles */
+    .faq-popup-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(4px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 10000;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+    }
+
+    .faq-popup-overlay.show {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .faq-popup-content {
+        background: white;
+        border-radius: 12px;
+        padding: 24px;
+        max-width: 480px;
+        width: 90%;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        transform: scale(0.95);
+        transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .faq-popup-overlay.show .faq-popup-content {
+        transform: scale(1);
+    }
+
+    .faq-popup-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 16px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .faq-popup-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: #fee2e2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 16px;
+        flex-shrink: 0;
+    }
+
+    .faq-popup-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: #1f2937;
+        margin: 0;
+    }
+
+    .faq-popup-message {
+        color: #6b7280;
+        line-height: 1.5;
+        margin-bottom: 20px;
+    }
+
+    .faq-question-preview {
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 12px;
+        margin: 12px 0;
+        font-style: italic;
+        color: #374151;
+    }
+
+    .faq-popup-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+    }
+
+    .faq-popup-btn {
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-weight: 500;
+        font-size: 14px;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .faq-popup-btn-cancel {
+        background: #f3f4f6;
+        color: #374151;
+    }
+
+    .faq-popup-btn-cancel:hover {
+        background: #e5e7eb;
+    }
+
+    .faq-popup-btn-delete {
+        background: #dc2626;
+        color: white;
+    }
+
+    .faq-popup-btn-delete:hover {
+        background: #b91c1c;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4);
+    }
+
     /* Scoped styles for the Chatbot interface */
     .chatbot {
         background: var(--surface);
@@ -477,38 +594,7 @@ $activeRoute = 'admin.backup';
                 <button class="add-faq" title="Add FAQ"><i class="fa-solid fa-plus"></i></button>
             </div>
             <ul class="faq-list">
-                <li class="faq-card">
-                    <div class="faq-actions">
-                        <i class="fa-solid fa-pen-to-square"></i>
-                        <i class="fa-solid fa-trash"></i>
-                    </div>
-                    <div class="faq-title">Where is your exact location?</div>
-                    <div class="faq-answer">Hi, We only offer home, hotel, motel, and resort service. No physical spa or store.</div>
-                </li>
-                <li class="faq-card">
-                    <div class="faq-actions">
-                        <i class="fa-solid fa-pen-to-square"></i>
-                        <i class="fa-solid fa-trash"></i>
-                    </div>
-                    <div class="faq-title">Who is the available therapist?</div>
-                    <div class="faq-answer">Hi, thanks for contacting us and trusting our services. We're happy to book your massage immediately. You may contact us here: 09995969430 or 091583155181.</div>
-                </li>
-                <li class="faq-card">
-                    <div class="faq-actions">
-                        <i class="fa-solid fa-pen-to-square"></i>
-                        <i class="fa-solid fa-trash"></i>
-                    </div>
-                    <div class="faq-title">How much is your massage cost?</div>
-                    <div class="faq-answer">Our massage rate is 1000 pesos for 2 hours including transportation fee. Promo: FREE Ventosa, Body Scrub, Ear Candling, Foot Reflexology for every 2 hours massage availed.</div>
-                </li>
-                <li class="faq-card">
-                    <div class="faq-actions">
-                        <i class="fa-solid fa-pen-to-square"></i>
-                        <i class="fa-solid fa-trash"></i>
-                    </div>
-                    <div class="faq-title">Where is your exact location?</div>
-                    <div class="faq-answer">We are located at 123 st. Lakandula Pampanga.</div>
-                </li>
+                <!-- FAQs will be dynamically loaded from database -->
             </ul>
         </div>
         <div class="chat-col right">
@@ -549,8 +635,40 @@ $activeRoute = 'admin.backup';
         </form>
     </div>
 </div>
+
+<!-- FAQ Deletion Popup Notice -->
+<div id="faqDeletePopup" class="faq-popup-overlay">
+    <div class="faq-popup-content">
+        <div class="faq-popup-header">
+            <div class="faq-popup-icon">
+                <i class="fas fa-exclamation-triangle" style="color: #dc2626; font-size: 20px;"></i>
+            </div>
+            <div>
+                <h3 class="faq-popup-title">Delete FAQ</h3>
+            </div>
+        </div>
+        
+        <div class="faq-popup-message">
+            Are you sure you want to delete this FAQ? This action cannot be undone and will permanently remove the FAQ from the system.
+        </div>
+        
+        <div class="faq-question-preview" id="faqQuestionPreview">
+            <!-- FAQ question will be inserted here -->
+        </div>
+        
+        <div class="faq-popup-actions">
+            <button type="button" class="faq-popup-btn faq-popup-btn-cancel" onclick="hideFAQDeletePopup()">
+                Cancel
+            </button>
+            <button type="button" class="faq-popup-btn faq-popup-btn-delete" id="confirmDeleteBtn">
+                Delete FAQ
+            </button>
+        </div>
+    </div>
+</div>
+
 <script>
-    // Enhanced Chatbot FAQ Management with localStorage persistence
+    // Enhanced Chatbot FAQ Management with Database persistence
     (function() {
         const placeholder = document.querySelector('.chat-placeholder');
         const content = document.querySelector('.chat-content');
@@ -565,65 +683,168 @@ $activeRoute = 'admin.backup';
         const answerInput = modal?.querySelector('#faqAnswer');
 
         // FAQ Data Management
-        let faqs = loadFAQs();
+        let faqs = [];
         let editTarget = null;
+        let deleteTarget = null;
+
+        // FAQ Deletion Popup Functions
+        function showFAQDeletePopup(faqId, faqQuestion) {
+            deleteTarget = faqId;
+            const popup = document.getElementById('faqDeletePopup');
+            const questionPreview = document.getElementById('faqQuestionPreview');
+            const confirmBtn = document.getElementById('confirmDeleteBtn');
+            
+            // Set the question preview
+            questionPreview.textContent = `"${faqQuestion}"`;
+            
+            // Set up confirm button click handler
+            confirmBtn.onclick = () => confirmFAQDeletion();
+            
+            // Show popup with animation
+            popup.classList.add('show');
+        }
+
+        function hideFAQDeletePopup() {
+            const popup = document.getElementById('faqDeletePopup');
+            popup.classList.remove('show');
+            deleteTarget = null;
+        }
+
+        async function confirmFAQDeletion() {
+            if (!deleteTarget) return;
+            
+            try {
+                await deleteFAQ(deleteTarget);
+                
+                // Remove from local array
+                faqs = faqs.filter(f => f.id !== deleteTarget);
+                renderFAQs();
+
+                // Clear Quick Chat if showing deleted FAQ
+                const faq = faqs.find(f => f.id === deleteTarget);
+                if (faq && content && placeholder && q && a &&
+                    content.style.display === 'block' &&
+                    q.textContent?.trim() === faq.question) {
+                    clearQuickChat();
+                }
+                
+                // Show success message
+                showNotification('FAQ deleted successfully!', 'success');
+                
+                // Hide popup
+                hideFAQDeletePopup();
+                
+            } catch (error) {
+                showNotification('Failed to delete FAQ. Please try again.', 'error');
+            }
+        }
 
         // Initialize FAQs on page load
         initializeFAQs();
 
-        function loadFAQs() {
-            const stored = localStorage.getItem('chatbot_faqs');
-            return stored ? JSON.parse(stored) : getDefaultFAQs();
-        }
-
-        function saveFAQs() {
-            localStorage.setItem('chatbot_faqs', JSON.stringify(faqs));
-        }
-
-        function getDefaultFAQs() {
-            return [{
-                    id: 1,
-                    question: "Where is your exact location?",
-                    answer: "Hi, We only offer home, hotel, motel, and resort service. No physical spa or store."
-                },
-                {
-                    id: 2,
-                    question: "Who is the available therapist?",
-                    answer: "Hi, thanks for contacting us and trusting our services. We're happy to book your massage immediately. You may contact us here: 09995969430 or 091583155181."
-                },
-                {
-                    id: 3,
-                    question: "How much is your massage cost?",
-                    answer: "Our massage rate is 1000 pesos for 2 hours including transportation fee. Promo: FREE Ventosa, Body Scrub, Ear Candling, Foot Reflexology for every 2 hours massage availed."
-                },
-                {
-                    id: 4,
-                    question: "Where is your exact location?",
-                    answer: "We are located at 123 st. Lakandula Pampanga."
+        async function loadFAQs() {
+            try {
+                const response = await fetch('/admin/faqs', {
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
                 }
-            ];
+                
+                const data = await response.json();
+                return data;
+            } catch (error) {
+                console.error('Error loading FAQs:', error);
+                return [];
+            }
         }
 
-        function initializeFAQs() {
-            if (faqs.length === 0) {
-                faqs = getDefaultFAQs();
-                saveFAQs();
+        async function saveFAQ(faqData, isEdit = false, faqId = null) {
+            try {
+                const url = isEdit ? `/admin/faqs/${faqId}` : '/admin/faqs';
+                const method = isEdit ? 'PUT' : 'POST';
+                
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify(faqData)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+                return result;
+            } catch (error) {
+                console.error('Error saving FAQ:', error);
+                throw error;
             }
-            renderFAQs();
+        }
+
+        async function deleteFAQ(faqId) {
+            try {
+                const response = await fetch(`/admin/faqs/${faqId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+                return result;
+            } catch (error) {
+                console.error('Error deleting FAQ:', error);
+                throw error;
+            }
+        }
+
+        async function initializeFAQs() {
+            try {
+                faqs = await loadFAQs();
+                renderFAQs();
+            } catch (error) {
+                console.error('Failed to initialize FAQs:', error);
+                // Show error message to user
+                if (list) {
+                    list.innerHTML = '<li style="color: red; text-align: center; padding: 20px;">Failed to load FAQs. Please refresh the page.</li>';
+                }
+            }
         }
 
         function renderFAQs() {
             if (!list) return;
+            
+            if (faqs.length === 0) {
+                list.innerHTML = '<li style="color: #666; text-align: center; padding: 20px;">No FAQs available. Click the + button to add one.</li>';
+                return;
+            }
+            
             list.innerHTML = faqs.map(faq => `
-                            <li class="faq-card" data-id="${faq.id}">
-                                <div class="faq-actions">
-                                    <i class="fa-solid fa-pen-to-square" title="Edit FAQ"></i>
-                                    <i class="fa-solid fa-trash" title="Delete FAQ"></i>
-                                </div>
-                                <div class="faq-title">${escapeHtml(faq.question)}</div>
-                                <div class="faq-answer">${escapeHtml(faq.answer)}</div>
-                            </li>
-                        `).join('');
+                <li class="faq-card" data-id="${faq.id}">
+                    <div class="faq-actions">
+                        <i class="fa-solid fa-pen-to-square" title="Edit FAQ"></i>
+                        <i class="fa-solid fa-trash" title="Delete FAQ"></i>
+                    </div>
+                    <div class="faq-title">${escapeHtml(faq.question)}</div>
+                    <div class="faq-answer">${escapeHtml(faq.answer)}</div>
+                </li>
+            `).join('');
         }
 
         function escapeHtml(text) {
@@ -634,11 +855,11 @@ $activeRoute = 'admin.backup';
 
         // Enhanced FAQ interaction handlers
         if (list) {
-            list.addEventListener('click', (e) => {
+            list.addEventListener('click', async (e) => {
                 const target = e.target;
                 if (!(target instanceof Element)) return;
 
-                // Handle delete action with confirmation
+                // Handle delete action with popup confirmation
                 if (target.closest('.fa-trash')) {
                     e.preventDefault();
                     const cardToDelete = target.closest('.faq-card');
@@ -647,18 +868,8 @@ $activeRoute = 'admin.backup';
                     const faqId = parseInt(cardToDelete.dataset.id);
                     const faq = faqs.find(f => f.id === faqId);
 
-                    if (faq && confirm(`Are you sure you want to delete this FAQ?\n\nQuestion: ${faq.question}`)) {
-                        // Remove from data array
-                        faqs = faqs.filter(f => f.id !== faqId);
-                        saveFAQs();
-                        renderFAQs();
-
-                        // Clear Quick Chat if showing deleted FAQ
-                        if (content && placeholder && q && a &&
-                            content.style.display === 'block' &&
-                            q.textContent?.trim() === faq.question) {
-                            clearQuickChat();
-                        }
+                    if (faq) {
+                        showFAQDeletePopup(faqId, faq.question);
                     }
                     return;
                 }
@@ -734,6 +945,50 @@ $activeRoute = 'admin.backup';
             editTarget = null;
         }
 
+        function showNotification(message, type = 'info') {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 12px 20px;
+                border-radius: 8px;
+                color: white;
+                font-weight: 500;
+                z-index: 10000;
+                max-width: 300px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                transition: all 0.3s ease;
+            `;
+            
+            // Set background color based on type
+            switch(type) {
+                case 'success':
+                    notification.style.backgroundColor = '#10b981';
+                    break;
+                case 'error':
+                    notification.style.backgroundColor = '#ef4444';
+                    break;
+                default:
+                    notification.style.backgroundColor = '#3b82f6';
+            }
+            
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            // Auto remove after 3 seconds
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transform = 'translateX(100%)';
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 3000);
+        }
+
         // Event listeners
         openBtn?.addEventListener('click', () => openModal('add'));
         closeBtns?.forEach(btn => btn.addEventListener('click', closeModal));
@@ -748,43 +1003,73 @@ $activeRoute = 'admin.backup';
             if (e.key === 'Escape' && modal?.style.display === 'block') {
                 closeModal();
             }
+            // Close FAQ delete popup with Escape key
+            if (e.key === 'Escape') {
+                hideFAQDeletePopup();
+            }
         });
 
+        // Close FAQ delete popup when clicking outside
+        document.getElementById('faqDeletePopup')?.addEventListener('click', (e) => {
+            if (e.target.id === 'faqDeletePopup') {
+                hideFAQDeletePopup();
+            }
+        });
+
+        // Make functions globally accessible
+        window.showFAQDeletePopup = showFAQDeletePopup;
+        window.hideFAQDeletePopup = hideFAQDeletePopup;
+
         // Handle form submission
-        form?.addEventListener('submit', (e) => {
+        form?.addEventListener('submit', async (e) => {
             e.preventDefault();
 
             const question = questionInput?.value?.trim();
             const answer = answerInput?.value?.trim();
 
             if (!question || !answer) {
-                alert('Please fill in both question and answer fields.');
+                showNotification('Please fill in both question and answer fields.', 'error');
                 return;
             }
 
-            if (editTarget) {
-                // Update existing FAQ
-                const faqIndex = faqs.findIndex(f => f.id === editTarget);
-                if (faqIndex !== -1) {
-                    faqs[faqIndex].question = question;
-                    faqs[faqIndex].answer = answer;
+            const faqData = {
+                question: question,
+                answer: answer,
+                is_active: true,
+                sort_order: 0
+            };
+
+            try {
+                if (editTarget) {
+                    // Update existing FAQ
+                    const result = await saveFAQ(faqData, true, editTarget);
+                    
+                    // Update local array
+                    const faqIndex = faqs.findIndex(f => f.id === editTarget);
+                    if (faqIndex !== -1) {
+                        faqs[faqIndex] = { ...faqs[faqIndex], ...faqData };
+                    }
+                    
+                    showNotification('FAQ updated successfully!', 'success');
+                } else {
+                    // Add new FAQ
+                    const result = await saveFAQ(faqData, false);
+                    
+                    // Add to local array
+                    faqs.unshift(result.data);
+                    
+                    showNotification('FAQ created successfully!', 'success');
                 }
-            } else {
-                // Add new FAQ
-                const newId = Math.max(...faqs.map(f => f.id), 0) + 1;
-                faqs.unshift({
-                    id: newId,
-                    question: question,
-                    answer: answer
-                });
+
+                renderFAQs();
+                closeModal();
+
+                // Show the new/updated FAQ in Quick Chat
+                showInQuickChat(question, answer);
+                
+            } catch (error) {
+                showNotification('Failed to save FAQ. Please try again.', 'error');
             }
-
-            saveFAQs();
-            renderFAQs();
-            closeModal();
-
-            // Show the new/updated FAQ in Quick Chat
-            showInQuickChat(question, answer);
         });
     })();
 </script>

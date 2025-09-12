@@ -52,10 +52,11 @@
                 <h3 class="text-base font-semibold">Revenue Trend</h3>
                 <div class="flex items-center space-x-3">
                     <select id="chartPeriod" class="text-xs border border-gray-300 rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                        <option value="7">Last 7 Days</option>
-                        <option value="30" selected>Last 30 Days</option>
-                        <option value="90">Last 3 Months</option>
-                        <option value="365">Last Year</option>
+                        <option value="7">Last 7 days</option>
+                        <option value="30" selected>Last 30 days</option>
+                        <option value="90">Last 3 months</option>
+                        <option value="180">Last 6 months</option>
+                        <option value="365">Last year</option>
                     </select>
                     <button id="refreshChart" class="text-blue-500 hover:text-blue-700 text-sm">
                         <i class="fas fa-sync-alt"></i>
@@ -89,9 +90,11 @@
                 <h3 class="text-base font-semibold">Most Popular Services</h3>
                 <div class="flex items-center space-x-3">
                     <select id="servicesPeriod" class="text-xs border border-gray-300 rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                        <option value="7">This Week</option>
-                        <option value="30" selected>This Month</option>
-                        <option value="90">Last 3 Months</option>
+                        <option value="7">Last 7 days</option>
+                        <option value="30" selected>Last 30 days</option>
+                        <option value="90">Last 3 months</option>
+                        <option value="180">Last 6 months</option>
+                        <option value="365">Last year</option>
                     </select>
                 </div>
             </div>

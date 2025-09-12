@@ -240,7 +240,7 @@
               </select>
             </div>
           </div>
-          <button type="button" class="submit-btn book-btn" data-form="homeForm"
+          <button type="button" class="submit-btn book-btn" data-form="homeForm" onclick="checkAuthForBooking(event, 'homeForm')"
             style="display: block; margin: -15px auto 0 auto; background: #1abc9c; color: #fff; font-size: 15px; padding: 6px 0; border-radius: 10px; border: none; width: 100px; text-align: center; cursor: pointer;">Book</button>
         </form>
         <!-- Hotel Form (hidden by default) -->
@@ -306,7 +306,7 @@
               </select>
             </div>
           </div>
-          <button type="button" class="submit-btn book-btn" data-form="hotelForm"
+          <button type="button" class="submit-btn book-btn" data-form="hotelForm" onclick="checkAuthForBooking(event, 'hotelForm')"
             style="display: block; margin: -15px auto 0 auto; background: #1abc9c; color: #fff; font-size: 15px; padding: 6px 0; border-radius: 10px; border: none; width: 100px; text-align: center; cursor: pointer;">Book</button>
         </form>
       </div>
@@ -446,6 +446,7 @@
     </div>
   </section>
 
+  <!-- Best Selling Section -->
   <section class="best-selling" style="background: linear-gradient(90deg, #fdf6ee 0%, #eafaf6 100%); padding: 38px 0;">
     <div class="container" style="max-width: 1100px; margin: 0 auto;">
       <div style="display: flex; align-items: center; justify-content: space-between;">
@@ -606,132 +607,50 @@
 
   @include('partials.login')
 
-  <!-- Authentication Notification Modal -->
-  <div id="authNotificationModal" class="auth-modal" style="display: none;">
-    <div class="auth-modal-overlay"></div>
-    <div class="auth-modal-content">
-      <div class="auth-modal-header">
-        <i class="fas fa-exclamation-circle" style="color: #f4811e; font-size: 2.5rem; margin-bottom: 1rem;"></i>
-        <h3 style="color: #333; font-size: 1.5rem; font-weight: 600; margin-bottom: 0.5rem;">Sign In Required</h3>
-      </div>
-      <div class="auth-modal-body">
-        <p style="color: #666; font-size: 1.1rem; text-align: center; margin-bottom: 1.5rem; line-height: 1.5;">To continue booking please log in to your account.<br>
-        Don’t have one yet? Register now!</p>
-      </div>
-      <div class="auth-modal-actions">
-        <button id="loginModalBtn" class="auth-btn login-btn" style="background: #178a4c; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-size: 1rem; font-weight: 500; cursor: pointer; margin-right: 10px;">Log In</button>
-        <button id="registerModalBtn" class="auth-btn register-btn" style="background: #f4811e; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-size: 1rem; font-weight: 500; cursor: pointer; margin-right: 10px;">Register</button>
-        <button id="closeAuthModal" class="auth-btn close-btn" style="background: #ccc; color: #333; border: none; padding: 12px 24px; border-radius: 8px; font-size: 1rem; font-weight: 500; cursor: pointer;"><i class="fas fa-times"></i></button>
-      </div>
-    </div>
-  </div>
-
+ 
   <!-- Chatbot Widget Embed -->
   <div class="chatbot-toggle" aria-label="Open chat">
     <i class="fas fa-comments"></i>
   </div>
   <div class="chatbot-widget" role="dialog" aria-modal="true" aria-labelledby="chatbotTitle">
     <div class="chatbot-header">
-      <span id="chatbotTitle">Virtual Assistant</span>
+      <span id="chatbotTitle">JAWIN</span>
       <button class="close-chatbot" aria-label="Close chat">&times;</button>
     </div>
     <div class="chatbot-messages" tabindex="0"></div>
-    <div class="chatbot-suggestions">
-      <button class="suggestion-btn">What services do you offer?</button>
-      <button class="suggestion-btn">How to book?</button>
-      <button class="suggestion-btn">Contact info</button>
+    <div class="chatbot-actions">
+      <button class="browse-faqs-btn" aria-label="Browse all FAQs">
+        <i class="fas fa-list"></i> Browse FAQs
+      </button>
     </div>
     <div class="chatbot-input">
       <input type="text" placeholder="Type your message..." aria-label="Type your message" />
       <button class="send-btn" aria-label="Send"><i class="fas fa-paper-plane"></i></button>
     </div>
   </div>
+  <!-- FAQ List Modal -->
+  <div class="faq-modal" id="faqModal">
+    <div class="faq-modal-content">
+      <div class="faq-modal-header">
+        <h3>Frequently Asked Questions</h3>
+        <button class="close-faq-modal" aria-label="Close FAQ list">&times;</button>
+      </div>
+      <div class="faq-modal-body">
+        <div class="faq-list" id="faqList">
+          <!-- FAQs will be dynamically loaded here -->
+        </div>
+      </div>
+    </div>
+  </div>
 </body>
 
 </html>
 
-<script src="{{ asset('js/appointment.js') }}"></script>
-<script src="{{ asset('js/script.js') }}"></script>
-<script src="{{ asset('js/chatbot.js') }}"></script>
+  <script src="{{ url('js/script.js') }}"></script>
+  <script src="{{ url('js/chatbot.js') }}"></script>
 
-<script>
-// Authentication check and modal functionality
-document.addEventListener('DOMContentLoaded', function() {
-    // Function to check if user is logged in
-    function checkUserLogin() {
-        // Check if user is authenticated using Laravel's auth system
-        // This will be true if user is logged in, false otherwise
-        @auth
-            return true;
-        @else
-            return false;
-        @endauth
-    }
+  <!-- Include Authentication Notice Modal -->
+  @include('partials.auth-notice')
 
-    // Get all book buttons
-    const bookButtons = document.querySelectorAll('.book-btn');
-    const authModal = document.getElementById('authNotificationModal');
-    const closeModalBtn = document.getElementById('closeAuthModal');
-    const loginModalBtn = document.getElementById('loginModalBtn');
-    const registerModalBtn = document.getElementById('registerModalBtn');
-
-    // Add click event listeners to all book buttons
-    bookButtons.forEach(button => {
-        button.addEventListener('click', function(e) {
-            e.preventDefault();
-            
-            // Check if user is logged in
-            if (!checkUserLogin()) {
-                // Show authentication modal
-                authModal.style.display = 'flex';
-            } else {
-                // User is logged in, submit the form
-                const formId = this.getAttribute('data-form');
-                const form = document.getElementById(formId);
-                if (form) {
-                    // Change button type back to submit and submit form
-                    this.type = 'submit';
-                    form.submit();
-                }
-            }
-        });
-    });
-
-    // Close modal when close button is clicked
-    closeModalBtn.addEventListener('click', function() {
-        authModal.style.display = 'none';
-    });
-
-    // Close modal when overlay is clicked
-    document.querySelector('.auth-modal-overlay').addEventListener('click', function() {
-        authModal.style.display = 'none';
-    });
-
-    // Handle login button click
-    loginModalBtn.addEventListener('click', function() {
-        authModal.style.display = 'none';
-        // Trigger the existing login modal
-        const loginBtn = document.getElementById('loginBtn');
-        if (loginBtn) {
-            loginBtn.click();
-        }
-    });
-
-    // Handle register button click
-    registerModalBtn.addEventListener('click', function() {
-        authModal.style.display = 'none';
-        // Show the existing register modal
-        const registerModal = document.getElementById('registerModal');
-        if (registerModal) {
-            registerModal.classList.add('active');
-        }
-    });
-
-    // Close modal with Escape key
-    document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape' && authModal.style.display === 'flex') {
-            authModal.style.display = 'none';
-        }
-    });
-});
-</script>
+</body>
+</html>

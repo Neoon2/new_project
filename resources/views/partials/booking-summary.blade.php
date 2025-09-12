@@ -58,6 +58,22 @@
                     <span class="value" id="summaryTherapist">-</span>
                 </div>
             </div>
+            
+            <div class="summary-section">
+                <h4><i class="fas fa-money-bill"></i> Price</h4>
+                <div class="summary-item">
+                    <span class="label">Hours:</span>
+                    <span class="value" id="summaryDurationCost">-</span>
+                </div>
+                <div class="summary-item">
+                    <span class="label">Pax:</span>
+                    <span class="value" id="summaryPaxCost">-</span>
+                </div>
+                <div class="summary-item">
+                    <span class="label"><strong>Total:</strong></span>
+                    <span class="value" id="summaryTotalPrice"><strong>-</strong></span>
+                </div>
+            </div>
         </div>
         <div class="booking-summary-footer">
             <button class="btn-secondary" onclick="closeBookingSummary()">
@@ -214,6 +230,7 @@
     text-align: right;
     font-size: 0.95rem;
 }
+
 
 .booking-summary-footer {
     padding: 1rem 1.5rem 1.5rem 1.5rem;
@@ -392,10 +409,10 @@ function showBookingSummary(formType) {
     currentFormType = formType;
     
     // Get form data based on type
-    const form = document.getElementById(formType + 'Form');
+    const form = document.getElementById(formType + 'ServiceForm');
     console.log('Form found:', form);
     if (!form) {
-        console.error('Form not found:', formType + 'Form');
+        console.error('Form not found:', formType + 'ServiceForm');
         alert('Form not found. Please try again.');
         return;
     }
@@ -466,7 +483,7 @@ function populateSummaryModal(formType, data) {
         formType === 'home' ? 'Home Service' : 'Hotel Service';
 
     // Service
-    const serviceSelect = document.querySelector(`#${formType}Form select[name="service"]`);
+    const serviceSelect = document.querySelector(`#${formType}ServiceForm select[name="service"]`);
     const serviceName = serviceSelect && serviceSelect.selectedIndex > 0 ? 
         serviceSelect.options[serviceSelect.selectedIndex].text : 'Not selected';
     document.getElementById('summaryService').textContent = serviceName;
@@ -495,16 +512,52 @@ function populateSummaryModal(formType, data) {
     document.getElementById('summaryContact').textContent = data.contact_number || 'Not provided';
 
     // Branch
-    const branchSelect = document.querySelector(`#${formType}Form select[name="branch"]`);
+    const branchSelect = document.querySelector(`#${formType}ServiceForm select[name="branch"]`);
     const branchName = branchSelect && branchSelect.selectedIndex > 0 ? 
         branchSelect.options[branchSelect.selectedIndex].text : 'Not selected';
     document.getElementById('summaryBranch').textContent = branchName;
 
     // Therapist
-    const therapistSelect = document.querySelector(`#${formType}Form select[name="therapist"]`);
+    const therapistSelect = document.querySelector(`#${formType}ServiceForm select[name="therapist"]`);
     const therapistName = therapistSelect && therapistSelect.selectedIndex > 0 ? 
         therapistSelect.options[therapistSelect.selectedIndex].text : 'Not selected';
     document.getElementById('summaryTherapist').textContent = therapistName;
+
+    // Calculate and display pricing
+    calculateAndDisplayPricing(data.hours, data.pax);
+}
+
+function calculateAndDisplayPricing(hours, pax) {
+    // Pricing logic: ₱500 per hour + ₱1000 per pax for 2 hours
+    const hoursNum = parseInt(hours) || 0;
+    const paxNum = parseInt(pax) || 0;
+    
+    // Duration cost: ₱500 per hour
+    const durationCost = hoursNum * 500;
+    
+    // Pax cost: ₱1000 per pax for 2 hours (minimum)
+    // If booking is for more than 2 hours, calculate proportionally
+    const basePaxHours = 2;
+    const paxCostPerHour = 1000 / basePaxHours; // ₱500 per pax per hour
+    const paxCost = paxNum * paxCostPerHour * Math.max(hoursNum, basePaxHours);
+    
+    // Total cost
+    const totalCost = durationCost + paxCost;
+    
+    // Format currency
+    const formatCurrency = (amount) => `₱${amount.toLocaleString('en-PH')}`;
+    
+    // Update display
+    document.getElementById('summaryDurationCost').textContent = 
+        hoursNum > 0 ? `${formatCurrency(durationCost)} (${hoursNum}h × ₱500)` : 'Not calculated';
+    
+    document.getElementById('summaryPaxCost').textContent = 
+        paxNum > 0 && hoursNum > 0 ? 
+        `${formatCurrency(paxCost)} (${paxNum} pax × ${Math.max(hoursNum, basePaxHours)}h × ₱500)` : 
+        'Not calculated';
+    
+    document.getElementById('summaryTotalPrice').textContent = 
+        hoursNum > 0 && paxNum > 0 ? formatCurrency(totalCost) : 'Not calculated';
 }
 
 function closeBookingSummary() {
@@ -520,8 +573,12 @@ function confirmBooking() {
     const modalContent = document.querySelector('.booking-summary-content');
     modalContent.classList.add('loading');
     
-    // Submit the actual form
-    const form = document.getElementById(currentFormType + 'Form');
+    // Submit the actual form - try both appointment modal and hero modal forms
+    let form = document.getElementById(currentFormType + 'ServiceForm');
+    if (!form) {
+        form = document.getElementById(currentFormType + 'Form');
+    }
+    
     if (form) {
         // Create a temporary form to submit with the collected data
         const tempForm = document.createElement('form');
@@ -727,4 +784,239 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 });
+
+// Hero Modal Booking Summary Function
+function showHeroBookingSummary(formType) {
+    console.log('showHeroBookingSummary called with:', formType);
+    currentFormType = formType;
+    
+    // Get hero modal form data
+    const form = document.getElementById(formType + 'Form');
+    console.log('Hero form found:', form);
+    if (!form) {
+        console.error('Hero form not found:', formType + 'Form');
+        alert('Form not found. Please try again.');
+        return;
+    }
+
+    // Validate form first
+    if (!validateHeroBookingForm(form)) {
+        return;
+    }
+
+    // Collect form data
+    const formData = new FormData(form);
+    currentFormData = {};
+    
+    for (let [key, value] of formData.entries()) {
+        currentFormData[key] = value;
+    }
+
+    console.log('Hero form data collected:', currentFormData);
+
+    // Populate summary modal with hero form data
+    populateHeroSummaryModal(formType, currentFormData);
+    
+    // Show modal
+    const modal = document.getElementById('bookingSummaryModal');
+    console.log('Modal element:', modal);
+    if (modal) {
+        modal.classList.add('show');
+        document.body.style.overflow = 'hidden';
+        console.log('Modal should be visible now');
+    } else {
+        console.error('Modal not found!');
+        alert('Modal not found. Please refresh the page and try again.');
+    }
+}
+
+function validateHeroBookingForm(form) {
+    const requiredFields = form.querySelectorAll('[required]');
+    let isValid = true;
+    let firstInvalidField = null;
+    
+    requiredFields.forEach(field => {
+        if (!field.value.trim()) {
+            field.style.borderColor = '#dc3545';
+            field.style.boxShadow = '0 0 0 0.2rem rgba(220, 53, 69, 0.25)';
+            isValid = false;
+            if (!firstInvalidField) {
+                firstInvalidField = field;
+            }
+        } else {
+            field.style.borderColor = '#ccc';
+            field.style.boxShadow = 'none';
+        }
+    });
+
+    // Also check important dropdowns
+    const importantSelects = form.querySelectorAll('select[name="service"], select[name="branch"], select[name="therapist"]');
+    importantSelects.forEach(select => {
+        if (!select.value || select.value === '') {
+            select.style.borderColor = '#dc3545';
+            select.style.boxShadow = '0 0 0 0.2rem rgba(220, 53, 69, 0.25)';
+            isValid = false;
+            if (!firstInvalidField) {
+                firstInvalidField = select;
+            }
+        } else {
+            select.style.borderColor = '#ccc';
+            select.style.boxShadow = 'none';
+        }
+    });
+
+    if (!isValid) {
+        showValidationAlert('Please fill in all required fields before proceeding.');
+        if (firstInvalidField) {
+            firstInvalidField.focus();
+        }
+    }
+
+    return isValid;
+}
+
+function populateHeroSummaryModal(formType, data) {
+    // Service Type
+    document.getElementById('summaryServiceType').textContent = 
+        formType === 'home' ? 'Home Service' : 'Hotel Service';
+
+    // Service
+    const serviceSelect = document.querySelector(`#${formType}Form select[name="service"]`);
+    const serviceName = serviceSelect && serviceSelect.selectedIndex > 0 ? 
+        serviceSelect.options[serviceSelect.selectedIndex].text : 'Not selected';
+    document.getElementById('summaryService').textContent = serviceName;
+
+    // Date & Time
+    const dateTime = `${data.date || 'Not set'} at ${data.time || 'Not set'}`;
+    document.getElementById('summaryDateTime').textContent = dateTime;
+
+    // Hours
+    document.getElementById('summaryHours').textContent = 
+        data.hours ? `${data.hours} hour(s)` : 'Not set';
+
+    // Pax
+    document.getElementById('summaryPax').textContent = data.pax || 'Not set';
+
+    // Address
+    const address = formType === 'home' ? 
+        (data.home_address || 'Not provided') : 
+        (data.hotel_address || 'Not provided');
+    document.getElementById('summaryAddress').textContent = address;
+
+    // Landmark
+    document.getElementById('summaryLandmark').textContent = data.landmark || 'Not provided';
+
+    // Contact
+    document.getElementById('summaryContact').textContent = data.contact_number || 'Not provided';
+
+    // Branch
+    const branchSelect = document.querySelector(`#${formType}Form select[name="branch"]`);
+    const branchName = branchSelect && branchSelect.selectedIndex > 0 ? 
+        branchSelect.options[branchSelect.selectedIndex].text : 'Not selected';
+    document.getElementById('summaryBranch').textContent = branchName;
+
+    // Therapist
+    const therapistSelect = document.querySelector(`#${formType}Form select[name="therapist"]`);
+    const therapistName = therapistSelect && therapistSelect.selectedIndex > 0 ? 
+        therapistSelect.options[therapistSelect.selectedIndex].text : 'Not selected';
+    document.getElementById('summaryTherapist').textContent = therapistName;
+
+    // Calculate and display pricing
+    calculateAndDisplayPricing(data.hours, data.pax);
+}
+
+// Appointment Modal Booking Summary Function
+function showAppointmentBookingSummary(formType) {
+    console.log('showAppointmentBookingSummary called with:', formType);
+    currentFormType = formType;
+    
+    // Get appointment modal form data
+    const form = document.getElementById(formType + 'ServiceForm');
+    console.log('Appointment form found:', form);
+    if (!form) {
+        console.error('Appointment form not found:', formType + 'ServiceForm');
+        alert('Form not found. Please try again.');
+        return;
+    }
+
+    // Validate form first
+    if (!validateBookingForm(form)) {
+        return;
+    }
+
+    // Collect form data
+    const formData = new FormData(form);
+    currentFormData = {};
+    
+    for (let [key, value] of formData.entries()) {
+        currentFormData[key] = value;
+    }
+
+    console.log('Appointment form data collected:', currentFormData);
+
+    // Populate summary modal with appointment form data
+    populateAppointmentSummaryModal(formType, currentFormData);
+    
+    // Show modal
+    const modal = document.getElementById('bookingSummaryModal');
+    console.log('Modal element:', modal);
+    if (modal) {
+        modal.classList.add('show');
+        document.body.style.overflow = 'hidden';
+        console.log('Modal should be visible now');
+    } else {
+        console.error('Modal not found!');
+        alert('Modal not found. Please refresh the page and try again.');
+    }
+}
+
+function populateAppointmentSummaryModal(formType, data) {
+    // Service Type
+    document.getElementById('summaryServiceType').textContent = 
+        formType === 'home' ? 'Home Service' : 'Hotel Service';
+
+    // Service
+    const serviceSelect = document.querySelector(`#${formType}ServiceForm select[name="service"]`);
+    const serviceName = serviceSelect && serviceSelect.selectedIndex > 0 ? 
+        serviceSelect.options[serviceSelect.selectedIndex].text : 'Not selected';
+    document.getElementById('summaryService').textContent = serviceName;
+
+    // Date & Time
+    const dateTime = `${data.date || 'Not set'} at ${data.time || 'Not set'}`;
+    document.getElementById('summaryDateTime').textContent = dateTime;
+
+    // Hours
+    document.getElementById('summaryHours').textContent = 
+        data.hours ? `${data.hours} hour(s)` : 'Not set';
+
+    // Pax
+    document.getElementById('summaryPax').textContent = data.pax || 'Not set';
+
+    // Address
+    const address = formType === 'home' ? 
+        (data.home_address || 'Not provided') : 
+        (data.hotel_address || 'Not provided');
+    document.getElementById('summaryAddress').textContent = address;
+
+    // Landmark
+    document.getElementById('summaryLandmark').textContent = data.landmark || 'Not provided';
+
+    // Contact
+    document.getElementById('summaryContact').textContent = data.contact_number || 'Not provided';
+
+    // Branch
+    const branchSelect = document.querySelector(`#${formType}ServiceForm select[name="branch"]`);
+    const branchName = branchSelect && branchSelect.selectedIndex > 0 ? 
+        branchSelect.options[branchSelect.selectedIndex].text : 'Not selected';
+    document.getElementById('summaryBranch').textContent = branchName;
+
+    // Therapist
+    const therapistSelect = document.querySelector(`#${formType}ServiceForm select[name="therapist"]`);
+    const therapistName = therapistSelect && therapistSelect.selectedIndex > 0 ? 
+        therapistSelect.options[therapistSelect.selectedIndex].text : 'Not selected';
+    document.getElementById('summaryTherapist').textContent = therapistName;
+
+    // Calculate and display pricing
+    calculateAndDisplayPricing(data.hours, data.pax);
+}
 </script>

@@ -46,7 +46,11 @@
           <li><a href="service">Services</a></li>
           <li><a href="branches">Branches</a></li>
         </ul>
-        <a href="#login" class="login-icon" id="loginBtn"><i class="fas fa-user"></i></a>
+        <div style="margin-left: 20px;">
+          <button href="#login" class="login-signup-btn" id="loginBtn" style="background: #178a4c; color: #fff; border: none; border-radius: 8px; padding: 8px 16px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.3s ease;">
+            Log in / Sign up
+          </button>
+        </div>
       </div>
     </div>
   </nav>
@@ -363,28 +367,78 @@
 
   @include('partials.login')
 
+  <!-- Verification Code Container -->
+  @if (session('otp_pending'))
+  <div id="verificationModal" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9999; display: flex; align-items: center; justify-content: center;">
+    <div style="background: #fff; border-radius: 12px; padding: 30px; width: 400px; max-width: 90%; box-shadow: 0 10px 30px rgba(0,0,0,0.3); position: relative;">
+      <button onclick="document.getElementById('verificationModal').style.display='none'" style="position: absolute; top: 15px; right: 20px; background: none; border: none; font-size: 24px; color: #999; cursor: pointer;">&times;</button>
+      
+      <div style="text-align: center; margin-bottom: 25px;">
+        <h2 style="color: #333; font-size: 24px; font-weight: 600; margin: 0;">VERIFY CODE</h2>
+      </div>
+      
+      <form action="{{ route('login.otp.verify') }}" method="POST">
+        @csrf
+        <div style="margin-bottom: 20px;">
+          <input type="text" name="otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="289834" required 
+                 style="width: 100%; padding: 15px; font-size: 18px; text-align: center; border: 2px solid #ddd; border-radius: 8px; letter-spacing: 3px; font-weight: 500;">
+        </div>
+        
+        <button type="submit" style="width: 100%; background: #f4811e; color: #fff; border: none; border-radius: 8px; padding: 15px; font-size: 16px; font-weight: 600; cursor: pointer; margin-bottom: 15px;">
+          Verify
+        </button>
+      </form>
+      
+      <div style="text-align: center;">
+        <form action="{{ route('login.otp.resend') }}" method="POST" style="display: inline;">
+          @csrf
+          <button type="submit" style="background: none; border: none; color: #1f7aec; font-size: 14px; cursor: pointer; text-decoration: underline;">
+            Resend code
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+  @endif
+
   <!-- Chatbot Widget Embed -->
   <div class="chatbot-toggle" aria-label="Open chat">
     <i class="fas fa-comments"></i>
   </div>
   <div class="chatbot-widget" role="dialog" aria-modal="true" aria-labelledby="chatbotTitle">
     <div class="chatbot-header">
-      <span id="chatbotTitle">Virtual Assistant</span>
+      <span id="chatbotTitle">JAWIN</span>
       <button class="close-chatbot" aria-label="Close chat">&times;</button>
     </div>
     <div class="chatbot-messages" tabindex="0"></div>
-    <div class="chatbot-suggestions">
-      <button class="suggestion-btn">What services do you offer?</button>
-      <button class="suggestion-btn">How to book?</button>
-      <button class="suggestion-btn">Contact info</button>
+    <div class="chatbot-actions">
+      <button class="browse-faqs-btn" aria-label="Browse all FAQs">
+        <i class="fas fa-list"></i> Browse FAQs
+      </button>
     </div>
     <div class="chatbot-input">
       <input type="text" placeholder="Type your message..." aria-label="Type your message" />
       <button class="send-btn" aria-label="Send"><i class="fas fa-paper-plane"></i></button>
     </div>
   </div>
+  
+  <!-- FAQ List Modal -->
+  <div class="faq-modal" id="faqModal">
+    <div class="faq-modal-content">
+      <div class="faq-modal-header">
+        <h3>Frequently Asked Questions</h3>
+        <button class="close-faq-modal" aria-label="Close FAQ list">&times;</button>
+      </div>
+      <div class="faq-modal-body">
+        <div class="faq-list" id="faqList">
+          <!-- FAQs will be dynamically loaded here -->
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="{{ asset('js/login.js') }}"></script>
-  <script src="{{ asset('js/chatbot.js') }}"></script>
+  <script src="{{ url('js/chatbot.js') }}"></script>
   <script>
     document.addEventListener('DOMContentLoaded', function() {
       // Navigation functionality
@@ -417,6 +471,9 @@
       }
     });
   </script>
+
+@include('partials.auth-notice')
+
 </body>
 
 </html>

@@ -553,6 +553,23 @@
     }
 
     function displayBookingDetails(booking) {
+      // Calculate pricing
+      const hours = parseInt(booking.hours) || 0;
+      const pax = parseInt(booking.pax) || 0;
+      
+      // Pricing logic: ₱500 per hour + ₱1000 per pax for 2 hours
+      const durationCost = hours * 500;
+      
+      // Pax cost: ₱1000 per pax for 2 hours (minimum)
+      const basePaxHours = 2;
+      const paxCostPerHour = 1000 / basePaxHours; // ₱500 per pax per hour
+      const paxCost = pax * paxCostPerHour * Math.max(hours, basePaxHours);
+      
+      const totalCost = durationCost + paxCost;
+      
+      // Format currency
+      const formatCurrency = (amount) => `₱${amount.toLocaleString('en-PH')}`;
+      
       const detailsHtml = `
         <div class="space-y-4">
           <div class="grid grid-cols-2 gap-4">
@@ -599,6 +616,24 @@
             <p class="text-gray-900">${booking.landmark}</p>
           </div>
           ` : ''}
+          
+          <div class="border-t pt-4 mt-4">
+            <h4 class="text-lg font-medium text-gray-900 mb-3">Price Breakdown</h4>
+            <div class="bg-gray-50 p-3 rounded">
+              <div class="flex justify-between mb-2">
+                <span>Hours: ${hours}h × ₱500</span>
+                <span>${formatCurrency(durationCost)}</span>
+              </div>
+              <div class="flex justify-between mb-2">
+                <span>Pax: ${pax} × ${Math.max(hours, basePaxHours)}h × ₱500</span>
+                <span>${formatCurrency(paxCost)}</span>
+              </div>
+              <div class="flex justify-between font-bold text-lg border-t pt-2">
+                <span>Total Amount:</span>
+                <span>${formatCurrency(totalCost)}</span>
+              </div>
+            </div>
+          </div>
         </div>
       `;
       document.getElementById('bookingDetails').innerHTML = detailsHtml;

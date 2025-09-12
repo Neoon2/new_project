@@ -53,7 +53,7 @@
                 <h1>Treat your Body<br>
                     Ease your Soul</h1>
                 <p>Whether you’re seeking relief from pain, recovery from tension, or simply time to unwind, our expert therapists tailor each session to your unique needs.</p>
-                <a href="service">
+                <a href="user-services">
                     <button
                         id="exploreServicesBtn"
                         type="button"
@@ -138,7 +138,7 @@
                             </select>
                         </div>
                         <div class="form-group" style="flex:1;">
-                            <label style="font-size: 12px;">Hours <span style="font-size: 11px;">*Max 2H</span></label>
+                            <label style="font-size: 12px;">Hours <span style="font-size: 11px;">*Min 2H</span></label>
                             <input type="number" name="hours" min="2" required style="width: 100%; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
                         </div>
                     </div>
@@ -162,8 +162,8 @@
                             </select>
                         </div>
                     </div>
-                    <button type="button" class="submit-btn hero-book-btn" onclick="showBookingSummary('home')"
-                        style="display: block; margin: -15px auto 0 auto; background: #1abc9c; color: #fff; font-size: 15px; padding: 6px 0; border-radius: 10px; border: none; width: 100px; text-align: center;">Book</button>
+                    <button type="button" class="submit-btn hero-book-btn" onclick="showHeroBookingSummary('home')"
+                        style="display: block; margin: 10px auto 0 auto; background: #1abc9c; color: #fff; font-size: 15px; padding: 6px 0; border-radius: 10px; border: none; width: 100px; text-align: center;">Book</button>
                 </form>
                 <!-- Hotel Form (hidden by default)-->
                 <form class="service-form tab-form" id="hotelForm" action="{{ route('appointment.store.hotel') }}" method="POST" style="display: none;">
@@ -204,7 +204,7 @@
                             </select>
                         </div>
                         <div class="form-group" style="flex:1;">
-                            <label style="font-size: 12px;">Hours <span style="font-size: 11px;">*Max 2H</span></label>
+                            <label style="font-size: 12px;">Hours <span style="font-size: 11px;">*Min 2H</span></label>
                             <input type="number" name="hours" min="2" required style="width: 100%; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
                         </div>
                     </div>
@@ -228,8 +228,8 @@
                             </select>
                         </div>
                     </div>
-                    <button type="button" class="submit-btn hero-book-btn" onclick="showBookingSummary('hotel')"
-                        style="display: block; margin: -15px auto 0 auto; background: #1abc9c; color: #fff; font-size: 15px; padding: 6px 0; border-radius: 10px; border: none; width: 100px; text-align: center;">Book</button>
+                    <button type="button" class="submit-btn hero-book-btn" onclick="showHeroBookingSummary('hotel')"
+                        style="display: block; margin: 10px auto 0 auto; background: #1abc9c; color: #fff; font-size: 15px; padding: 6px 0; border-radius: 10px; border: none; width: 100px; text-align: center;">Book</button>
                 </form>
             </div>
         </div>
@@ -305,7 +305,7 @@
                         recommend advance booking to avoid disappointment</p>
                 </div>
                 <div style="flex: 0 0 auto; text-align: left; margin-left: 32px;">
-                    <a href="service">
+                    <a href="user-services">
                         <button style="background: #f4811e; color: #fff; border: none; border-radius: 24px; padding: 12px 32px; font-size: 1.1rem; font-weight: 600; box-shadow: 0 2px 8px rgba(244,129,30,0.12); cursor: pointer;">
                             Explore All Our Services
                         </button>
@@ -322,7 +322,7 @@
                         <p style="font-size: 0.98rem; color: #444; margin-bottom: 14px;">Swedish massage is one of the most common types of massage therapy. It's often used to relax you, relieve stress and relieve pain. It often involves rubbing, kneading, stroking and tapping your muscles.</p>
                     </div>
                     <div style="display: flex; gap: 10px; margin-top: auto;">
-                        <button style="background: #178a4c; color: #fff; border: none; border-radius: 8px; padding: 8px 18px; font-size: 0.98rem; font-weight: 500; cursor: pointer;">Book Now</button>
+                        <button class="book-now-btn" onclick="openAppointmentModal()" style="background: #178a4c; color: #fff; border: none; border-radius: 8px; padding: 8px 18px; font-size: 0.98rem; font-weight: 500; cursor: pointer;">Book Now</button>
                         <button style="background: #eafaf6; color: #178a4c; border: none; border-radius: 8px; padding: 8px 18px; font-size: 0.98rem; font-weight: 500; cursor: pointer;">Learn More</button>
                     </div>
                 </div>
@@ -335,7 +335,7 @@
                         <p style="font-size: 0.98rem; color: #444; margin-bottom: 14px;">Shiatsu massage is one of the most common types of massage therapy. It's often used to relax you, relieve stress and relieve pain. It often involves rubbing, kneading, stroking and tapping your muscles.</p>
                     </div>
                     <div style="display: flex; gap: 10px; margin-top: auto;">
-                        <button style="background: #178a4c; color: #fff; border: none; border-radius: 8px; padding: 8px 18px; font-size: 0.98rem; font-weight: 500; cursor: pointer;">Book Now</button>
+                        <button class="book-now-btn" onclick="openAppointmentModal()" style="background: #178a4c; color: #fff; border: none; border-radius: 8px; padding: 8px 18px; font-size: 0.98rem; font-weight: 500; cursor: pointer;">Book Now</button>
                         <button style="background: #eafaf6; color: #178a4c; border: none; border-radius: 8px; padding: 8px 18px; font-size: 0.98rem; font-weight: 500; cursor: pointer;">Learn More</button>
                     </div>
                 </div>
@@ -348,7 +348,7 @@
                         <p style="font-size: 0.98rem; color: #444; margin-bottom: 14px;">A full-body technique that combines acupressure, stretching, and assisted yoga postures, aiming to improve flexibility, relieve tension, and enhance energy flow throughout the body.</p>
                     </div>
                     <div style="display: flex; gap: 10px; margin-top: auto;">
-                        <button style="background: #178a4c; color: #fff; border: none; border-radius: 8px; padding: 8px 18px; font-size: 0.98rem; font-weight: 500; cursor: pointer;">Book Now</button>
+                        <button class="book-now-btn" onclick="openAppointmentModal()" style="background: #178a4c; color: #fff; border: none; border-radius: 8px; padding: 8px 18px; font-size: 0.98rem; font-weight: 500; cursor: pointer;">Book Now</button>
                         <button style="background: #eafaf6; color: #178a4c; border: none; border-radius: 8px; padding: 8px 18px; font-size: 0.98rem; font-weight: 500; cursor: pointer;">Learn More</button>
                     </div>
                 </div>
@@ -361,7 +361,7 @@
                         <p style="font-size: 0.98rem; color: #444; margin-bottom: 14px;">Targets the deeper layers of muscle and connective tissue. Perfect for chronic muscle tension and athletes looking to improve performance.</p>
                     </div>
                     <div style="display: flex; gap: 10px; margin-top: auto;">
-                        <button style="background: #178a4c; color: #fff; border: none; border-radius: 8px; padding: 8px 18px; font-size: 0.98rem; font-weight: 500; cursor: pointer;">Book Now</button>
+                        <button class="book-now-btn" onclick="openAppointmentModal()" style="background: #178a4c; color: #fff; border: none; border-radius: 8px; padding: 8px 18px; font-size: 0.98rem; font-weight: 500; cursor: pointer;">Book Now</button>
                         <button style="background: #eafaf6; color: #178a4c; border: none; border-radius: 8px; padding: 8px 18px; font-size: 0.98rem; font-weight: 500; cursor: pointer;">Learn More</button>
                     </div>
                 </div>
@@ -379,7 +379,7 @@
                     <p style="color: #444; font-size: 1.08rem; margin-bottom: 28px; max-width: 420px;">
                         A massage that blends different techniques, like Swedish and deep tissue, to address both relaxation and targeted muscle work, offering a customized and holistic approach to well-being.
                     </p>
-                    <button style="background: #f4811e; color: #fff; border: none; border-radius: 24px; padding: 12px 32px; font-size: 1.1rem; font-weight: 600; box-shadow: 0 2px 8px rgba(244,129,30,0.12); cursor: pointer;">
+                    <button class="book-appointment-btn" onclick="openAppointmentModal()" style="background: #f4811e; color: #fff; border: none; border-radius: 24px; padding: 12px 32px; font-size: 1.1rem; font-weight: 600; box-shadow: 0 2px 8px rgba(244,129,30,0.12); cursor: pointer;">
                         Book An Appointment
                     </button>
                 </div>
@@ -466,11 +466,9 @@
                 Book your personalized massage today and <br>
                 experience wellness at home.
             </p>
-            <a href="/" style="text-decoration: none; display: inline-block; margin-top: 12px;">
-                <button style="background: #178a4c; color: #fff; border: none; border-radius: 24px; padding: 12px 38px; font-size: 1.1rem; font-weight: 600; box-shadow: 0 2px 8px rgba(23,138,76,0.12); cursor: pointer;">
-                    Book An Appointment
-                </button>
-            </a>
+            <button class="book-appointment-btn" onclick="openAppointmentModal()" style="background: #178a4c; color: #fff; border: none; border-radius: 24px; padding: 12px 38px; font-size: 1.1rem; font-weight: 600; box-shadow: 0 2px 8px rgba(23,138,76,0.12); cursor: pointer; text-decoration: none; display: inline-block; margin-top: 12px;">
+                Book An Appointment
+            </button>
         </div>
     </section>
     <!-- Footer -->
@@ -522,202 +520,11 @@
             </div>
         </div>
         <div style="border-top: 1px solid #fff; margin-top: 38px; padding: 18px 0 0 0; text-align: center; font-size: 1rem;">
-            Copyright © 2025. All rights reserved.
+            Copyright 2025. All rights reserved.
         </div>
     </footer>
-    <!-- Chatbot Widget Embed -->
-    <div class="chatbot-toggle" aria-label="Open chat">
-        <i class="fas fa-comments"></i>
-    </div>
-    <div class="chatbot-widget" role="dialog" aria-modal="true" aria-labelledby="chatbotTitle">
-        <div class="chatbot-header">
-            <span id="chatbotTitle">JAWIN</span>
-            <button class="close-chatbot" aria-label="Close chat">&times;</button>
-        </div>
-        <div class="chatbot-messages" tabindex="0"></div>
-        <div class="chatbot-suggestions">
-            <button class="suggestion-btn">What services do you offer?</button>
-            <button class="suggestion-btn">How to book?</button>
-            <button class="suggestion-btn">Contact info</button>
-        </div>
-        <div class="chatbot-input">
-            <input type="text" placeholder="Type your message..." aria-label="Type your message" />
-            <button class="send-btn" aria-label="Send"><i class="fas fa-paper-plane"></i></button>
-        </div>
-    </div>
-    <script src="{{ asset('js/chatbot.js') }}"></script>
-    <script src="{{ asset('js/appointment.js') }}"></script>
+
     <script>
-        // Services Slider
-        const initializeSlider = () => {
-            const slider = document.querySelector('.services-slider');
-            const slides = slider.querySelectorAll('.service-item');
-            const prevBtn = document.querySelector('.nav-btn.prev');
-            const nextBtn = document.querySelector('.nav-btn.next');
-            let currentSlide = 0;
-            const totalSlides = slides.length;
-            let isSliding = false;
-
-            // Clone all slides for seamless infinite loop
-            const allSlides = Array.from(slides);
-
-            // Clone slides at the end
-            allSlides.forEach(slide => {
-                const clone = slide.cloneNode(true);
-                slider.appendChild(clone);
-            });
-
-            // Clone slides at the beginning in reverse order
-            allSlides.slice().reverse().forEach(slide => {
-                const clone = slide.cloneNode(true);
-                slider.insertBefore(clone, slider.firstChild);
-            });
-
-            // Set initial position to show first real slide
-            slider.style.transform = `translateX(-${totalSlides * (slides[0].offsetWidth + 30)}px)`;
-
-            function updateSlider(instant = false) {
-                if (isSliding && !instant) return;
-                isSliding = true;
-
-                const slideWidth = slides[0].offsetWidth + 30;
-                let offset = -(currentSlide + totalSlides) * slideWidth;
-
-                if (instant) {
-                    slider.style.transition = 'none';
-                    slider.style.transform = `translateX(${offset}px)`;
-                    requestAnimationFrame(() => {
-                        slider.style.transition = 'transform 0.5s cubic-bezier(0.4, 0, 0.2, 1)';
-                    });
-                } else {
-                    slider.style.transition = 'transform 0.5s cubic-bezier(0.4, 0, 0.2, 1)';
-                    slider.style.transform = `translateX(${offset}px)`;
-                }
-
-                setTimeout(() => {
-                    isSliding = false;
-                }, 500);
-            }
-
-            function handleSlideTransitionEnd() {
-                if (currentSlide >= totalSlides) {
-                    currentSlide = 0;
-                    slider.style.transition = 'none';
-                    updateSlider(true);
-                } else if (currentSlide < 0) {
-                    currentSlide = totalSlides - 1;
-                    slider.style.transition = 'none';
-                    updateSlider(true);
-                }
-            }
-
-            slider.addEventListener('transitionend', handleSlideTransitionEnd);
-
-            function nextSlide() {
-                if (!isSliding) {
-                    currentSlide++;
-                    updateSlider();
-                }
-            }
-
-            function prevSlide() {
-                if (!isSliding) {
-                    currentSlide--;
-                    updateSlider();
-                }
-            }
-
-            // Navigation
-            prevBtn.addEventListener('click', () => {
-                prevSlide();
-                stopAutoSlide();
-                startAutoSlide();
-            });
-
-            nextBtn.addEventListener('click', () => {
-                nextSlide();
-                stopAutoSlide();
-                startAutoSlide();
-            });
-
-            // Auto slide
-            let slideInterval;
-
-            function startAutoSlide() {
-                slideInterval = setInterval(nextSlide, 5000);
-            }
-
-            function stopAutoSlide() {
-                clearInterval(slideInterval);
-            }
-
-            // Pause on hover
-            slider.addEventListener('mouseenter', stopAutoSlide);
-            slider.addEventListener('mouseleave', startAutoSlide);
-
-            // Touch support with improved handling
-            let touchStartX = 0;
-            let touchEndX = 0;
-            let touchStartTime = 0;
-
-            slider.addEventListener('touchstart', e => {
-                touchStartX = e.touches[0].clientX;
-                touchStartTime = Date.now();
-                stopAutoSlide();
-            }, {
-                passive: true
-            });
-
-            slider.addEventListener('touchmove', e => {
-                if (isSliding) return;
-                touchEndX = e.touches[0].clientX;
-                const diff = touchStartX - touchEndX;
-                const slideWidth = slides[0].offsetWidth + 30;
-                const offset = -(currentSlide + totalSlides) * slideWidth - diff;
-
-                if (Math.abs(diff) > 5) {
-                    slider.style.transform = `translateX(${offset}px)`;
-                }
-            }, {
-                passive: true
-            });
-
-            slider.addEventListener('touchend', () => {
-                const touchDuration = Date.now() - touchStartTime;
-                const diff = touchStartX - touchEndX;
-                const quickSwipe = touchDuration < 300;
-
-                if (Math.abs(diff) > 50 || (quickSwipe && Math.abs(diff) > 30)) {
-                    if (diff > 0) {
-                        nextSlide();
-                    } else {
-                        prevSlide();
-                    }
-                } else {
-                    updateSlider();
-                }
-                startAutoSlide();
-            });
-
-            // Handle resize
-            let resizeTimeout;
-            window.addEventListener('resize', () => {
-                clearTimeout(resizeTimeout);
-                resizeTimeout = setTimeout(() => {
-                    updateSlider(true);
-                }, 100);
-            });
-
-            // Initial setup
-            updateSlider(true);
-            startAutoSlide();
-
-            // Return cleanup function
-            return () => {
-                stopAutoSlide();
-                slider.removeEventListener('transitionend', handleSlideTransitionEnd);
-            };
-        };
 
         // Mobile menu functionality
         document.addEventListener('DOMContentLoaded', () => {
@@ -750,68 +557,90 @@
                     dropdowns.forEach(dropdown => dropdown.classList.remove('active'));
                 }
             });
-
-            // Initialize slider
-            let sliderCleanup = initializeSlider();
-
-            // Appointment Modal Functionality
-            const appointBtn = document.getElementById('appointBtn');
-            const appointmentModal = document.getElementById('appointmentModal');
-            const closeModal = document.querySelector('.close-modal');
-            const typeButtons = document.querySelectorAll('.type-btn');
-            const appointmentForm = document.getElementById('appointmentForm');
-
-            appointBtn.addEventListener('click', () => {
-                appointmentModal.classList.add('active');
-            });
-
-            closeModal.addEventListener('click', () => {
-                appointmentModal.classList.remove('active');
-            });
-
-            typeButtons.forEach(btn => {
-                btn.addEventListener('click', () => {
-                    typeButtons.forEach(b => b.classList.remove('active'));
-                    btn.classList.add('active');
-                    const type = btn.dataset.type;
-                    appointmentForm.dataset.type = type;
-                });
-            });
-
-            appointmentForm.addEventListener('submit', (e) => {
-                e.preventDefault();
-                // Here you would typically handle the form submission
-                // For now, we'll just show a success message
-                alert('Appointment request submitted successfully! We will contact you shortly.');
-                appointmentModal.classList.remove('active');
-                appointmentForm.reset();
-            });
-
-            // Close modal when clicking outside
-            appointmentModal.addEventListener('click', (e) => {
-                if (e.target === appointmentModal) {
-                    appointmentModal.classList.remove('active');
-                }
-            });
         });
 
-        // Example: open Home modal
-        document.getElementById('appointBtn').onclick = () => {
-            document.getElementById('homeAppointmentModal').classList.add('active');
-        };
-        // Example: open Hotel modal (add a button or link for this)
-        document.getElementById('openHotelBtn').onclick = () => {
-            document.getElementById('hotelAppointmentModal').classList.add('active');
-        };
-        // Close modal function
-        function closeModal(id) {
-            document.getElementById(id).classList.remove('active');
-        }
+        // Hero Modal Tab Switching Functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const homeBtn = document.getElementById('openHomeBtn');
+            const hotelBtn = document.getElementById('openHotelBtn');
+            const homeForm = document.getElementById('homeForm');
+            const hotelForm = document.getElementById('hotelForm');
+
+            // Function to switch tabs
+            function switchTab(tabType) {
+                if (tabType === 'home') {
+                    // Activate Home tab
+                    homeBtn.classList.add('active');
+                    hotelBtn.classList.remove('active');
+                    homeForm.style.display = 'block';
+                    hotelForm.style.display = 'none';
+                } else if (tabType === 'hotel') {
+                    // Activate Hotel tab
+                    hotelBtn.classList.add('active');
+                    homeBtn.classList.remove('active');
+                    hotelForm.style.display = 'block';
+                    homeForm.style.display = 'none';
+                }
+            }
+
+            // Add click event listeners
+            homeBtn.addEventListener('click', function() {
+                switchTab('home');
+            });
+
+            hotelBtn.addEventListener('click', function() {
+                switchTab('hotel');
+            });
+
+            // Initialize with home tab active
+            switchTab('home');
+        });
     </script>
     <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
 
-    @include('partials.booking-summary')
+    <!-- Chatbot Widget Embed -->
+    <div class="chatbot-toggle" aria-label="Open chat">
+        <i class="fas fa-comments"></i>
+    </div>
+    <div class="chatbot-widget" role="dialog" aria-modal="true" aria-labelledby="chatbotTitle">
+        <div class="chatbot-header">
+            <span id="chatbotTitle">JAWIN</span>
+            <button class="close-chatbot" aria-label="Close chat">&times;</button>
+        </div>
+        <div class="chatbot-messages" tabindex="0"></div>
+        <div class="chatbot-actions">
+            <button class="browse-faqs-btn" aria-label="Browse all FAQs">
+                <i class="fas fa-list"></i> Browse FAQs
+            </button>
+        </div>
+        <div class="chatbot-input">
+            <input type="text" placeholder="Type your message..." aria-label="Type your message" />
+            <button class="send-btn" aria-label="Send"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+    
+    <!-- FAQ List Modal -->
+    <div class="faq-modal" id="faqModal">
+        <div class="faq-modal-content">
+            <div class="faq-modal-header">
+                <h3>Frequently Asked Questions</h3>
+                <button class="close-faq-modal" aria-label="Close FAQ list">&times;</button>
+            </div>
+            <div class="faq-modal-body">
+                <div class="faq-list" id="faqList">
+                    <!-- FAQs will be dynamically loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url('js/chatbot.js') }}"></script>
+
+    <!-- Include Appointment Modal -->
     @include('partials.appointment-modal')
+    
+    <!-- Include Booking Summary Modal -->
+    @include('partials.booking-summary')
 </body>
 
 </html>

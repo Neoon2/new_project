@@ -566,6 +566,51 @@
         </div>
       </div>
     </section>
+
+    <!-- Chatbot Widget Embed -->
+    <div class="chatbot-toggle" aria-label="Open chat">
+        <i class="fas fa-comments"></i>
+    </div>
+    <div class="chatbot-widget" role="dialog" aria-modal="true" aria-labelledby="chatbotTitle">
+        <div class="chatbot-header">
+            <span id="chatbotTitle">JAWIN</span>
+            <button class="close-chatbot" aria-label="Close chat">&times;</button>
+        </div>
+        <div class="chatbot-messages" tabindex="0"></div>
+        <div class="chatbot-actions">
+            <button class="browse-faqs-btn" aria-label="Browse all FAQs">
+                <i class="fas fa-list"></i> Browse FAQs
+            </button>
+        </div>
+        <div class="chatbot-input">
+            <input type="text" placeholder="Type your message..." aria-label="Type your message" />
+            <button class="send-btn" aria-label="Send"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+    
+    <!-- FAQ List Modal -->
+    <div class="faq-modal" id="faqModal">
+        <div class="faq-modal-content">
+            <div class="faq-modal-header">
+                <h3>Frequently Asked Questions</h3>
+                <button class="close-faq-modal" aria-label="Close FAQ list">&times;</button>
+            </div>
+            <div class="faq-modal-body">
+                <div class="faq-list" id="faqList">
+                    <!-- FAQs will be dynamically loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url('js/chatbot.js') }}"></script>
+
+<!-- Include Appointment Modal -->
+@include('partials.appointment-modal')
+
+<!-- Include Booking Summary Modal -->
+@include('partials.booking-summary')
+
   </body>
 
 </html>
@@ -598,26 +643,7 @@
     </div>
   </div>
 </section>
-<!-- Chatbot Widget Embed -->
-<div class="chatbot-toggle" aria-label="Open chat">
-  <i class="fas fa-comments"></i>
-</div>
-<div class="chatbot-widget" role="dialog" aria-modal="true" aria-labelledby="chatbotTitle">
-  <div class="chatbot-header">
-    <span id="chatbotTitle">Virtual Assistant</span>
-    <button class="close-chatbot" aria-label="Close chat">&times;</button>
-  </div>
-  <div class="chatbot-messages" tabindex="0"></div>
-  <div class="chatbot-suggestions">
-    <button class="suggestion-btn">What services do you offer?</button>
-    <button class="suggestion-btn">How to book?</button>
-    <button class="suggestion-btn">Contact info</button>
-  </div>
-  <div class="chatbot-input">
-    <input type="text" placeholder="Type your message..." aria-label="Type your message" />
-    <button class="send-btn" aria-label="Send"><i class="fas fa-paper-plane"></i></button>
-  </div>
-</div>
+
 <!-- Contact Section -->
 <section class="relax-cta" style="position: relative; min-height: 300px; display: flex; align-items: center; justify-content: center; background: #fff; margin: 0; padding: 0;">
   <div style="position: absolute; inset: 0; z-index: 1;">
@@ -689,5 +715,5 @@
   </div>
 </footer>
 @include('partials.appointment-modal')
-<script src="../chatbot.js"></script>
+
 <script src="../appointment.js"></script>

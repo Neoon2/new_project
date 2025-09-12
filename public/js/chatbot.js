@@ -5,7 +5,19 @@ document.addEventListener('DOMContentLoaded', function () {
     const sendBtn = document.querySelector('.send-btn');
     const chatInput = document.querySelector('.chatbot-input input');
     const chatMessages = document.querySelector('.chatbot-messages');
-    const suggestionBtns = document.querySelectorAll('.suggestion-btn');
+    const browseFaqsBtn = document.querySelector('.browse-faqs-btn');
+    const faqModal = document.querySelector('.faq-modal');
+    const closeFaqModal = document.querySelector('.close-faq-modal');
+    const faqList = document.querySelector('.faq-list');
+    
+    // FAQ Data Management
+    let faqs = [];
+    
+    // Load FAQs from database
+    loadFAQs();
+    
+    // Reload FAQs every 30 seconds to get updates
+    setInterval(loadFAQs, 30000);
 
     function openChatbot() {
         chatbotWidget.classList.add('active');
@@ -33,6 +45,202 @@ document.addEventListener('DOMContentLoaded', function () {
         chatMessages.appendChild(userMessage);
         chatMessages.scrollTop = chatMessages.scrollHeight;
     }
+    async function loadFAQs() {
+        try {
+            const response = await fetch('/api/faqs', {
+                method: 'GET',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                }
+            });
+            
+            if (response.ok) {
+                faqs = await response.json();
+                console.log('FAQs loaded successfully:', faqs.length, 'items');
+                console.log('FAQ data:', faqs);
+            } else {
+                console.error('Failed to load FAQs:', response.status, response.statusText);
+            }
+        } catch (error) {
+            console.error('Error loading FAQs:', error);
+        }
+    }
+
+
+    function openFaqModal() {
+        if (faqModal) {
+            faqModal.style.display = 'flex';
+            populateFaqList();
+        }
+    }
+
+    function closeFaqModalWindow() {
+        if (faqModal) {
+            faqModal.style.display = 'none';
+        }
+    }
+
+    function populateFaqList() {
+        if (!faqList || !faqs || faqs.length === 0) {
+            if (faqList) {
+                faqList.innerHTML = '<div class="no-faqs" style="text-align: center; padding: 20px; color: #666;">No FAQs available at the moment.</div>';
+            }
+            return;
+        }
+
+        faqList.innerHTML = '';
+        
+        faqs.forEach((faq, index) => {
+            const faqItem = document.createElement('div');
+            faqItem.className = 'faq-item';
+            faqItem.style.cssText = `
+                border: 1px solid #e2e8f0;
+                border-radius: 8px;
+                margin-bottom: 12px;
+                padding: 16px;
+                background: #fff;
+                transition: box-shadow 0.2s ease;
+            `;
+            faqItem.innerHTML = `
+                <div class="faq-question-container">
+                    <div class="faq-question-text" style="margin-bottom: 12px;">
+                        <i class="fas fa-question-circle" style="color: #67a980; margin-right: 8px;"></i>
+                        <span style="font-weight: 600; color: #2d3748;">${escapeHtml(faq.question)}</span>
+                    </div>
+                    <button class="ask-this-btn" data-question="${escapeHtml(faq.question)}" style="
+                        background: #67a980;
+                        color: white;
+                        border: none;
+                        padding: 8px 16px;
+                        border-radius: 6px;
+                        cursor: pointer;
+                        font-size: 14px;
+                        transition: background 0.2s ease;
+                    ">
+                        <i class="fas fa-comment"></i> Ask this question
+                    </button>
+                </div>
+            `;
+            
+            // Add hover effect
+            faqItem.addEventListener('mouseenter', function() {
+                this.style.boxShadow = '0 4px 12px rgba(0,0,0,0.1)';
+            });
+            faqItem.addEventListener('mouseleave', function() {
+                this.style.boxShadow = 'none';
+            });
+            
+            faqList.appendChild(faqItem);
+        });
+
+        // Add event listeners for "Ask this question" buttons
+        const askBtns = faqList.querySelectorAll('.ask-this-btn');
+
+        askBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const question = this.getAttribute('data-question');
+                closeFaqModalWindow();
+                sendMessage(question);
+            });
+            
+            // Add hover effect to buttons
+            btn.addEventListener('mouseenter', function() {
+                this.style.background = '#5a9370';
+            });
+            btn.addEventListener('mouseleave', function() {
+                this.style.background = '#67a980';
+            });
+        });
+    }
+    
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function findFAQMatch(message) {
+        const msg = message.toLowerCase().trim();
+        
+        if (!faqs || faqs.length === 0) {
+            console.log('No FAQs available for matching');
+            return null;
+        }
+        
+        console.log('Searching FAQs for message:', msg);
+        
+        let bestMatch = null;
+        let bestScore = 0;
+        
+        // Look for exact or partial matches in FAQ questions
+        for (const faq of faqs) {
+            if (!faq.question || !faq.answer) continue;
+            
+            const question = faq.question.toLowerCase();
+            const answer = faq.answer;
+            let score = 0;
+            
+            // Check for exact question match (highest priority)
+            if (question === msg || msg === question) {
+                console.log('Exact match found:', faq.question);
+                return answer;
+            }
+            
+            // Check for direct substring matches
+            if (question.includes(msg) || msg.includes(question)) {
+                score += 15;
+            }
+            
+            // Enhanced keyword matching
+            const questionWords = question.split(/\s+/).filter(word => word.length > 2);
+            const messageWords = msg.split(/\s+/).filter(word => word.length > 2);
+            
+            // Common words to skip
+            const commonWords = ['the', 'and', 'are', 'what', 'how', 'where', 'when', 'who', 'why', 'can', 'will', 'would', 'could', 'should', 'you', 'your', 'our', 'we', 'do', 'does', 'is', 'have', 'has'];
+            const filteredQuestionWords = questionWords.filter(word => !commonWords.includes(word));
+            const filteredMessageWords = messageWords.filter(word => !commonWords.includes(word));
+            
+            let keywordMatches = 0;
+            let exactWordMatches = 0;
+            
+            // Check for keyword matches
+            for (const qWord of filteredQuestionWords) {
+                for (const mWord of filteredMessageWords) {
+                    if (qWord === mWord) {
+                        exactWordMatches++;
+                        score += 5;
+                    } else if (mWord.includes(qWord) || qWord.includes(mWord)) {
+                        keywordMatches++;
+                        score += 2;
+                    }
+                }
+            }
+            
+            // Special keyword boosting for important terms
+            const importantKeywords = ['massage', 'service', 'price', 'cost', 'book', 'appointment', 'location', 'time', 'hour', 'contact', 'phone', 'home', 'hotel'];
+            for (const keyword of importantKeywords) {
+                if (msg.includes(keyword) && question.includes(keyword)) {
+                    score += 8;
+                }
+            }
+            
+            // Require meaningful matches
+            if (score > bestScore && (exactWordMatches >= 1 || keywordMatches >= 2 || score >= 15)) {
+                bestMatch = faq;
+                bestScore = score;
+            }
+        }
+        
+        if (bestMatch) {
+            console.log('Best match found:', bestMatch.question, 'score:', bestScore);
+            return bestMatch.answer;
+        }
+        
+        console.log('No FAQ match found for:', msg);
+        return null;
+    }
+
     function sendMessage(message) {
         if (!message) return;
         addUserMessage(message);
@@ -46,7 +254,13 @@ document.addEventListener('DOMContentLoaded', function () {
             let response = '';
             const msg = message.toLowerCase();
             
-            if (msg.includes('hello') || msg.includes('hi') || msg.includes('hey')) {
+            // First, try to find a match in FAQs
+            const faqResponse = findFAQMatch(message);
+            if (faqResponse) {
+                response = faqResponse;
+            }
+            // If no FAQ match, use predefined responses
+            else if (msg.includes('hello') || msg.includes('hi') || msg.includes('hey')) {
                 response = '👋 Hello! Welcome to J4WIN Massage! I\'m here to help you with bookings, services, and any questions you have. How can I assist you today?';
             } else if (msg.includes('service') || msg.includes('offer') || msg.includes('massage')) {
                 response = '💆‍♀️ **Our Premium Services:**\n\n🌟 **Main Services:**\n• Swedish Massage - Relaxing full-body massage\n• Shiatsu Massage - Japanese pressure point therapy\n• Thai Massage - Traditional stretching & pressure\n• Hot Stone Massage - Heated stone therapy\n• J4WIN Signature - Our premium combination\n• Couple Massage - Romantic experience for two\n• Pre-natal Massage - Safe for expecting mothers\n\n🎁 **FREE Add-ons (Choose 1):**\n• Ventosa (Cupping)\n• Body Scrub\n• Hot Stone therapy\n• Foot Reflexology\n• Earwax Candling\n\n💰 Starting at ₱1,000 (2-hour minimum)\n🚗 Transportation included!';
@@ -98,7 +312,16 @@ document.addEventListener('DOMContentLoaded', function () {
     if (chatInput) chatInput.addEventListener('keypress', (e) => {
         if (e.key === 'Enter') sendMessage(chatInput.value.trim());
     });
-    suggestionBtns.forEach(btn => {
-        btn.addEventListener('click', () => sendMessage(btn.textContent));
-    });
+    if (browseFaqsBtn) browseFaqsBtn.addEventListener('click', openFaqModal);
+    if (closeFaqModal) closeFaqModal.addEventListener('click', closeFaqModalWindow);
+    
+    // Close modal when clicking outside
+    if (faqModal) {
+        faqModal.addEventListener('click', function(e) {
+            if (e.target === faqModal) {
+                closeFaqModalWindow();
+            }
+        });
+    }
+    
 });

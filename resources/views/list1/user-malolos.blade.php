@@ -62,25 +62,6 @@
       margin-bottom: 10px;
     }
 
-    .rating-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      margin-bottom: 15px;
-    }
-
-    .rating {
-      color: #FFB800;
-    }
-
-    .status {
-      background: #E8F5E9;
-      color: #2E7D32;
-      padding: 4px 12px;
-      border-radius: 20px;
-      font-size: 12px;
-    }
 
     .specialty-tags {
       display: flex;
@@ -133,10 +114,6 @@
       margin-bottom: 0px;
     }
 
-    .therapist-card .rating-row {
-      font-size: 16px;
-      margin-bottom: 15px;
-    }
 
     .therapist-card .specialty-tags {
       margin-bottom: 15px;
@@ -172,18 +149,6 @@
       box-shadow: 0 0 0 2px rgba(244, 129, 30, 0.5);
     }
 
-    .therapist-card .rating-row {
-      font-size: 16px;
-      color: #333;
-    }
-
-    .therapist-card .rating-row .status {
-      font-weight: 500;
-    }
-
-    .therapist-card .rating-row .rating {
-      font-weight: 600;
-    }
 
     .therapist-card .specialty-tags {
       font-size: 14px;
@@ -529,7 +494,7 @@
       </div>
     </div>
     <div style="border-top: 1px solid #fff; margin-top: 38px; padding: 18px 0 0 0; text-align: center; font-size: 1rem;">
-      Copyright © 2025. All rights reserved.
+      Copyright 2025. All rights reserved.
     </div>
   </footer>
   <!-- Chatbot Widget Embed -->
@@ -621,10 +586,6 @@
       return `
           <div class="therapist-card" data-id="${therapist.id}">
             <h3 class="therapist-name">${therapist.name}</h3>
-            <div class="rating-row">
-              <span class="rating">★ ${therapist.rating}</span>
-              <span class="status">Active</span>
-            </div>
             <div class="specialty-tags">
               ${specialtiesTags}
             </div>

@@ -62,25 +62,6 @@
       margin-bottom: 10px;
     }
 
-    .rating-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      margin-bottom: 15px;
-    }
-
-    .rating {
-      color: #FFB800;
-    }
-
-    .status {
-      background: #E8F5E9;
-      color: #2E7D32;
-      padding: 4px 12px;
-      border-radius: 20px;
-      font-size: 12px;
-    }
 
     .specialty-tags {
       display: flex;
@@ -133,10 +114,6 @@
       margin-bottom: 0px;
     }
 
-    .therapist-card .rating-row {
-      font-size: 16px;
-      margin-bottom: 15px;
-    }
 
     .therapist-card .specialty-tags {
       margin-bottom: 15px;
@@ -172,18 +149,6 @@
       box-shadow: 0 0 0 2px rgba(244, 129, 30, 0.5);
     }
 
-    .therapist-card .rating-row {
-      font-size: 16px;
-      color: #333;
-    }
-
-    .therapist-card .rating-row .status {
-      font-weight: 500;
-    }
-
-    .therapist-card .rating-row .rating {
-      font-weight: 600;
-    }
 
     .therapist-card .specialty-tags {
       font-size: 14px;
@@ -528,7 +493,7 @@
       </div>
     </div>
     <div style="border-top: 1px solid #fff; margin-top: 38px; padding: 18px 0 0 0; text-align: center; font-size: 1rem;">
-      Copyright © 2025. All rights reserved.
+      Copyright 2025. All rights reserved.
     </div>
   </footer>
   <!-- Chatbot Widget Embed -->
@@ -555,58 +520,58 @@
   <script src="{{ asset('js/login.js') }}"></script>
   <script src="{{ asset('js/appointment.js') }}"></script>
   <script>
-     const therapistData = {
-    'launion': [{
-        name: 'MS. MITCH',
-        rating: 4.5,
-        specialties: ['Swedish Massage', 'Hot Stone Therapy', 'J4win Signature Massage'],
-        experience: '5 YRS',
-        branch: 'LA UNION'
-      },
-      {
-        name: 'MS. CANDY',
-        rating: 4.2,
-        specialties: ['Shiatsu Massage', 'Aromatherapy', 'Body Scrub', 'J4win Signature Massage'],
-        experience: '4 YRS',
-        branch: 'LA UNION'
-      },
-      {
-        name: 'MS. ANGEL',
-        rating: 4.0,
-        specialties: ['Deep Tissue', 'Thai Massage', 'Combination Massage', 'Body Scrub'],
-        experience: '3 YRS',
-        branch: 'LA UNION'
-      },
-      {
-        name: 'MS. TANYA',
-        rating: 4.3,
-        specialties: ['Swedish Massage', 'Ventosa', 'Reflexology', 'J4win Signature Massage'],
-        experience: '6 YRS',
-        branch: 'LA UNION'
-      },
-      {
-        name: 'MS. SKY',
-        rating: 4.1,
-        specialties: ['Swedish Massage', 'Deep Tissue', 'Combination Massage', 'Thai Massage'],
-        experience: '4 YRS',
-        branch: 'LA UNION'
-      },
-      {
-        name: 'MS. AYAH',
-        rating: 4.4,
-        specialties: ['Shiatsu Massage', 'Hot Stone Therapy', 'Body Scrub', 'J4win Signature Massage'],
-        experience: '5 YRS',
-        branch: 'LA UNION'
-      },
-      {
-        name: 'MS. AIRA',
-        rating: 4.6,
-        specialties: ['Deep Tissue', 'Malaysian Massage', 'Thai Massage'],
-        experience: '7 YRS',
-        branch: 'LA UNION'
-      },
-    ]
-  };
+    const therapistData = {
+      'launion': [{
+          name: 'MS. MITCH',
+          rating: 4.5,
+          specialties: ['Swedish Massage', 'Hot Stone Therapy', 'J4win Signature Massage'],
+          experience: '5 YRS',
+          branch: 'LA UNION'
+        },
+        {
+          name: 'MS. CANDY',
+          rating: 4.2,
+          specialties: ['Shiatsu Massage', 'Aromatherapy', 'Body Scrub', 'J4win Signature Massage'],
+          experience: '4 YRS',
+          branch: 'LA UNION'
+        },
+        {
+          name: 'MS. ANGEL',
+          rating: 4.0,
+          specialties: ['Deep Tissue', 'Thai Massage', 'Combination Massage', 'Body Scrub'],
+          experience: '3 YRS',
+          branch: 'LA UNION'
+        },
+        {
+          name: 'MS. TANYA',
+          rating: 4.3,
+          specialties: ['Swedish Massage', 'Ventosa', 'Reflexology', 'J4win Signature Massage'],
+          experience: '6 YRS',
+          branch: 'LA UNION'
+        },
+        {
+          name: 'MS. SKY',
+          rating: 4.1,
+          specialties: ['Swedish Massage', 'Deep Tissue', 'Combination Massage', 'Thai Massage'],
+          experience: '4 YRS',
+          branch: 'LA UNION'
+        },
+        {
+          name: 'MS. AYAH',
+          rating: 4.4,
+          specialties: ['Shiatsu Massage', 'Hot Stone Therapy', 'Body Scrub', 'J4win Signature Massage'],
+          experience: '5 YRS',
+          branch: 'LA UNION'
+        },
+        {
+          name: 'MS. AIRA',
+          rating: 4.6,
+          specialties: ['Deep Tissue', 'Malaysian Massage', 'Thai Massage'],
+          experience: '7 YRS',
+          branch: 'LA UNION'
+        },
+      ]
+    };
 
     document.addEventListener('DOMContentLoaded', () => {
       updateTherapistList('launion');
@@ -620,10 +585,6 @@
       return `
           <div class="therapist-card" data-id="${therapist.id}">
             <h3 class="therapist-name">${therapist.name}</h3>
-            <div class="rating-row">
-              <span class="rating">★ ${therapist.rating}</span>
-              <span class="status">Active</span>
-            </div>
             <div class="specialty-tags">
               ${specialtiesTags}
             </div>

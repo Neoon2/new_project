@@ -39,7 +39,7 @@
           </div>
           <div class="form-group">
             <label>Pax</label>
-            <input type="number" name="pax" min="1" required>
+            <input type="number" name="pax" min="1" required onchange="updatePricePreview('home')" oninput="updatePricePreview('home')">
           </div>
         </div>
         
@@ -62,7 +62,6 @@
               <option value="Thai Massage">Thai Massage</option>
               <option value="Combination Massage">Combination Massage</option>
               <option value="Shiatsu Massage">Shiatsu Massage</option>
-              <option value="Hot Stone Massage">Hot Stone Massage</option>
               <option value="J4WIN Signature Massage">J4WIN Signature Massage</option>
               <option value="Couple Massage">Couple Massage</option>
               <option value="Pre-Natal Massage">Pre-Natal Massage</option>
@@ -70,7 +69,25 @@
           </div>
           <div class="form-group">
             <label>Hours <span class="note">*Min 2H</span></label>
-            <input type="number" name="hours" min="2" required>
+            <input type="number" name="hours" min="2" required onchange="updatePricePreview('home')" oninput="updatePricePreview('home')">
+          </div>
+        </div>
+        
+        <!-- Price Preview for Home Service -->
+        <div class="price-preview" id="homePricePreview" style="display: none;">
+          <div class="price-breakdown">
+            <div class="price-item">
+              <span>Hours:</span>
+              <span id="homeDurationCost">₱0</span>
+            </div>
+            <div class="price-item">
+              <span>Pax:</span>
+              <span id="homePaxCost">₱0</span>
+            </div>
+            <div class="price-item">
+              <span><strong>Total:</strong></span>
+              <span id="homeTotalCost"><strong>₱0</strong></span>
+            </div>
           </div>
         </div>
         
@@ -129,7 +146,7 @@
           </div>
           <div class="form-group">
             <label>Pax</label>
-            <input type="number" name="pax" min="1" required>
+            <input type="number" name="pax" min="1" required onchange="updatePricePreview('hotel')" oninput="updatePricePreview('hotel')">
           </div>
         </div>
         
@@ -152,7 +169,6 @@
               <option value="Thai Massage">Thai Massage</option>
               <option value="Combination Massage">Combination Massage</option>
               <option value="Shiatsu Massage">Shiatsu Massage</option>
-              <option value="Hot Stone Massage">Hot Stone Massage</option>
               <option value="J4WIN Signature Massage">J4WIN Signature Massage</option>
               <option value="Couple Massage">Couple Massage</option>
               <option value="Pre-Natal Massage">Pre-Natal Massage</option>
@@ -160,7 +176,25 @@
           </div>
           <div class="form-group">
             <label>Hours <span class="note">*Min 2H</span></label>
-            <input type="number" name="hours" min="2" required>
+            <input type="number" name="hours" min="2" required onchange="updatePricePreview('hotel')" oninput="updatePricePreview('hotel')">
+          </div>
+        </div>
+        
+        <!-- Price Preview for Hotel Service -->
+        <div class="price-preview" id="hotelPricePreview" style="display: none;">
+          <div class="price-breakdown">
+            <div class="price-item">
+              <span>Hours:</span>
+              <span id="hotelDurationCost">₱0</span>
+            </div>
+            <div class="price-item">
+              <span>Pax:</span>
+              <span id="hotelPaxCost">₱0</span>
+            </div>
+            <div class="price-item">
+              <span><strong>Total:</strong></span>
+              <span id="hotelTotalCost"><strong>₱0</strong></span>
+            </div>
           </div>
         </div>
         
@@ -519,27 +553,58 @@
 
 /* Loading State */
 .submit-btn.loading {
-  position: relative;
-  color: transparent;
+  opacity: 0.7;
+  pointer-events: none;
 }
 
 .submit-btn.loading::after {
   content: '';
   position: absolute;
-  width: 20px;
-  height: 20px;
   top: 50%;
   left: 50%;
-  margin-left: -10px;
-  margin-top: -10px;
-  border: 2px solid #ffffff;
+  width: 16px;
+  height: 16px;
+  border: 2px solid transparent;
+  border-top: 2px solid white;
   border-radius: 50%;
-  border-top-color: transparent;
-  animation: spin 1s ease-in-out infinite;
+  animation: spin 1s linear infinite;
+  transform: translate(-50%, -50%);
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Price Preview Styles */
+.price-preview {
+  margin: 10px 0;
+  padding: 10px;
+  background: #f5f5f5;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+}
+
+.price-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.price-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 3px 0;
+  font-size: 0.9rem;
+}
+
+.price-item span:first-child {
+  color: #333;
+}
+
+.price-item span:last-child {
+  color: #333;
 }
 </style>
 
@@ -676,16 +741,76 @@ document.addEventListener('DOMContentLoaded', function() {
     const forms = document.querySelectorAll('#homeServiceForm, #hotelServiceForm');
     forms.forEach(form => {
       form.addEventListener('submit', function(e) {
+        e.preventDefault(); // Prevent default form submission
+        
         const submitBtn = form.querySelector('.submit-btn');
         if (submitBtn) {
           submitBtn.classList.add('loading');
           submitBtn.disabled = true;
         }
-        // Form will submit naturally to Laravel backend
+        
+        // Determine form type
+        const formType = form.id === 'homeServiceForm' ? 'home' : 'hotel';
+        
+        // Show booking summary instead of direct submission
+        setTimeout(() => {
+          if (submitBtn) {
+            submitBtn.classList.remove('loading');
+            submitBtn.disabled = false;
+          }
+          showAppointmentBookingSummary(formType);
+        }, 500); // Small delay for better UX
       });
     });
   }
   
+  // Price calculation function
+  function updatePricePreview(formType) {
+    const form = document.getElementById(formType + 'ServiceForm');
+    if (!form) return;
+    
+    const hoursInput = form.querySelector('input[name="hours"]');
+    const paxInput = form.querySelector('input[name="pax"]');
+    const pricePreview = document.getElementById(formType + 'PricePreview');
+    
+    const hours = parseInt(hoursInput.value) || 0;
+    const pax = parseInt(paxInput.value) || 0;
+    
+    if (hours > 0 && pax > 0) {
+      // Pricing logic: ₱500 per hour + ₱1000 per pax for 2 hours
+      const durationCost = hours * 500;
+      
+      // Pax cost: ₱1000 per pax for 2 hours (minimum)
+      // If booking is for more than 2 hours, calculate proportionally
+      const basePaxHours = 2;
+      const paxCostPerHour = 1000 / basePaxHours; // ₱500 per pax per hour
+      const paxCost = pax * paxCostPerHour * Math.max(hours, basePaxHours);
+      
+      const totalCost = durationCost + paxCost;
+      
+      // Format currency
+      const formatCurrency = (amount) => `₱${amount.toLocaleString('en-PH')}`;
+      
+      // Update display
+      document.getElementById(formType + 'DurationCost').textContent = 
+        `${formatCurrency(durationCost)} (${hours}h × ₱500)`;
+      
+      document.getElementById(formType + 'PaxCost').textContent = 
+        `${formatCurrency(paxCost)} (${pax} pax × ${Math.max(hours, basePaxHours)}h × ₱500)`;
+      
+      document.getElementById(formType + 'TotalCost').textContent = formatCurrency(totalCost);
+      
+      // Show price preview
+      pricePreview.style.display = 'block';
+    } else {
+      // Hide price preview if inputs are incomplete
+      pricePreview.style.display = 'none';
+    }
+  }
+  
+  // Make updatePricePreview globally available
+  window.updatePricePreview = updatePricePreview;
+
   // Initialize everything
   initializeTabs();
   bindBookingButtons();

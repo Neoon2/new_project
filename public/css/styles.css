@@ -1230,7 +1230,7 @@ footer {
     border-radius: 8px;
     font-size: 0.98rem;
     background: #fafafa;
-    transition: border 0.2s;
+    transition: all 0.3s ease;
     width: 100%;
     box-sizing: border-box;
 }
@@ -1264,8 +1264,11 @@ footer {
     font-size: 1.08rem;
     font-weight: 600;
     cursor: pointer;
-    box-shadow: 0 4px 15px rgba(103, 169, 128, 0.13);
-    transition: background 0.3s, box-shadow 0.3s;
+    transition: all 0.3s;
+    width: 100%;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 10px;
 }
 
 @media (max-width: 600px) {
@@ -1372,27 +1375,14 @@ footer {
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 6px 20px rgba(103, 169, 128, 0.3);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
     z-index: 1201;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    animation: pulse 2s infinite;
-}
-
-@keyframes pulse {
-    0% {
-        box-shadow: 0 6px 20px rgba(103, 169, 128, 0.3);
-    }
-    50% {
-        box-shadow: 0 6px 20px rgba(103, 169, 128, 0.5), 0 0 0 8px rgba(103, 169, 128, 0.1);
-    }
-    100% {
-        box-shadow: 0 6px 20px rgba(103, 169, 128, 0.3);
-    }
 }
 
 .chatbot-toggle:hover {
     background: #67a980;
-    box-shadow: 0 4px 12px rgba(103, 169, 128, 0.3);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
 }
 
 .chatbot-widget {
@@ -1643,7 +1633,178 @@ footer {
     background: #5a9370;
 }
 
+/* FAQ Browse Button */
+.chatbot-actions {
+    padding: 8px 15px;
+    border-top: 1px solid #e5e7eb;
+    display: flex;
+    justify-content: center;
+}
+
+.browse-faqs-btn {
+    background: #f8f9fa;
+    border: 1px solid #e5e7eb;
+    border-radius: 20px;
+    padding: 8px 16px;
+    font-size: 13px;
+    color: #6b7280;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.browse-faqs-btn:hover {
+    background: #67a980;
+    color: white;
+    border-color: #67a980;
+}
+
+/* FAQ Modal */
+.faq-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 10000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.faq-modal-content {
+    background: white;
+    border-radius: 12px;
+    max-width: 500px;
+    width: 100%;
+    max-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+.faq-modal-header {
+    padding: 20px;
+    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.faq-modal-header h3 {
+    margin: 0;
+    color: #1f2937;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.close-faq-modal {
+    background: none;
+    border: none;
+    font-size: 24px;
+    color: #6b7280;
+    cursor: pointer;
+    padding: 0;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: all 0.2s ease;
+}
+
+.close-faq-modal:hover {
+    background: #f3f4f6;
+    color: #374151;
+}
+
+.faq-modal-body {
+    padding: 0;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.faq-list {
+    padding: 0;
+}
+
+.faq-item {
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.faq-question-container {
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    transition: background 0.2s ease;
+}
+
+.faq-question-container:hover {
+    background: #f9fafb;
+}
+
+.faq-question-text {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+}
+
+.faq-question-text i.fa-question-circle {
+    color: #67a980;
+    font-size: 16px;
+}
+
+.faq-question-text span {
+    font-weight: 500;
+    color: #374151;
+    font-size: 14px;
+}
+
+
+.ask-this-btn {
+    background: #67a980;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+}
+
+.ask-this-btn:hover {
+    background: #5a8f73;
+    transform: translateY(-1px);
+}
+
+.no-faqs {
+    padding: 40px 20px;
+    text-align: center;
+    color: #9ca3af;
+    font-style: italic;
+}
+
 @media (max-width: 600px) {
+    .faq-modal {
+        padding: 10px;
+    }
+    
+    .faq-modal-content {
+        max-height: 90vh;
+    }
+    
     .chatbot-widget {
         width: calc(100vw - 10px);
         right: 5px;
@@ -1726,4 +1887,3 @@ footer {
     height: auto;
     object-fit: contain;
 }
-

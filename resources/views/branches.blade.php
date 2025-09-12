@@ -36,7 +36,11 @@
                     <li><a href="service">Services</a></li>
                     <li><a href="branches">Branches</a></li>
                 </ul>
-                <a href="#login" class="login-icon" id="loginBtn"><i class="fas fa-user"></i></a>
+                <div style="margin-left: 20px;">
+                    <button href="#login" class="login-signup-btn" id="loginBtn" style="background: #178a4c; color: #fff; border: none; border-radius: 8px; padding: 8px 16px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.3s ease;">
+                        Log in / Sign up
+                    </button>
+                </div>
             </div>
         </div>
     </nav>
@@ -108,7 +112,7 @@
                 <div class="space-y-2">
                     <p class="flex items-center text-gray-600">
                         <i class="fas fa-phone-alt mr-2"></i>
-                        +63
+                        +63 991 176 6530
                     </p>
                 </div>
                 <a href="baguio" class="text-[#67a980] hover:underline text-sm mt-4 inline-block">
@@ -478,7 +482,7 @@
             </div>
         </div>
         <div style="border-top: 1px solid #fff; margin-top: 38px; padding: 18px 0 0 0; text-align: center; font-size: 1rem;">
-            Copyright © 2025. All rights reserved.
+            Copyright 2025. All rights reserved.
         </div>
     </footer>
     @include('partials.login')
@@ -489,19 +493,38 @@
     </div>
     <div class="chatbot-widget" role="dialog" aria-modal="true" aria-labelledby="chatbotTitle">
         <div class="chatbot-header">
-            <span id="chatbotTitle">Virtual Assistant</span>
+            <span id="chatbotTitle">JAWIN</span>
             <button class="close-chatbot" aria-label="Close chat">&times;</button>
         </div>
         <div class="chatbot-messages" tabindex="0"></div>
-        <div class="chatbot-suggestions">
-            <button class="suggestion-btn">What services do you offer?</button>
-            <button class="suggestion-btn">How to book?</button>
-            <button class="suggestion-btn">Contact info</button>
+        <div class="chatbot-actions">
+            <button class="browse-faqs-btn" aria-label="Browse all FAQs">
+                <i class="fas fa-list"></i> Browse FAQs
+            </button>
         </div>
         <div class="chatbot-input">
             <input type="text" placeholder="Type your message..." aria-label="Type your message" />
             <button class="send-btn" aria-label="Send"><i class="fas fa-paper-plane"></i></button>
         </div>
     </div>
-    <script src="{{ asset('js/chatbot.js') }}"></script>
+    
+    <!-- FAQ List Modal -->
+    <div class="faq-modal" id="faqModal">
+        <div class="faq-modal-content">
+            <div class="faq-modal-header">
+                <h3>Frequently Asked Questions</h3>
+                <button class="close-faq-modal" aria-label="Close FAQ list">&times;</button>
+            </div>
+            <div class="faq-modal-body">
+                <div class="faq-list" id="faqList">
+                    <!-- FAQs will be dynamically loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    @include('partials.auth-notice')
+    
+    <script src="{{ url('js/chatbot.js') }}"></script>
+    <script src="{{ asset('js/script.js') }}"></script>
     <script src="{{ asset('js/login.js') }}"></script>

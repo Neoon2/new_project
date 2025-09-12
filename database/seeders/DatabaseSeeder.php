@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             AdminSeeder::class,
             CustomerSeeder::class,
             ServiceSeeder::class,
+            FaqSeeder::class,
         ]);
     }
 }

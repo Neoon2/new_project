@@ -62,25 +62,6 @@
       margin-bottom: 10px;
     }
 
-    .rating-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      margin-bottom: 15px;
-    }
-
-    .rating {
-      color: #FFB800;
-    }
-
-    .status {
-      background: #E8F5E9;
-      color: #2E7D32;
-      padding: 4px 12px;
-      border-radius: 20px;
-      font-size: 12px;
-    }
 
     .specialty-tags {
       display: flex;
@@ -133,10 +114,6 @@
       margin-bottom: 0px;
     }
 
-    .therapist-card .rating-row {
-      font-size: 16px;
-      margin-bottom: 15px;
-    }
 
     .therapist-card .specialty-tags {
       margin-bottom: 15px;
@@ -172,18 +149,6 @@
       box-shadow: 0 0 0 2px rgba(244, 129, 30, 0.5);
     }
 
-    .therapist-card .rating-row {
-      font-size: 16px;
-      color: #333;
-    }
-
-    .therapist-card .rating-row .status {
-      font-weight: 500;
-    }
-
-    .therapist-card .rating-row .rating {
-      font-weight: 600;
-    }
 
     .therapist-card .specialty-tags {
       font-size: 14px;
@@ -537,7 +502,7 @@
       </div>
     </div>
     <div style="border-top: 1px solid #fff; margin-top: 38px; padding: 18px 0 0 0; text-align: center; font-size: 1rem;">
-      Copyright © 2025. All rights reserved.
+      Copyright &copy; 2025. All rights reserved.
     </div>
   </footer>
   <!-- Chatbot Widget Embed -->
@@ -567,63 +532,54 @@
     const therapistData = {
       'san-fernando': [{
           name: 'MS. MAE',
-          rating: 3.7,
           specialties: ['Swedish Massage', 'Ventosa', 'J4win Signature Massage'],
           experience: '4 YRS',
           branch: 'SN FRND, PAMPANGA'
         },
         {
           name: 'MS. IVY',
-          rating: 3.7,
           specialties: ['Shiatsu Massage', 'Aromatherapy', 'Body Scrub'],
           experience: '3 YRS',
           branch: 'SN FRND, PAMPANGA'
         },
         {
           name: 'MS. KAYCEE',
-          rating: 3.7,
           specialties: ['Swedish Massage', 'Deep Tissue', 'Aromatherapy'],
           experience: '3 YRS',
           branch: 'SN FRND, PAMPANGA'
         },
         {
           name: 'MS. SNOW',
-          rating: 3.7,
           specialties: ['Swedish Massage', 'Deep Tissue', 'Aromatherapy', ],
           experience: '3 YRS',
           branch: 'SN FRND, PAMPANGA'
         },
         {
           name: 'MS. ZOEY',
-          rating: 3.7,
           specialties: ['Swedish Massage', 'Deep Tissue', 'Aromatherapy', ],
           experience: '3 YRS',
           branch: 'SN FRND, PAMPANGA'
         },
         {
           name: 'MS. KIM',
-          rating: 3.7,
           specialties: ['Swedish Massage', 'Deep Tissue', 'Aromatherapy', ],
           experience: '3 YRS',
           branch: 'SN FRND, PAMPANGA'
         },
         {
           name: 'MR. RICO',
-          rating: 3.7,
           specialties: ['Swedish Massage', 'Deep Tissue', 'Aromatherapy', ],
           experience: '3 YRS',
           branch: 'SN FRND, PAMPANGA'
         },
         {
           name: 'MR. JM',
-          rating: 3.7,
           specialties: ['Swedish Massage', 'Deep Tissue', 'Aromatherapy', ],
           experience: '3 YRS',
           branch: 'SN FRND, PAMPANGA'
         },
         {
           name: 'MR. DRAKE',
-          rating: 3.7,
           specialties: ['Swedish Massage', 'Deep Tissue', 'Aromatherapy', ],
           experience: '3 YRS',
           branch: 'SN FRND, PAMPANGA'
@@ -633,7 +589,6 @@
       'angeles': [{
           id: 3,
           name: 'MS. THEA',
-          rating: 3.7,
           specialties: ['Swedish Massage', 'Deep Tissue', 'Aromatherapy'],
           experience: '3 YRS',
           branch: 'ANGELES, PAMPANGA'
@@ -641,7 +596,6 @@
         {
           id: 4,
           name: 'MS. JAM',
-          rating: 3.7,
           specialties: ['Swedish Massage', 'Deep Tissue', 'Aromatherapy', 'Body Scrub'],
           experience: '3 YRS',
           branch: 'ANGELES, PAMPANGA'
@@ -649,7 +603,6 @@
         {
           id: 5,
           name: 'MS. STEP',
-          rating: 3.7,
           specialties: ['Swedish Massage', 'Deep Tissue', 'Aromatherapy', 'Ventosa'],
           experience: '4 YRS',
           branch: 'ANGELES, PAMPANGA'
@@ -657,7 +610,6 @@
         {
           id: 6,
           name: 'MS. SAM',
-          rating: 3.7,
           specialties: ['Swedish Massage', 'Deep Tissue', 'Aromatherapy', 'Body Scrub'],
           experience: '3 YRS',
           branch: 'ANGELES, PAMPANGA'
@@ -665,7 +617,6 @@
         {
           id: 7,
           name: 'MS. ZHAIRA',
-          rating: 3.7,
           specialties: ['Swedish Massage', 'Deep Tissue', 'Ventosa', 'Shiatsu Massage'],
           experience: '4 YRS',
           branch: 'ANGELES, PAMPANGA'
@@ -673,7 +624,6 @@
         {
           id: 8,
           name: 'MS. JANE',
-          rating: 3.7,
           specialties: ['Swedish Massage', 'Deep Tissue', 'Ventosa', 'Shiatsu Massage'],
           experience: '4 YRS',
           branch: 'ANGELES, PAMPANGA'
@@ -681,7 +631,6 @@
         {
           id: 9,
           name: 'MS. NESSA',
-          rating: 3.7,
           specialties: ['Swedish Massage', 'Deep Tissue', 'Ventosa', 'Shiatsu Massage'],
           experience: '4 YRS',
           branch: 'ANGELES, PAMPANGA'
@@ -697,10 +646,6 @@
       return `
                 <div class="therapist-card" data-id="${therapist.id}">
                     <h3 class="therapist-name">${therapist.name}</h3>
-                    <div class="rating-row">
-                        <span class="rating">★ ${therapist.rating}</span>
-                        <span class="status">Active</span>
-                    </div>
                     <div class="specialty-tags">
                         ${specialtiesTags}
                     </div>

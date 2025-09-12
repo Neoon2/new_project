@@ -148,21 +148,21 @@ class UserController extends Controller
 
     public function showService()
     {
-        return view('user-Page.user-services');
+        return view('service');
     }
 
     public function showAboutUs()
     {
-        return view('user-Page.user-aboutus');
+        return view('aboutus');
     }
 
     public function showWhyUs()
     {
-        return view('user-Page.user-whyus');
+        return view('whyus');
     }
 
     public function showBranches()
     {
-        return view('user-Page.user-branches');
+        return view('branches');
     }
 }

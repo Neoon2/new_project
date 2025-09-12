@@ -127,47 +127,111 @@ class AdminController extends Controller
         $now = Carbon::now();
         $twoHoursLater = $now->copy()->addHours(2);
 
-        $upcomingAppointments = Appointment::whereRaw("STR_TO_DATE(CONCAT(date, ' ', time), '%Y-%m-%d %H:%i:%s') >= ?", [$twoHoursLater])
-            ->count();
-        $pendingAppointments = Appointment::where('status', 'pending')->count();
-        $confirmedAppointments = Appointment::where('status', 'confirmed')->count();
-        $cancelledAppointments = Appointment::where('status', 'cancelled')->count();
+        // Updated mappings for new dashboard labels
+        $upcomingAppointments = Appointment::where('status', 'pending')->count(); // Upcoming = pending status
+        $confirmedAppointments = Appointment::where('status', 'confirmed')->count(); // On Going Session = confirmed status  
+        $pendingAppointments = Appointment::where('status', 'cancelled')->count(); // Cancelled = cancelled status
+        $cancelledAppointments = Appointment::where('status', 'completed')->count(); // Completed = completed status
 
         $newUsersToday = User::whereDate('created_at', Carbon::today())->count();
         $newUsersYesterday = User::whereDate('created_at', Carbon::yesterday())->count();
-
+        
+        // Calculate weekly new visitors data
         $startOfWeek = Carbon::now()->startOfWeek();
         $endOfWeek = Carbon::now()->endOfWeek();
+        $newUsersThisWeek = User::whereBetween('created_at', [$startOfWeek, $endOfWeek])->count();
+        
+        // Set weekly target (can be adjusted based on business goals)
+        $weeklyTarget = 50; // Target: 50 new visitors per week
+        
+        // Calculate progress percentage
+        $weeklyProgress = $weeklyTarget > 0 ? min(($newUsersThisWeek / $weeklyTarget) * 100, 100) : 0;
 
-        // Get counts for this week
-        $serviceCountsWeek = Appointment::selectRaw("
-    SUM(CASE WHEN service = 'swedish' THEN 1 ELSE 0 END) as swedish_count,
-    SUM(CASE WHEN service = 'thai' THEN 1 ELSE 0 END) as thai_count,
-    SUM(CASE WHEN service = 'combination' THEN 1 ELSE 0 END) as combination_count
-")->whereBetween('date', [$startOfWeek->toDateString(), $endOfWeek->toDateString()])
-            ->first();
+        // Get real service data with confirmed appointments from this week
+        $appointments = Appointment::where('status', 'confirmed')
+            ->whereBetween('created_at', [$startOfWeek, $endOfWeek])
+            ->get();
 
-        $counts = [
-            'swedish' => $serviceCountsWeek->swedish_count,
-            'thai' => $serviceCountsWeek->thai_count,
-            'combination' => $serviceCountsWeek->combination_count,
+        // Service mapping for consistent naming
+        $serviceMap = [
+            'swedish' => 'Swedish Massage',
+            'thai' => 'Thai Massage', 
+            'shiatsu' => 'Shiatsu Massage',
+            'combination' => 'Combination Massage',
+            'signature' => 'J4WIN Signature Massage',
+            'couple' => 'Couple Massage',
+            'prenatal' => 'Pre-natal Massage'
         ];
 
-        // Sort services by count descending
-        arsort($counts);
+        // Count services and get pricing
+        $serviceCounts = [];
+        $servicePrices = [];
+        
+        foreach ($appointments as $appointment) {
+            $serviceName = 'Unknown Service';
+            $servicePrice = 1000; // Default price
+            
+            // Handle service field - could be ID or name
+            if (is_numeric($appointment->service)) {
+                $service = Service::find($appointment->service);
+                if ($service) {
+                    $serviceName = $service->name;
+                    $servicePrice = $service->price;
+                }
+            } else {
+                // Try direct match first
+                $service = Service::where('name', 'LIKE', '%' . $appointment->service . '%')->first();
+                if ($service) {
+                    $serviceName = $service->name;
+                    $servicePrice = $service->price;
+                } else {
+                    // Use service mapping
+                    $lowerService = strtolower($appointment->service);
+                    if (isset($serviceMap[$lowerService])) {
+                        $serviceName = $serviceMap[$lowerService];
+                        // Try to get price from services table
+                        $mappedService = Service::where('name', $serviceName)->first();
+                        if ($mappedService) {
+                            $servicePrice = $mappedService->price;
+                        }
+                    } else {
+                        $serviceName = ucfirst($appointment->service) . ' Massage';
+                    }
+                }
+            }
+            
+            if (!isset($serviceCounts[$serviceName])) {
+                $serviceCounts[$serviceName] = 0;
+                $servicePrices[$serviceName] = $servicePrice;
+            }
+            $serviceCounts[$serviceName]++;
+        }
 
-        $popularServices = array_keys($counts); // ordered: most -> second -> third
-        $popularCounts = array_values($counts);
+        // Sort by popularity and get top 3
+        arsort($serviceCounts);
+        
+        $topServices = array_slice($serviceCounts, 0, 3, true);
+        $serviceNames = array_keys($topServices);
+        $serviceCounts_values = array_values($topServices);
 
-        $mostPopularService = $popularServices[0];
-        $mostPopularCount = $popularCounts[0];
+        // Set most popular service data
+        $mostPopularService = !empty($serviceNames[0]) ? $serviceNames[0] : 'Swedish Massage';
+        $mostPopularCount = !empty($serviceCounts_values[0]) ? $serviceCounts_values[0] : 0;
+        $mostPopularPrice = !empty($servicePrices[$mostPopularService]) ? $servicePrices[$mostPopularService] : 1000;
 
-        $secondMostPopularService = $popularServices[1];
-        $secondMostPopularCount = $popularCounts[1];
+        // Set second most popular service data
+        $secondMostPopularService = !empty($serviceNames[1]) ? $serviceNames[1] : 'Thai Massage';
+        $secondMostPopularCount = !empty($serviceCounts_values[1]) ? $serviceCounts_values[1] : 0;
 
-        $thirdMostPopularService = $popularServices[2];
-        $thirdMostPopularCount = $popularCounts[2];
+        // Set third most popular service data  
+        $thirdMostPopularService = !empty($serviceNames[2]) ? $serviceNames[2] : 'Combination Massage';
+        $thirdMostPopularCount = !empty($serviceCounts_values[2]) ? $serviceCounts_values[2] : 0;
 
+        // Calculate weekly appointment data for chart
+        $weeklyAppointmentData = $this->calculateWeeklyAppointmentData();
+
+        // Calculate today's therapist performance
+        $todayTherapistData = $this->calculateTodayTherapistData();
 
         return view('admin.admin-dashboard', compact(
             'dailyAppointments',
@@ -177,12 +241,18 @@ class AdminController extends Controller
             'cancelledAppointments',
             'newUsersToday',
             'newUsersYesterday',
+            'newUsersThisWeek',
+            'weeklyTarget',
+            'weeklyProgress',
             'mostPopularService',
             'mostPopularCount',
+            'mostPopularPrice',
             'secondMostPopularService',
             'secondMostPopularCount',
             'thirdMostPopularService',
-            'thirdMostPopularCount'
+            'thirdMostPopularCount',
+            'weeklyAppointmentData',
+            'todayTherapistData'
         ));
     }
 
@@ -364,6 +434,34 @@ class AdminController extends Controller
                 $revenueData[] = $monthRevenue;
                 $appointmentData[] = $monthAppointments->count();
             }
+        } elseif ($period <= 180) {
+            // Monthly data for last 6 months
+            for ($i = 5; $i >= 0; $i--) {
+                $monthStart = Carbon::now()->subMonths($i)->startOfMonth();
+                $monthEnd = Carbon::now()->subMonths($i)->endOfMonth();
+                $labels[] = $monthStart->format('M Y');
+                
+                $monthAppointments = $appointments->filter(function ($appointment) use ($monthStart, $monthEnd) {
+                    return $appointment->created_at->between($monthStart, $monthEnd);
+                });
+                
+                $monthRevenue = $monthAppointments->sum(function ($appointment) {
+                    $service = Service::find($appointment->service);
+                    $servicePrice = $service ? $service->price : 1000;
+                    
+                    // Add ₱500 per hour for each hour exceeding 2 hours
+                    $hours = $appointment->hours ?? 1;
+                    if ($hours > 2) {
+                        $extraHours = $hours - 2;
+                        $servicePrice += ($extraHours * 500);
+                    }
+                    
+                    return $servicePrice;
+                });
+                
+                $revenueData[] = $monthRevenue;
+                $appointmentData[] = $monthAppointments->count();
+            }
         } else {
             // Quarterly data for last year
             for ($i = 3; $i >= 0; $i--) {
@@ -515,5 +613,131 @@ class AdminController extends Controller
             'labels' => $labels,
             'data' => $data
         ]);
+    }
+
+    /**
+     * Calculate weekly appointment data for dashboard chart
+     */
+    private function calculateWeeklyAppointmentData()
+    {
+        $startOfWeek = Carbon::now()->startOfWeek();
+        $weeklyData = [];
+        
+        // Get data for each day of the week
+        for ($i = 0; $i < 7; $i++) {
+            $currentDay = $startOfWeek->copy()->addDays($i);
+            $dayName = $currentDay->format('D'); // Mon, Tue, Wed, etc.
+            
+            // Count confirmed appointments for this day
+            $appointmentCount = Appointment::where('status', 'confirmed')
+                ->whereDate('date', $currentDay->format('Y-m-d'))
+                ->count();
+                
+            $weeklyData[] = [
+                'day' => $dayName,
+                'count' => $appointmentCount,
+                'date' => $currentDay->format('Y-m-d')
+            ];
+        }
+        
+        return $weeklyData;
+    }
+
+    /**
+     * API endpoint for weekly appointment data
+     */
+    public function getWeeklyAppointmentData()
+    {
+        $weeklyData = $this->calculateWeeklyAppointmentData();
+        
+        return response()->json([
+            'labels' => array_column($weeklyData, 'day'),
+            'data' => array_column($weeklyData, 'count'),
+            'dates' => array_column($weeklyData, 'date')
+        ]);
+    }
+
+    /**
+     * Calculate today's therapist performance data
+     */
+    private function calculateTodayTherapistData()
+    {
+        $today = Carbon::today();
+        
+        // Get all unique therapists from appointments
+        $allTherapists = Appointment::whereNotNull('therapist')
+            ->distinct()
+            ->pluck('therapist')
+            ->filter()
+            ->toArray();
+        
+        // Default therapists if none found in database
+        $defaultTherapists = ['Ms. Aya', 'Ms. Snow', 'Mr. Howard', 'Mr. Nathan'];
+        $therapists = !empty($allTherapists) ? $allTherapists : $defaultTherapists;
+        
+        $therapistData = [];
+        $totalHours = 0;
+        $totalAmount = 0;
+        $totalBooked = 0;
+        
+        foreach ($therapists as $therapist) {
+            // Get today's confirmed appointments for this therapist
+            $todayAppointments = Appointment::where('therapist', $therapist)
+                ->where('status', 'confirmed')
+                ->whereDate('date', $today)
+                ->get();
+            
+            $hours = 0;
+            $amount = 0;
+            $booked = $todayAppointments->count();
+            
+            foreach ($todayAppointments as $appointment) {
+                $hours += $appointment->hours ?? 2; // Default 2 hours if not specified
+                
+                // Calculate amount based on service
+                $servicePrice = 1000; // Default price
+                
+                if (is_numeric($appointment->service)) {
+                    $service = Service::find($appointment->service);
+                    if ($service) {
+                        $servicePrice = $service->price;
+                    }
+                } else {
+                    $service = Service::where('name', 'LIKE', '%' . $appointment->service . '%')->first();
+                    if ($service) {
+                        $servicePrice = $service->price;
+                    }
+                }
+                
+                // Calculate with hourly surcharge
+                $appointmentHours = $appointment->hours ?? 2;
+                $appointmentAmount = $servicePrice;
+                if ($appointmentHours > 2) {
+                    $appointmentAmount += (($appointmentHours - 2) * 500);
+                }
+                
+                $amount += $appointmentAmount;
+            }
+            
+            $therapistData[] = [
+                'name' => $therapist,
+                'hours' => $hours,
+                'amount' => $amount,
+                'booked' => $booked
+            ];
+            
+            $totalHours += $hours;
+            $totalAmount += $amount;
+            $totalBooked += $booked;
+        }
+        
+        return [
+            'therapists' => $therapistData,
+            'totals' => [
+                'hours' => $totalHours,
+                'amount' => $totalAmount,
+                'booked' => $totalBooked
+            ]
+        ];
     }
 }

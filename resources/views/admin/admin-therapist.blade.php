@@ -159,21 +159,6 @@ $activeRoute = 'admin.therapist';
         border: 1px solid #ffe4b3;
     }
 
-    .rating-display {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-    }
-
-    .stars {
-        color: #ffc107;
-        font-size: 14px;
-    }
-
-    .rating-number {
-        font-weight: 600;
-        color: var(--text);
-    }
 
     .status-badge {
         padding: 4px 12px;
@@ -449,7 +434,6 @@ $activeRoute = 'admin.therapist';
                     <th>Specialties</th>
                     <th>Experience</th>
                     <th>Branches</th>
-                    <th>Rating</th>
                     <th>Status</th>
                     <th>Actions</th>
                 </tr>
@@ -517,8 +501,6 @@ $activeRoute = 'admin.therapist';
                 </div>
                 <div class="form-row half">
                     <div>
-                        <label class="form-label">Rating (0-5)</label>
-                        <input type="number" id="rating" class="form-input" min="0" max="5" step="0.1" required>
                     </div>
                     <div>
                         <label class="form-label">Status</label>
@@ -603,7 +585,6 @@ $activeRoute = 'admin.therapist';
                         specialties: ['Deep Tissue', 'Hot Stone', 'Aromatherapy'],
                         experience: 6,
                         branch: 'Pampanga',
-                        rating: 5.0,
                         status: 'Available'
                     },
                     {
@@ -614,7 +595,6 @@ $activeRoute = 'admin.therapist';
                         specialties: ['Swedish', 'Deep Tissue', 'Combination'],
                         experience: 5,
                         branch: 'La Union',
-                        rating: 4.8,
                         status: 'In Session'
                     },
                     {
@@ -625,7 +605,6 @@ $activeRoute = 'admin.therapist';
                         specialties: ['Swedish', 'Aromatherapy', 'Hot Stone'],
                         experience: 3,
                         branch: 'Baliuag',
-                        rating: 4.7,
                         status: 'Available'
                     },
                     {
@@ -636,7 +615,6 @@ $activeRoute = 'admin.therapist';
                         specialties: ['Swedish', 'Combination'],
                         experience: 1,
                         branch: 'Baguio City',
-                        rating: 4.3,
                         status: 'Off Duty'
                     }
                 ];
@@ -708,12 +686,6 @@ $activeRoute = 'admin.therapist';
                         <td>${therapist.experience} year${therapist.experience !== 1 ? 's' : ''}</td>
                         <td>${therapist.branch}</td>
                         <td>
-                            <div class="rating-display">
-                                <div class="stars">${this.renderStars(therapist.rating)}</div>
-                                <span class="rating-number">${therapist.rating}</span>
-                            </div>
-                        </td>
-                        <td>
                             <span class="status-badge ${this.getStatusClass(therapist.status)}">${therapist.status}</span>
                         </td>
                         <td>
@@ -731,23 +703,6 @@ $activeRoute = 'admin.therapist';
             return (firstName.charAt(0) + lastName.charAt(0)).toUpperCase();
         }
 
-        renderStars(rating) {
-            const fullStars = Math.floor(rating);
-            const hasHalfStar = rating % 1 >= 0.5;
-            const emptyStars = 5 - fullStars - (hasHalfStar ? 1 : 0);
-
-            let stars = '';
-            for (let i = 0; i < fullStars; i++) {
-                stars += '<i class="fa-solid fa-star"></i>';
-            }
-            if (hasHalfStar) {
-                stars += '<i class="fa-solid fa-star-half-stroke"></i>';
-            }
-            for (let i = 0; i < emptyStars; i++) {
-                stars += '<i class="fa-regular fa-star"></i>';
-            }
-            return stars;
-        }
 
         getStatusClass(status) {
             switch (status) {
@@ -799,7 +754,6 @@ $activeRoute = 'admin.therapist';
             document.getElementById('role').value = therapist.role;
             document.getElementById('experience').value = therapist.experience;
             document.getElementById('branch').value = therapist.branch;
-            document.getElementById('rating').value = therapist.rating;
             document.getElementById('status').value = therapist.status;
 
             // Handle multiple select for specialties
@@ -831,13 +785,6 @@ $activeRoute = 'admin.therapist';
                     </div>
                     <div class="form-row">
                         <strong>Branch:</strong> ${therapist.branch}
-                    </div>
-                    <div class="form-row">
-                        <strong>Rating:</strong> 
-                        <div class="rating-display">
-                            <div class="stars">${this.renderStars(therapist.rating)}</div>
-                            <span class="rating-number">${therapist.rating}</span>
-                        </div>
                     </div>
                     <div class="form-row">
                         <strong>Status:</strong> 
@@ -877,7 +824,6 @@ $activeRoute = 'admin.therapist';
                 specialties: Array.from(document.getElementById('specialties').selectedOptions).map(o => o.value),
                 experience: parseInt(document.getElementById('experience').value),
                 branch: document.getElementById('branch').value,
-                rating: parseFloat(document.getElementById('rating').value),
                 status: document.getElementById('status').value
             };
 
