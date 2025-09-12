@@ -357,7 +357,7 @@
                     <img src="{{ asset('Services/Combination.png') }}" alt="Combination Massage" style="width: 100%; height: 140px; object-fit: cover; border-top-left-radius: 18px; border-top-right-radius: 18px;">
                     <div style="padding: 0 18px;">
                         <h3 style="color: #178a4c; font-size: 1.1rem; font-weight: 700; margin: 12px 0 4px 0;">Combination Massage</h3>
-                        <div style="color: #222; font-size: 1.05rem; font-weight: 600; margin-bottom: 4px;">499/hr</div>
+                        <div style="color: #222; font-size: 1.05rem; font-weight: 600; margin-bottom: 4px;">1000/2 hr</div>
                         <p style="font-size: 0.98rem; color: #444; margin-bottom: 14px;">Targets the deeper layers of muscle and connective tissue. Perfect for chronic muscle tension and athletes looking to improve performance.</p>
                     </div>
                     <div style="display: flex; gap: 10px; margin-top: auto;">

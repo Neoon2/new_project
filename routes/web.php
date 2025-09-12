@@ -72,8 +72,67 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::get('/therapist', function () {
         return view('admin.admin-therapist');
     })->name('admin.therapist');
+    
+    Route::get('/reports/chart-data', [AdminController::class, 'getChartData'])->name('admin.reports.chart-data');
+    Route::get('/reports/services-data', [AdminController::class, 'getServicesData'])->name('admin.reports.services-data');
+    
+    // Appointment status update route
+    Route::put('/appointments/{appointment}/status', [AdminController::class, 'updateAppointmentStatus'])->name('admin.appointments.update-status');
+    
+    // Debug route for revenue calculation
+    Route::get('/debug-revenue', function() {
+        $appointments = \App\Models\Appointment::where('status', 'confirmed')->get();
+        $debug = [];
+        $totalRevenue = 0;
+        
+        foreach ($appointments as $appointment) {
+            $servicePrice = 0;
+            $serviceName = 'Unknown';
+            
+            if (is_numeric($appointment->service)) {
+                $service = \App\Models\Service::find($appointment->service);
+                if ($service) {
+                    $servicePrice = $service->price;
+                    $serviceName = $service->name;
+                }
+            } else {
+                $service = \App\Models\Service::where('name', 'LIKE', '%' . $appointment->service . '%')->first();
+                if ($service) {
+                    $servicePrice = $service->price;
+                    $serviceName = $service->name;
+                } else {
+                    $servicePrice = 1000;
+                    $serviceName = $appointment->service . ' (fallback price)';
+                }
+            }
+            
+            // Calculate revenue with hourly surcharge for bookings > 2 hours
+            $hours = $appointment->hours ?? 1;
+            $revenue = $servicePrice;
+            
+            // Add ₱500 per hour for each hour exceeding 2 hours
+            if ($hours > 2) {
+                $extraHours = $hours - 2;
+                $revenue += ($extraHours * 500);
+            }
+            $totalRevenue += $revenue;
+            
+            $debug[] = [
+                'id' => $appointment->id,
+                'service_field' => $appointment->service,
+                'service_name' => $serviceName,
+                'service_price' => $servicePrice,
+                'revenue' => $revenue
+            ];
+        }
+        
+        return response()->json([
+            'total_confirmed_appointments' => $appointments->count(),
+            'total_revenue' => $totalRevenue,
+            'appointments_breakdown' => $debug
+        ]);
+    });
 });
-
 
 Route::post('/edit-profile', [MainController::class, 'editProfile'])->name('edit-profile.store');
 Route::post('/edit-name', [MainController::class, 'editname'])->name('edit-name.store');
@@ -83,7 +142,6 @@ Route::post('/edit-email', [MainController::class, 'editemail'])->name('edit-ema
 Route::put('/update-password', [MainController::class, 'updatePassword'])->name('update-password');
 Route::post('/appointment/store-home', [AppointmentController::class, 'storeHome'])->name('appointment.store.home');
 Route::post('/appointment/store-hotel', [AppointmentController::class, 'storeHotel'])->name('appointment.store.hotel');
-
 
 Route::get('/appointment/{appointment}/accept', [AppointmentController::class, 'acceptAppointment'])->name('appointment.accept');
 Route::get('/appointment/{appointment}/cancel', [AppointmentController::class, 'cancelAppointment'])->name('appointment.cancel');

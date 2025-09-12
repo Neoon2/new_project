@@ -12,64 +12,294 @@ $activeRoute = 'admin.appointment';
         <p class="text-gray-600">Manage all massage appointments</p>
     </div>
 
-   
+    <!-- Status Tabs -->
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200">
+        <div class="border-b border-gray-200">
+            <nav class="-mb-px flex space-x-8 px-6" aria-label="Tabs">
+                <button onclick="switchTab('upcoming')" id="tab-upcoming" class="appointment-tab border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors">
+                    <div class="flex items-center">
+                        <div class="w-2 h-2 bg-yellow-400 rounded-full mr-2"></div>
+                        Upcoming
+                        <span class="ml-2 bg-yellow-100 text-yellow-800 text-xs font-medium px-2.5 py-0.5 rounded-full">{{ $statusCounts['upcoming'] }}</span>
+                    </div>
+                </button>
+                <button onclick="switchTab('confirmed')" id="tab-confirmed" class="appointment-tab border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors">
+                    <div class="flex items-center">
+                        <div class="w-2 h-2 bg-blue-400 rounded-full mr-2"></div>
+                        On Going Session
+                        <span class="ml-2 bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded-full">{{ $statusCounts['confirmed'] }}</span>
+                    </div>
+                </button>
+                <button onclick="switchTab('cancelled')" id="tab-cancelled" class="appointment-tab border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors">
+                    <div class="flex items-center">
+                        <div class="w-2 h-2 bg-red-400 rounded-full mr-2"></div>
+                        Cancelled
+                        <span class="ml-2 bg-red-100 text-red-800 text-xs font-medium px-2.5 py-0.5 rounded-full">{{ $statusCounts['cancelled'] }}</span>
+                    </div>
+                </button>
+                <button onclick="switchTab('completed')" id="tab-completed" class="appointment-tab border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors">
+                    <div class="flex items-center">
+                        <div class="w-2 h-2 bg-green-400 rounded-full mr-2"></div>
+                        Completed
+                        <span class="ml-2 bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded-full">{{ $statusCounts['completed'] }}</span>
+                    </div>
+                </button>
+            </nav>
+        </div>
 
-    <!-- Appointments Table -->
-    <div class="card p-6">
-        <div class="relative">
-            <div class="max-h-[500px] overflow-y-auto border border-gray-200 rounded-lg">
-                <table class="min-w-full divide-y divide-gray-200">
-                    <thead class="bg-gray-50 sticky top-0 z-10">
-                        <tr>
-                            <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider sm:px-6 bg-gray-50 border-b border-gray-200">Customer</th>
-                            <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider sm:px-6 bg-gray-50 border-b border-gray-200">Service</th>
-                            <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider sm:px-6 bg-gray-50 border-b border-gray-200">Therapist</th>
-                            <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider sm:px-6 bg-gray-50 border-b border-gray-200">Time</th>
-                            <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider sm:px-6 bg-gray-50 border-b border-gray-200">Status</th>
-                            <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider sm:px-6 bg-gray-50 border-b border-gray-200">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody class="bg-white divide-y divide-gray-200">
-                    @foreach($appointments as $appointment)
-                    <tr>
-                        <td class="px-3 py-4 whitespace-nowrap sm:px-6">
-                            <div class="flex items-center">
-                                <div class="ml-2 sm:ml-4">
-                                    <div class="text-xs sm:text-sm font-medium text-gray-900">{{ $appointment['name'] }}</div>
-                                    <div class="text-xs text-gray-500">{{ 'A-' . $appointment['id'] }}</div>
-                                </div>
-                            </div>
-                        </td>
-                        <td class="px-3 py-4 whitespace-nowrap sm:px-6">
-                            <div class="text-xs sm:text-sm text-gray-900">{{ $appointment['service'] }}</div>
-                            <div class="text-xs text-gray-500">{{ $appointment['hours'] * 60 }} min</div>
-                        </td>
-                        <td class="px-3 py-4 whitespace-nowrap text-xs sm:text-sm text-gray-900 sm:px-6">{{ 'Ms. ' . $appointment['therapist'] }}</td>
-                        <td class="px-3 py-4 whitespace-nowrap text-xs sm:text-sm text-gray-900 sm:px-6">{{ \Carbon\Carbon::parse($appointment['time'])->format('g:i A') }}</td>
-                        <td class="px-3 py-4 whitespace-nowrap sm:px-6">
-                            @php
-                                $statusClasses = [
-                                    'confirmed' => 'bg-green-100 text-green-800 border-green-200',
-                                    'pending' => 'bg-yellow-100 text-yellow-800 border-yellow-200',
-                                    'cancelled' => 'bg-red-100 text-red-800 border-red-200',
-                                ];
-                                $statusClass = $statusClasses[strtolower($appointment['status'])] ?? 'bg-gray-100 text-gray-800 border-gray-200';
-                            @endphp
-                            <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full border {{ $statusClass }}">
-                                {{ ucfirst($appointment['status']) }}
-                            </span>
-                        </td>
-                        <td class="px-3 py-4 whitespace-nowrap text-xs sm:text-sm font-medium sm:px-6">
-                            <div class="flex flex-col sm:flex-row sm:space-x-2 space-y-1 sm:space-y-0">
-                                <button onclick="viewAppointment({{ $appointment['id'] }})" class="text-blue-600 hover:text-blue-900 bg-blue-50 hover:bg-blue-100 px-2 py-1 rounded border border-blue-200 transition-colors">View</button>
-                                <a href="{{ route('appointment.accept', ['appointment' => $appointment['id']]) }}" class="text-indigo-600 hover:text-indigo-900 bg-indigo-50 hover:bg-indigo-100 px-2 py-1 rounded border border-indigo-200 transition-colors">Accept</a>
-                                <a href="{{ route('appointment.cancel', ['appointment' => $appointment['id']]) }}" class="text-red-600 hover:text-red-900 bg-red-50 hover:bg-red-100 px-2 py-1 rounded border border-red-200 transition-colors">Cancel</a>
-                            </div>
-                        </td>
-                    </tr>
-                    @endforeach
-                    </tbody>
-                </table>
+        <!-- Tab Content -->
+        <div class="p-6">
+            <!-- Upcoming Appointments -->
+            <div id="content-upcoming" class="tab-content">
+                <div class="max-h-[500px] overflow-y-auto border border-gray-200 rounded-lg">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50 sticky top-0 z-10">
+                            <tr>
+                                <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider sm:px-6 bg-gray-50 border-b border-gray-200">Customer</th>
+                                <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider sm:px-6 bg-gray-50 border-b border-gray-200">Service</th>
+                                <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider sm:px-6 bg-gray-50 border-b border-gray-200">Therapist</th>
+                                <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider sm:px-6 bg-gray-50 border-b border-gray-200">Date & Time</th>
+                                <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider sm:px-6 bg-gray-50 border-b border-gray-200">Status</th>
+                                <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider sm:px-6 bg-gray-50 border-b border-gray-200">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            @forelse($appointmentsByStatus['upcoming'] as $appointment)
+                            <tr>
+                                <td class="px-3 py-4 whitespace-nowrap sm:px-6">
+                                    <div class="flex items-center">
+                                        <div class="ml-2 sm:ml-4">
+                                            <div class="text-xs sm:text-sm font-medium text-gray-900">{{ $appointment['name'] }}</div>
+                                            <div class="text-xs text-gray-500">{{ 'A-' . $appointment['id'] }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-3 py-4 whitespace-nowrap sm:px-6">
+                                    <div class="text-xs sm:text-sm text-gray-900">{{ $appointment['service'] }}</div>
+                                    <div class="text-xs text-gray-500">{{ $appointment['hours'] * 60 }} min</div>
+                                </td>
+                                <td class="px-3 py-4 whitespace-nowrap text-xs sm:text-sm text-gray-900 sm:px-6">{{ 'Ms. ' . $appointment['therapist'] }}</td>
+                                <td class="px-3 py-4 whitespace-nowrap text-xs sm:text-sm text-gray-900 sm:px-6">
+                                    <div>{{ \Carbon\Carbon::parse($appointment['date'])->format('M d, Y') }}</div>
+                                    <div class="text-xs text-gray-500">{{ \Carbon\Carbon::parse($appointment['time'])->format('g:i A') }}</div>
+                                </td>
+                                <td class="px-3 py-4 whitespace-nowrap sm:px-6">
+                                    <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full border bg-yellow-100 text-yellow-800 border-yellow-200">
+                                        Pending
+                                    </span>
+                                </td>
+                                <td class="px-3 py-4 whitespace-nowrap text-xs sm:text-sm font-medium sm:px-6">
+                                    <div class="flex flex-col sm:flex-row sm:space-x-2 space-y-1 sm:space-y-0">
+                                        <button onclick="viewAppointment({{ $appointment['id'] }})" class="text-blue-600 hover:text-blue-900 bg-blue-50 hover:bg-blue-100 px-2 py-1 rounded border border-blue-200 transition-colors">View</button>
+                                        <button onclick="confirmAppointment({{ $appointment['id'] }})" class="text-green-600 hover:text-green-900 bg-green-50 hover:bg-green-100 px-2 py-1 rounded border border-green-200 transition-colors">Accept</button>
+                                        <button onclick="cancelAppointment({{ $appointment['id'] }})" class="text-red-600 hover:text-red-900 bg-red-50 hover:bg-red-100 px-2 py-1 rounded border border-red-200 transition-colors">Cancel</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            @empty
+                            <tr>
+                                <td colspan="6" class="px-6 py-8 text-center text-gray-500">
+                                    <div class="flex flex-col items-center">
+                                        <svg class="w-12 h-12 text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                        </svg>
+                                        <p class="text-sm">No upcoming appointments</p>
+                                    </div>
+                                </td>
+                            </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Confirmed Appointments -->
+            <div id="content-confirmed" class="tab-content hidden">
+                <div class="max-h-[500px] overflow-y-auto border border-gray-200 rounded-lg">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50 sticky top-0 z-10">
+                            <tr>
+                                <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider sm:px-6 bg-gray-50 border-b border-gray-200">Customer</th>
+                                <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider sm:px-6 bg-gray-50 border-b border-gray-200">Service</th>
+                                <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider sm:px-6 bg-gray-50 border-b border-gray-200">Therapist</th>
+                                <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider sm:px-6 bg-gray-50 border-b border-gray-200">Date & Time</th>
+                                <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider sm:px-6 bg-gray-50 border-b border-gray-200">Status</th>
+                                <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider sm:px-6 bg-gray-50 border-b border-gray-200">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            @forelse($appointmentsByStatus['confirmed'] as $appointment)
+                            <tr>
+                                <td class="px-3 py-4 whitespace-nowrap sm:px-6">
+                                    <div class="flex items-center">
+                                        <div class="ml-2 sm:ml-4">
+                                            <div class="text-xs sm:text-sm font-medium text-gray-900">{{ $appointment['name'] }}</div>
+                                            <div class="text-xs text-gray-500">{{ 'A-' . $appointment['id'] }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-3 py-4 whitespace-nowrap sm:px-6">
+                                    <div class="text-xs sm:text-sm text-gray-900">{{ $appointment['service'] }}</div>
+                                    <div class="text-xs text-gray-500">{{ $appointment['hours'] * 60 }} min</div>
+                                </td>
+                                <td class="px-3 py-4 whitespace-nowrap text-xs sm:text-sm text-gray-900 sm:px-6">{{ 'Ms. ' . $appointment['therapist'] }}</td>
+                                <td class="px-3 py-4 whitespace-nowrap text-xs sm:text-sm text-gray-900 sm:px-6">
+                                    <div>{{ \Carbon\Carbon::parse($appointment['date'])->format('M d, Y') }}</div>
+                                    <div class="text-xs text-gray-500">{{ \Carbon\Carbon::parse($appointment['time'])->format('g:i A') }}</div>
+                                </td>
+                                <td class="px-3 py-4 whitespace-nowrap sm:px-6">
+                                    <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full border bg-blue-100 text-blue-800 border-blue-200">
+                                        On Going Session
+                                    </span>
+                                </td>
+                                <td class="px-3 py-4 whitespace-nowrap text-xs sm:text-sm font-medium sm:px-6">
+                                    <div class="flex flex-col sm:flex-row sm:space-x-2 space-y-1 sm:space-y-0">
+                                        <button onclick="viewAppointment({{ $appointment['id'] }})" class="text-blue-600 hover:text-blue-900 bg-blue-50 hover:bg-blue-100 px-2 py-1 rounded border border-blue-200 transition-colors">View</button>
+                                        <button onclick="completeAppointment({{ $appointment['id'] }})" class="text-green-600 hover:text-green-900 bg-green-50 hover:bg-green-100 px-2 py-1 rounded border border-green-200 transition-colors">Mark as Complete</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            @empty
+                            <tr>
+                                <td colspan="6" class="px-6 py-8 text-center text-gray-500">
+                                    <div class="flex flex-col items-center">
+                                        <svg class="w-12 h-12 text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                        </svg>
+                                        <p class="text-sm">No ongoing sessions</p>
+                                    </div>
+                                </td>
+                            </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Cancelled Appointments -->
+            <div id="content-cancelled" class="tab-content hidden">
+                <div class="max-h-[500px] overflow-y-auto border border-gray-200 rounded-lg">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50 sticky top-0 z-10">
+                            <tr>
+                                <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider sm:px-6 bg-gray-50 border-b border-gray-200">Customer</th>
+                                <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider sm:px-6 bg-gray-50 border-b border-gray-200">Service</th>
+                                <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider sm:px-6 bg-gray-50 border-b border-gray-200">Therapist</th>
+                                <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider sm:px-6 bg-gray-50 border-b border-gray-200">Date & Time</th>
+                                <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider sm:px-6 bg-gray-50 border-b border-gray-200">Status</th>
+                                <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider sm:px-6 bg-gray-50 border-b border-gray-200">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            @forelse($appointmentsByStatus['cancelled'] as $appointment)
+                            <tr>
+                                <td class="px-3 py-4 whitespace-nowrap sm:px-6">
+                                    <div class="flex items-center">
+                                        <div class="ml-2 sm:ml-4">
+                                            <div class="text-xs sm:text-sm font-medium text-gray-900">{{ $appointment['name'] }}</div>
+                                            <div class="text-xs text-gray-500">{{ 'A-' . $appointment['id'] }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-3 py-4 whitespace-nowrap sm:px-6">
+                                    <div class="text-xs sm:text-sm text-gray-900">{{ $appointment['service'] }}</div>
+                                    <div class="text-xs text-gray-500">{{ $appointment['hours'] * 60 }} min</div>
+                                </td>
+                                <td class="px-3 py-4 whitespace-nowrap text-xs sm:text-sm text-gray-900 sm:px-6">{{ 'Ms. ' . $appointment['therapist'] }}</td>
+                                <td class="px-3 py-4 whitespace-nowrap text-xs sm:text-sm text-gray-900 sm:px-6">
+                                    <div>{{ \Carbon\Carbon::parse($appointment['date'])->format('M d, Y') }}</div>
+                                    <div class="text-xs text-gray-500">{{ \Carbon\Carbon::parse($appointment['time'])->format('g:i A') }}</div>
+                                </td>
+                                <td class="px-3 py-4 whitespace-nowrap sm:px-6">
+                                    <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full border bg-red-100 text-red-800 border-red-200">
+                                        Cancelled
+                                    </span>
+                                </td>
+                                <td class="px-3 py-4 whitespace-nowrap text-xs sm:text-sm font-medium sm:px-6">
+                                    <div class="flex flex-col sm:flex-row sm:space-x-2 space-y-1 sm:space-y-0">
+                                        <button onclick="viewAppointment({{ $appointment['id'] }})" class="text-blue-600 hover:text-blue-900 bg-blue-50 hover:bg-blue-100 px-2 py-1 rounded border border-blue-200 transition-colors">View</button>
+                                        <button onclick="reactivateAppointment({{ $appointment['id'] }})" class="text-green-600 hover:text-green-900 bg-green-50 hover:bg-green-100 px-2 py-1 rounded border border-green-200 transition-colors">Reactivate</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            @empty
+                            <tr>
+                                <td colspan="6" class="px-6 py-8 text-center text-gray-500">
+                                    <div class="flex flex-col items-center">
+                                        <svg class="w-12 h-12 text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                        </svg>
+                                        <p class="text-sm">No cancelled appointments</p>
+                                    </div>
+                                </td>
+                            </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Completed Appointments -->
+            <div id="content-completed" class="tab-content hidden">
+                <div class="max-h-[500px] overflow-y-auto border border-gray-200 rounded-lg">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50 sticky top-0 z-10">
+                            <tr>
+                                <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider sm:px-6 bg-gray-50 border-b border-gray-200">Customer</th>
+                                <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider sm:px-6 bg-gray-50 border-b border-gray-200">Service</th>
+                                <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider sm:px-6 bg-gray-50 border-b border-gray-200">Therapist</th>
+                                <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider sm:px-6 bg-gray-50 border-b border-gray-200">Date & Time</th>
+                                <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider sm:px-6 bg-gray-50 border-b border-gray-200">Status</th>
+                                <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider sm:px-6 bg-gray-50 border-b border-gray-200">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            @forelse($appointmentsByStatus['completed'] as $appointment)
+                            <tr>
+                                <td class="px-3 py-4 whitespace-nowrap sm:px-6">
+                                    <div class="flex items-center">
+                                        <div class="ml-2 sm:ml-4">
+                                            <div class="text-xs sm:text-sm font-medium text-gray-900">{{ $appointment['name'] }}</div>
+                                            <div class="text-xs text-gray-500">{{ 'A-' . $appointment['id'] }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-3 py-4 whitespace-nowrap sm:px-6">
+                                    <div class="text-xs sm:text-sm text-gray-900">{{ $appointment['service'] }}</div>
+                                    <div class="text-xs text-gray-500">{{ $appointment['hours'] * 60 }} min</div>
+                                </td>
+                                <td class="px-3 py-4 whitespace-nowrap text-xs sm:text-sm text-gray-900 sm:px-6">{{ 'Ms. ' . $appointment['therapist'] }}</td>
+                                <td class="px-3 py-4 whitespace-nowrap text-xs sm:text-sm text-gray-900 sm:px-6">
+                                    <div>{{ \Carbon\Carbon::parse($appointment['date'])->format('M d, Y') }}</div>
+                                    <div class="text-xs text-gray-500">{{ \Carbon\Carbon::parse($appointment['time'])->format('g:i A') }}</div>
+                                </td>
+                                <td class="px-3 py-4 whitespace-nowrap sm:px-6">
+                                    <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full border bg-green-100 text-green-800 border-green-200">
+                                        Completed
+                                    </span>
+                                </td>
+                                <td class="px-3 py-4 whitespace-nowrap text-xs sm:text-sm font-medium sm:px-6">
+                                    <div class="flex flex-col sm:flex-row sm:space-x-2 space-y-1 sm:space-y-0">
+                                        <button onclick="viewAppointment({{ $appointment['id'] }})" class="text-blue-600 hover:text-blue-900 bg-blue-50 hover:bg-blue-100 px-2 py-1 rounded border border-blue-200 transition-colors">View</button>
+                                        <button onclick="generateInvoice({{ $appointment['id'] }})" class="text-purple-600 hover:text-purple-900 bg-purple-50 hover:bg-purple-100 px-2 py-1 rounded border border-purple-200 transition-colors">Invoice</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            @empty
+                            <tr>
+                                <td colspan="6" class="px-6 py-8 text-center text-gray-500">
+                                    <div class="flex flex-col items-center">
+                                        <svg class="w-12 h-12 text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                        </svg>
+                                        <p class="text-sm">No completed appointments</p>
+                                    </div>
+                                </td>
+                            </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     </div>
@@ -96,6 +326,111 @@ $activeRoute = 'admin.appointment';
 <script>
 // Appointment data for JavaScript access
 const appointments = @json($appointments);
+const appointmentsByStatus = @json($appointmentsByStatus);
+
+// Tab switching functionality
+function switchTab(tabName) {
+    // Remove active class from all tabs
+    document.querySelectorAll('.appointment-tab').forEach(tab => {
+        tab.classList.remove('border-blue-500', 'text-blue-600');
+        tab.classList.add('border-transparent', 'text-gray-500');
+    });
+    
+    // Hide all tab content
+    document.querySelectorAll('.tab-content').forEach(content => {
+        content.classList.add('hidden');
+    });
+    
+    // Activate selected tab
+    const activeTab = document.getElementById(`tab-${tabName}`);
+    activeTab.classList.remove('border-transparent', 'text-gray-500');
+    activeTab.classList.add('border-blue-500', 'text-blue-600');
+    
+    // Show selected content
+    document.getElementById(`content-${tabName}`).classList.remove('hidden');
+}
+
+// Initialize with upcoming tab active
+document.addEventListener('DOMContentLoaded', function() {
+    switchTab('upcoming');
+});
+
+// Appointment actions
+function confirmAppointment(appointmentId) {
+    if (confirm('Are you sure you want to confirm this appointment?')) {
+        // Update appointment status to confirmed
+        updateAppointmentStatus(appointmentId, 'confirmed');
+    }
+}
+
+function cancelAppointment(appointmentId) {
+    if (confirm('Are you sure you want to cancel this appointment?')) {
+        // Update appointment status to cancelled
+        updateAppointmentStatus(appointmentId, 'cancelled');
+    }
+}
+
+function completeAppointment(appointmentId) {
+    if (confirm('Mark this appointment as completed?')) {
+        // Update appointment status to completed
+        updateAppointmentStatus(appointmentId, 'completed');
+    }
+}
+
+function reactivateAppointment(appointmentId) {
+    if (confirm('Reactivate this appointment? It will be moved to pending status.')) {
+        // Update appointment status to pending
+        updateAppointmentStatus(appointmentId, 'pending');
+    }
+}
+
+function generateInvoice(appointmentId) {
+    // Generate invoice for completed appointment
+    alert('Invoice generation feature will be implemented soon.');
+}
+
+function updateAppointmentStatus(appointmentId, newStatus) {
+    // Create a form and submit it
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = `{{ url('/admin/appointments') }}/${appointmentId}/status`;
+    
+    // Add CSRF token
+    const csrfToken = document.querySelector('meta[name="csrf-token"]');
+    if (csrfToken) {
+        const csrfInput = document.createElement('input');
+        csrfInput.type = 'hidden';
+        csrfInput.name = '_token';
+        csrfInput.value = csrfToken.getAttribute('content');
+        form.appendChild(csrfInput);
+    } else {
+        // Fallback: get CSRF token from Laravel
+        const token = '{{ csrf_token() }}';
+        const csrfInput = document.createElement('input');
+        csrfInput.type = 'hidden';
+        csrfInput.name = '_token';
+        csrfInput.value = token;
+        form.appendChild(csrfInput);
+    }
+    
+    // Add method override for PUT request
+    const methodInput = document.createElement('input');
+    methodInput.type = 'hidden';
+    methodInput.name = '_method';
+    methodInput.value = 'PUT';
+    form.appendChild(methodInput);
+    
+    // Add status input
+    const statusInput = document.createElement('input');
+    statusInput.type = 'hidden';
+    statusInput.name = 'status';
+    statusInput.value = newStatus;
+    form.appendChild(statusInput);
+    
+    // Submit form
+    document.body.appendChild(form);
+    form.submit();
+}
 
 function viewAppointment(appointmentId) {
     const appointment = appointments.find(app => app.id === appointmentId);
@@ -103,9 +438,6 @@ function viewAppointment(appointmentId) {
         alert('Appointment not found');
         return;
     }
-    
-    // Debug: Log appointment data to console
-    console.log('Appointment data:', appointment);
     
     // Format the appointment time
     const appointmentDate = new Date(appointment.date + ' ' + appointment.time);
@@ -128,13 +460,23 @@ function viewAppointment(appointmentId) {
         hour12: true
     });
     
-    // Status badge styling
+    // Status badge styling with updated colors
     const statusClasses = {
-        'confirmed': 'bg-green-100 text-green-800 border-green-200',
+        'confirmed': 'bg-blue-100 text-blue-800 border-blue-200',
         'pending': 'bg-yellow-100 text-yellow-800 border-yellow-200',
-        'cancelled': 'bg-red-100 text-red-800 border-red-200'
+        'cancelled': 'bg-red-100 text-red-800 border-red-200',
+        'completed': 'bg-green-100 text-green-800 border-green-200'
     };
     const statusClass = statusClasses[appointment.status.toLowerCase()] || 'bg-gray-100 text-gray-800 border-gray-200';
+    
+    // Status display names
+    const statusNames = {
+        'confirmed': 'On Going Session',
+        'pending': 'Pending',
+        'cancelled': 'Cancelled',
+        'completed': 'Completed'
+    };
+    const statusName = statusNames[appointment.status.toLowerCase()] || appointment.status;
     
     // Populate modal content
     document.getElementById('appointmentDetails').innerHTML = `
@@ -169,7 +511,7 @@ function viewAppointment(appointmentId) {
                     <h4 class="font-semibold text-gray-700 mb-2">Status & Tracking</h4>
                     <p><span class="font-medium">Status:</span> 
                         <span class="px-2 py-1 text-xs font-semibold rounded-full border ${statusClass}">
-                            ${appointment.status.charAt(0).toUpperCase() + appointment.status.slice(1)}
+                            ${statusName}
                         </span>
                     </p>
                     <p><span class="font-medium">Booked On:</span> ${createdDate}</p>

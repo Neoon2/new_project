@@ -52,18 +52,77 @@
   <header class="flex items-center justify-between px-6 py-3 border-b border-gray-200 bg-grey relative">
     <div class="flex items-center space-x-3">
       <!-- Group logo: true size, not rounded, not shadowed -->
-      <a href="user-homepage"><img src="{{ url('images/icon-logo/j4winn.png') }} " alt="J4WIN MASSAGE" class="logo-img h-12 w-auto object-contain" style="border-radius:0; box-shadow:none;" /></a>
+      <a href="user-homepage"><img src="{{ url('images/icon-logo/j4winn.png') }} " alt="J4WIN MASSAGE" class="logo-img h-12 w-auto object-contain" style="border-radius:0; box-shadow:none; " /></a>
     </div>
-      <div class="relative" id="settings-dropdown-container">
-        <button aria-label="Settings" class="hover:text-gray-700 focus:outline-none" id="settings-button" type="button">
-          <i class="fas fa-cog"></i>
-        </button>
-        <div class="hidden absolute right-0 mt-2 w-40 bg-white border border-gray-200 rounded-md shadow-lg z-20" id="settings-dropdown" role="menu" aria-orientation="vertical" aria-labelledby="settings-button" tabindex="-1">
-          <a class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer select-none" href="user-editprofile" role="menuitem" tabindex="-1" id="settings-profile">Edit Profile</a>
-          <form method="POST" action="{{ route('logout') }}">
-            @csrf
-            <a class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer select-none" href="{{ route('logout') }}" onclick="event.preventDefault(); this.closest('form').submit();" role="menuitem" tabindex="-1" id="settings-logout">Logout</a>
-          </form>
+    
+      <div class="flex items-center space-x-4">
+        <!-- Notification Bell -->
+        <div class="relative" id="notifications-dropdown-container">
+          <button aria-label="Notifications" class="hover:text-gray-700 focus:outline-none relative" id="notifications-button" type="button">
+            <i class="fas fa-bell text-lg"></i>
+            <!-- Notification badge (shows when there are notifications) -->
+            @if(isset($notifications) && count($notifications) > 0)
+            <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-4 w-4 flex items-center justify-center" id="notification-badge">{{ count($notifications) }}</span>
+            @endif
+          </button>
+          <div class="hidden absolute right-0 mt-2 w-80 bg-white border border-gray-200 rounded-md shadow-lg z-20" id="notifications-dropdown" role="menu" aria-orientation="vertical" aria-labelledby="notifications-button" tabindex="-1">
+            <div class="px-4 py-2 text-sm font-medium text-gray-900 border-b border-gray-200">Notifications</div>
+            <div class="max-h-80 overflow-y-auto">
+              @if(isset($notifications) && count($notifications) > 0)
+                @foreach($notifications as $notification)
+                <div class="px-4 py-3 border-b border-gray-100 hover:bg-gray-50 cursor-pointer" onclick="viewNotification('{{ $notification['id'] }}')">
+                  <div class="flex items-start space-x-3">
+                    <div class="flex-shrink-0">
+                      <i class="{{ $notification['icon'] }} {{ $notification['color'] }} text-lg"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-center justify-between">
+                        <p class="text-sm font-medium text-gray-900 truncate">{{ $notification['title'] }}</p>
+                        <p class="text-xs text-gray-500">{{ $notification['time'] }}</p>
+                      </div>
+                      <p class="text-sm text-gray-600 mt-1">{{ $notification['message'] }}</p>
+                      @if($notification['type'] === 'booking_confirmed' || $notification['type'] === 'booking_completed')
+                        <div class="mt-2 text-xs text-gray-500">
+                          <span class="font-medium">{{ $notification['details']['service'] }}</span> • 
+                          {{ $notification['details']['date'] }} at {{ $notification['details']['time'] }}
+                        </div>
+                      @elseif($notification['type'] === 'booking_summary')
+                        <div class="mt-2 flex space-x-4 text-xs">
+                          <span class="text-yellow-600">{{ $notification['details']['pending'] }} Pending</span>
+                          <span class="text-blue-600">{{ $notification['details']['confirmed'] }} Confirmed</span>
+                        </div>
+                      @endif
+                    </div>
+                  </div>
+                </div>
+                @endforeach
+                <div class="px-4 py-2 text-center border-t border-gray-200">
+                  <button class="text-sm text-blue-600 hover:text-blue-800 font-medium" onclick="markAllAsRead()">
+                    Mark all as read
+                  </button>
+                </div>
+              @else
+                <div class="px-4 py-8 text-center">
+                  <i class="fas fa-bell-slash text-3xl text-gray-300 mb-2"></i>
+                  <p class="text-sm text-gray-500">No new notifications</p>
+                </div>
+              @endif
+            </div>
+          </div>
+        </div>
+
+        <!-- Settings Dropdown -->
+        <div class="relative" id="settings-dropdown-container">
+          <button aria-label="Settings" class="hover:text-gray-700 focus:outline-none" id="settings-button" type="button">
+            <i class="fas fa-cog text-lg"></i>
+          </button>
+          <div class="hidden absolute right-0 mt-2 w-40 bg-white border border-gray-200 rounded-md shadow-lg z-20" id="settings-dropdown" role="menu" aria-orientation="vertical" aria-labelledby="settings-button" tabindex="-1">
+            <a class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer select-none" href="user-editprofile" role="menuitem" tabindex="-1" id="settings-profile">Edit Profile</a>
+            <form method="POST" action="{{ route('logout') }}">
+              @csrf
+              <a class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer select-none" href="{{ route('logout') }}" onclick="event.preventDefault(); this.closest('form').submit();" role="menuitem" tabindex="-1" id="settings-logout">Logout</a>
+            </form>
+          </div>
         </div>
       </div>
     </div>
@@ -821,15 +880,30 @@
       // Dropdown logic
       const settingsButton = document.getElementById('settings-button');
       const settingsDropdown = document.getElementById('settings-dropdown');
+      const notificationsButton = document.getElementById('notifications-button');
+      const notificationsDropdown = document.getElementById('notifications-dropdown');
 
+      // Settings dropdown
       settingsButton.addEventListener('click', function(e) {
         e.stopPropagation();
         settingsDropdown.classList.toggle('hidden');
+        notificationsDropdown.classList.add('hidden'); // Close notifications when opening settings
       });
 
+      // Notifications dropdown
+      notificationsButton.addEventListener('click', function(e) {
+        e.stopPropagation();
+        notificationsDropdown.classList.toggle('hidden');
+        settingsDropdown.classList.add('hidden'); // Close settings when opening notifications
+      });
+
+      // Close dropdowns when clicking outside
       window.addEventListener('click', function(e) {
         if (!settingsButton.contains(e.target) && !settingsDropdown.contains(e.target)) {
           settingsDropdown.classList.add('hidden');
+        }
+        if (!notificationsButton.contains(e.target) && !notificationsDropdown.contains(e.target)) {
+          notificationsDropdown.classList.add('hidden');
         }
       });
 
@@ -851,6 +925,28 @@
         }
       });
     });
+
+    // Notification functions
+    function viewNotification(notificationId) {
+      console.log('Viewing notification:', notificationId);
+      // You can add more detailed notification view logic here
+      // For now, we'll just close the dropdown
+      document.getElementById('notifications-dropdown').classList.add('hidden');
+    }
+
+    function markAllAsRead() {
+      // Hide notification badge
+      const badge = document.getElementById('notification-badge');
+      if (badge) {
+        badge.style.display = 'none';
+      }
+      
+      // Close dropdown
+      document.getElementById('notifications-dropdown').classList.add('hidden');
+      
+      // You can add AJAX call here to mark notifications as read in backend
+      console.log('All notifications marked as read');
+    }
   </script>
 </body>
 

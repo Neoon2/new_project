@@ -43,6 +43,9 @@ class UserController extends Controller
             ->orderBy('date', 'desc')
             ->orderBy('time', 'desc')
             ->get();
+
+        // Generate notifications
+        $notifications = $this->generateNotifications($user);
         
         return view('user-Page.user-profile', compact(
             'user',
@@ -54,8 +57,87 @@ class UserController extends Controller
             'PendingBookings',
             'ConfirmedBookings', 
             'CancelledBookings',
-            'CompletedBookings'
+            'CompletedBookings',
+            'notifications'
         ));
+    }
+
+    private function generateNotifications($user)
+    {
+        $notifications = [];
+        
+        // Get recent appointments (last 7 days)
+        $recentAppointments = Appointment::where('user_id', $user->id)
+            ->where('updated_at', '>=', now()->subDays(7))
+            ->orderBy('updated_at', 'desc')
+            ->get();
+
+        foreach ($recentAppointments as $appointment) {
+            // Check if appointment was recently confirmed
+            if ($appointment->status === 'confirmed' && $appointment->updated_at >= now()->subDays(3)) {
+                $notifications[] = [
+                    'id' => 'confirm_' . $appointment->id,
+                    'type' => 'booking_confirmed',
+                    'title' => 'Booking Confirmed!',
+                    'message' => "Your {$appointment->service} appointment has been accepted.",
+                    'details' => [
+                        'service' => $appointment->service,
+                        'date' => \Carbon\Carbon::parse($appointment->date)->format('M d, Y'),
+                        'time' => \Carbon\Carbon::parse($appointment->time)->format('g:i A'),
+                        'therapist' => $appointment->therapist ?? 'To be assigned',
+                        'duration' => ($appointment->hours * 60) . ' minutes'
+                    ],
+                    'time' => $appointment->updated_at->diffForHumans(),
+                    'icon' => 'fas fa-check-circle',
+                    'color' => 'text-green-600'
+                ];
+            }
+
+            // Check if appointment was recently completed
+            if ($appointment->status === 'completed' && $appointment->updated_at >= now()->subDays(2)) {
+                $notifications[] = [
+                    'id' => 'complete_' . $appointment->id,
+                    'type' => 'booking_completed',
+                    'title' => 'Session Completed',
+                    'message' => "Your {$appointment->service} session has been completed.",
+                    'details' => [
+                        'service' => $appointment->service,
+                        'date' => \Carbon\Carbon::parse($appointment->date)->format('M d, Y'),
+                        'time' => \Carbon\Carbon::parse($appointment->time)->format('g:i A'),
+                        'therapist' => $appointment->therapist ?? 'N/A'
+                    ],
+                    'time' => $appointment->updated_at->diffForHumans(),
+                    'icon' => 'fas fa-star',
+                    'color' => 'text-purple-600'
+                ];
+            }
+        }
+
+        // Add booking summary notification if user has recent bookings
+        $totalBookings = Appointment::where('user_id', $user->id)->count();
+        if ($totalBookings > 0) {
+            $pendingCount = Appointment::where('user_id', $user->id)->where('status', 'pending')->count();
+            $confirmedCount = Appointment::where('user_id', $user->id)->where('status', 'confirmed')->count();
+            
+            if ($pendingCount > 0 || $confirmedCount > 0) {
+                array_unshift($notifications, [
+                    'id' => 'summary_' . $user->id,
+                    'type' => 'booking_summary',
+                    'title' => 'Booking Summary',
+                    'message' => "You have {$pendingCount} pending and {$confirmedCount} confirmed appointments.",
+                    'details' => [
+                        'pending' => $pendingCount,
+                        'confirmed' => $confirmedCount,
+                        'total' => $totalBookings
+                    ],
+                    'time' => 'Now',
+                    'icon' => 'fas fa-calendar-alt',
+                    'color' => 'text-blue-600'
+                ]);
+            }
+        }
+
+        return $notifications;
     }
     
     public function showHomepage()
