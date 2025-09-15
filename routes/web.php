@@ -23,20 +23,20 @@ Route::get('/user-homepage', [UserController::class, 'showHomepage'])->name('use
 
 Route::get('/user-services', function () {
     return view('user-Page.user-services');
-});
+})->name('user.services');
 
 Route::get('/user-whyus', function () {
     return view('user-Page.user-whyus');
-});
+})->name('user.whyus');
 
 Route::get('/user-aboutus', function () {
     return view('user-Page.user-aboutus');
-});
+})->name('user.aboutus');
 
 Route::get('/user-branches', function () {
     return view('user-Page.user-branches');
-});
-Route::get('/user-profile', [UserController::class, 'showProfile'])->name('show.profile');
+})->name('user.branches');
+Route::get('/user-profile', [UserController::class, 'showProfile'])->name('user.profile');
 
 Route::get('/user-editprofile', function () {
     return view('user-Page.user-editprofile');
@@ -287,8 +287,25 @@ Route::get('/user-olongapo', function () {
 Route::get('/user-malolos', function () {
     return view('list1.user-malolos');
 });
+
+// Privacy Policy route
+Route::get('/user.privacy-policy', function () {
+    return view('user-Page.privacy-policy');
+})->name('privacy.policy');
+
+Route::get('/user.terms-conditions', function () {
+    return view('user-Page.terms-conditions');
+})->name('terms.conditions');
+
+Route::get('/privacy-policy', function () {
+    return view('privacy-policy');
+})->name('privacy.policy');
+
+Route::get('/terms-conditions', function () {
+    return view('terms-conditions');
+})->name('terms.conditions');
+
 // Public FAQ API routes (for customer chatbot)
 Route::get('/api/faqs', [FaqController::class, 'index'])->name('api.faqs.index');
 
 require __DIR__.'/auth.php';
-

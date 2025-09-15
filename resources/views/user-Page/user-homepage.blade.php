@@ -49,10 +49,10 @@
             <img src="{{ asset('images/BG1.jpg') }}" alt="Massage Service Background">
         </div>
         <div class="container" style="position: relative;">
-            <div class="hero-content" style="margin-left: 0px;">
-                <h1>Treat your Body<br>
+            <div class="hero-content" style="display: flex; flex-direction: column; align-items: flex-start; justify-content: center; min-height: 70vh; max-width: 600px; margin-left: 0px;">
+                <h1 style="text-align: left; margin-bottom: 20px;">Treat your Body<br>
                     Ease your Soul</h1>
-                <p>Whether you’re seeking relief from pain, recovery from tension, or simply time to unwind, our expert therapists tailor each session to your unique needs.</p>
+                <p style="text-align: left; margin-bottom: 25px;">Whether you're seeking relief from pain, recovery from tension, or simply time to unwind, our expert therapists tailor each session to your unique needs.</p>
                 <a href="user-services">
                     <button
                         id="exploreServicesBtn"
@@ -67,9 +67,9 @@
             font-weight: 500; 
             box-shadow: 0 2px 8px rgba(244,129,30,0.18); 
             cursor: pointer; 
-
             margin-top: 18px;
             letter-spacing: 0.5px;
+            align-self: flex-start;
           ">
                         Explore Our Services
                     </button>
@@ -103,11 +103,12 @@
                 <form class="service-form tab-form" id="homeForm" action="{{ route('appointment.store.home') }}" method="POST" style="display: block;">
                     @csrf
                     <div class="form-group" style="margin-bottom: 8px;">
-                        <label style="font-size: 12px;">Date & Time</label>
+                        <label style="font-size: 12px;">Date & Time <span style="font-size: 11px; color: #666;">(8:00 AM - 3:00 AM)</span></label>
                         <div style="display: flex; gap: 5px;">
-                            <input type="date" name="date" required style="flex:1; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
-                            <input type="time" name="time" required style="flex:1; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+                            <input type="date" name="date" required onchange="validateHeroDateTime(this, 'home')" style="flex:1; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+                            <input type="time" name="time" required onchange="validateHeroDateTime(this, 'home')" style="flex:1; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
                         </div>
+                        <div id="heroHomeDateTimeError" class="datetime-error-notice" style="display: none; color: #e74c3c; font-size: 11px; margin-top: 2px; font-weight: 500;"></div>
                     </div>
                     <div class="form-row" style="display: flex; column-gap: 6px; margin-bottom: 10px;">
                         <div class="form-group" style="flex:1;">
@@ -138,8 +139,9 @@
                             </select>
                         </div>
                         <div class="form-group" style="flex:1;">
-                            <label style="font-size: 12px;">Hours <span style="font-size: 11px;">*Min 2H</span></label>
-                            <input type="number" name="hours" min="2" required style="width: 100%; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+                            <label style="font-size: 12px;">Hours <span style="font-size: 11px;">*Min 2H, Max 3H</span></label>
+                            <input type="number" name="hours" min="2" max="3" required onchange="validateHeroHours(this, 'home')" oninput="validateHeroHours(this, 'home')" style="width: 100%; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+                            <div id="heroHomeHoursError" class="hours-error-notice" style="display: none; color: #e74c3c; font-size: 11px; margin-top: 2px; font-weight: 500;">⚠️ Maximum booking is 3 hours only</div>
                         </div>
                     </div>
                     <div class="form-row" style="display: flex; gap: 6px; margin-bottom: 8px;">
@@ -169,11 +171,12 @@
                 <form class="service-form tab-form" id="hotelForm" action="{{ route('appointment.store.hotel') }}" method="POST" style="display: none;">
                     @csrf
                     <div class="form-group" style="margin-bottom: 8px;">
-                        <label style="font-size: 12px;">Date & Time</label>
+                        <label style="font-size: 12px;">Date & Time <span style="font-size: 11px; color: #666;">(8:00 AM - 3:00 AM)</span></label>
                         <div style="display: flex; gap: 5px;">
-                            <input type="date" name="date" required style="flex:1; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
-                            <input type="time" name="time" required style="flex:1; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+                            <input type="date" name="date" required onchange="validateHeroDateTime(this, 'hotel')" style="flex:1; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+                            <input type="time" name="time" required onchange="validateHeroDateTime(this, 'hotel')" style="flex:1; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
                         </div>
+                        <div id="heroHotelDateTimeError" class="datetime-error-notice" style="display: none; color: #e74c3c; font-size: 11px; margin-top: 2px; font-weight: 500;"></div>
                     </div>
                     <div class="form-row" style="display: flex; column-gap: 6px; margin-bottom: 10px;">
                         <div class="form-group" style="flex:1;">
@@ -204,8 +207,9 @@
                             </select>
                         </div>
                         <div class="form-group" style="flex:1;">
-                            <label style="font-size: 12px;">Hours <span style="font-size: 11px;">*Min 2H</span></label>
-                            <input type="number" name="hours" min="2" required style="width: 100%; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+                            <label style="font-size: 12px;">Hours <span style="font-size: 11px;">*Min 2H, Max 3H</span></label>
+                            <input type="number" name="hours" min="2" max="3" required onchange="validateHeroHours(this, 'hotel')" oninput="validateHeroHours(this, 'hotel')" style="width: 100%; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+                            <div id="heroHotelHoursError" class="hours-error-notice" style="display: none; color: #e74c3c; font-size: 11px; margin-top: 2px; font-weight: 500;">⚠️ Maximum booking is 3 hours only</div>
                         </div>
                     </div>
                     <div class="form-row" style="display: flex; gap: 6px; margin-bottom: 8px;">
@@ -315,7 +319,7 @@
             <div class="services-card-grid" style="display: flex; gap: 28px; flex-wrap: wrap; justify-content: flex-start;">
                 <!-- Swedish Massage Card -->
                 <div class="service-card" style="background: #fff; border-radius: 18px; box-shadow: 0 4px 18px rgba(44,62,80,0.10); padding: 0 0 18px 0; width: 260px; display: flex; flex-direction: column; align-items: center;">
-                    <img src="{{ asset('Services/Swedish.png') }}" alt="Swedish Massage" style="width: 100%; height: 140px; object-fit: cover; border-top-left-radius: 18px; border-top-right-radius: 18px;">
+                    <img src="{{ asset('services/Swedish.png') }}" alt="Swedish Massage" style="width: 100%; height: 140px; object-fit: cover; border-top-left-radius: 18px; border-top-right-radius: 18px;">
                     <div style="padding: 0 18px;">
                         <h3 style="color: #178a4c; font-size: 1.1rem; font-weight: 700; margin: 12px 0 4px 0;">Swedish Massage</h3>
                         <div style="color: #222; font-size: 1.05rem; font-weight: 600; margin-bottom: 4px;">1000/2 hr</div>
@@ -323,12 +327,14 @@
                     </div>
                     <div style="display: flex; gap: 10px; margin-top: auto;">
                         <button class="book-now-btn" onclick="openAppointmentModal()" style="background: #178a4c; color: #fff; border: none; border-radius: 8px; padding: 8px 18px; font-size: 0.98rem; font-weight: 500; cursor: pointer;">Book Now</button>
-                        <button style="background: #eafaf6; color: #178a4c; border: none; border-radius: 8px; padding: 8px 18px; font-size: 0.98rem; font-weight: 500; cursor: pointer;">Learn More</button>
+                        <a href="{{ route('user.services') }}" style="text-decoration: none;">
+                            <button style="background: #eafaf6; color: #178a4c; border: none; border-radius: 8px; padding: 8px 18px; font-size: 0.98rem; font-weight: 500; cursor: pointer;">Learn More</button>
+                        </a>
                     </div>
                 </div>
                 <!-- Shiatsu Massage Card -->
                 <div class="service-card" style="background: #fff; border-radius: 18px; box-shadow: 0 4px 18px rgba(44,62,80,0.10); padding: 0 0 18px 0; width: 260px; display: flex; flex-direction: column; align-items: center;">
-                    <img src="{{ asset('Services/Shiatsu.png') }}" alt="Shiatsu Massage" style="width: 100%; height: 140px; object-fit: cover; border-top-left-radius: 18px; border-top-right-radius: 18px;">
+                    <img src="{{ asset('services/Shiatsu.png') }}" alt="Shiatsu Massage" style="width: 100%; height: 140px; object-fit: cover; border-top-left-radius: 18px; border-top-right-radius: 18px;">
                     <div style="padding: 0 18px;">
                         <h3 style="color: #178a4c; font-size: 1.1rem; font-weight: 700; margin: 12px 0 4px 0;">Shiatsu Massage</h3>
                         <div style="color: #222; font-size: 1.05rem; font-weight: 600; margin-bottom: 4px;">1000/2 hr</div>
@@ -336,12 +342,14 @@
                     </div>
                     <div style="display: flex; gap: 10px; margin-top: auto;">
                         <button class="book-now-btn" onclick="openAppointmentModal()" style="background: #178a4c; color: #fff; border: none; border-radius: 8px; padding: 8px 18px; font-size: 0.98rem; font-weight: 500; cursor: pointer;">Book Now</button>
-                        <button style="background: #eafaf6; color: #178a4c; border: none; border-radius: 8px; padding: 8px 18px; font-size: 0.98rem; font-weight: 500; cursor: pointer;">Learn More</button>
+                        <a href="{{ route('user.services') }}" style="text-decoration: none;">
+                            <button style="background: #eafaf6; color: #178a4c; border: none; border-radius: 8px; padding: 8px 18px; font-size: 0.98rem; font-weight: 500; cursor: pointer;">Learn More</button>
+                        </a>
                     </div>
                 </div>
                 <!-- Thai Massage Card -->
                 <div class="service-card" style="background: #fff; border-radius: 18px; box-shadow: 0 4px 18px rgba(44,62,80,0.10); padding: 0 0 18px 0; width: 260px; display: flex; flex-direction: column; align-items: center;">
-                    <img src="{{ asset('Services/Thai.png') }}" alt="Thai Massage" style="width: 100%; height: 140px; object-fit: cover; border-top-left-radius: 18px; border-top-right-radius: 18px;">
+                    <img src="{{ asset('services/Thai.png') }}" alt="Thai Massage" style="width: 100%; height: 140px; object-fit: cover; border-top-left-radius: 18px; border-top-right-radius: 18px;">
                     <div style="padding: 0 18px;">
                         <h3 style="color: #178a4c; font-size: 1.1rem; font-weight: 700; margin: 12px 0 4px 0;">Thai Massage</h3>
                         <div style="color: #222; font-size: 1.05rem; font-weight: 600; margin-bottom: 4px;">1000/2 hr</div>
@@ -349,12 +357,14 @@
                     </div>
                     <div style="display: flex; gap: 10px; margin-top: auto;">
                         <button class="book-now-btn" onclick="openAppointmentModal()" style="background: #178a4c; color: #fff; border: none; border-radius: 8px; padding: 8px 18px; font-size: 0.98rem; font-weight: 500; cursor: pointer;">Book Now</button>
-                        <button style="background: #eafaf6; color: #178a4c; border: none; border-radius: 8px; padding: 8px 18px; font-size: 0.98rem; font-weight: 500; cursor: pointer;">Learn More</button>
+                        <a href="{{ route('user.services') }}" style="text-decoration: none;">
+                            <button style="background: #eafaf6; color: #178a4c; border: none; border-radius: 8px; padding: 8px 18px; font-size: 0.98rem; font-weight: 500; cursor: pointer;">Learn More</button>
+                        </a>
                     </div>
                 </div>
                 <!-- Combination Massage Card -->
                 <div class="service-card" style="background: #fff; border-radius: 18px; box-shadow: 0 4px 18px rgba(44,62,80,0.10); padding: 0 0 18px 0; width: 260px; display: flex; flex-direction: column; align-items: center;">
-                    <img src="{{ asset('Services/Combination.png') }}" alt="Combination Massage" style="width: 100%; height: 140px; object-fit: cover; border-top-left-radius: 18px; border-top-right-radius: 18px;">
+                    <img src="{{ asset('services/Combination.png') }}" alt="Combination Massage" style="width: 100%; height: 140px; object-fit: cover; border-top-left-radius: 18px; border-top-right-radius: 18px;">
                     <div style="padding: 0 18px;">
                         <h3 style="color: #178a4c; font-size: 1.1rem; font-weight: 700; margin: 12px 0 4px 0;">Combination Massage</h3>
                         <div style="color: #222; font-size: 1.05rem; font-weight: 600; margin-bottom: 4px;">1000/2 hr</div>
@@ -362,7 +372,9 @@
                     </div>
                     <div style="display: flex; gap: 10px; margin-top: auto;">
                         <button class="book-now-btn" onclick="openAppointmentModal()" style="background: #178a4c; color: #fff; border: none; border-radius: 8px; padding: 8px 18px; font-size: 0.98rem; font-weight: 500; cursor: pointer;">Book Now</button>
-                        <button style="background: #eafaf6; color: #178a4c; border: none; border-radius: 8px; padding: 8px 18px; font-size: 0.98rem; font-weight: 500; cursor: pointer;">Learn More</button>
+                        <a href="{{ route('user.services') }}" style="text-decoration: none;">
+                            <button style="background: #eafaf6; color: #178a4c; border: none; border-radius: 8px; padding: 8px 18px; font-size: 0.98rem; font-weight: 500; cursor: pointer;">Learn More</button>
+                        </a>
                     </div>
                 </div>
             </div>
@@ -385,7 +397,7 @@
                 </div>
                 <!-- Right: Image -->
                 <div style="flex: 1; display: flex; justify-content: flex-end;">
-                    <img src="{{ asset('Services/Combination.png') }}" alt="Combination Massage" style="width: 370px; height: 220px; object-fit: cover; border-radius: 18px;">
+                    <img src="{{ asset('services/Combination.png') }}" alt="Combination Massage" style="width: 370px; height: 220px; object-fit: cover; border-radius: 18px;">
                 </div>
             </div>
         </div>
@@ -483,19 +495,18 @@
                 <div>
                     <h4 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 18px;">Quick Link</h4>
                     <ul style="list-style: none; padding: 0; margin: 0;">
-                        <li style="margin-bottom: 8px;"><a href="/" style="color: #fff; text-decoration: none;">Home</a></li>
-                        <li style="margin-bottom: 8px;"><a href="/aboutus" style="color: #fff; text-decoration: none;">About</a></li>
-                        <li style="margin-bottom: 8px;"><a href="/contact" style="color: #fff; text-decoration: none;">Contact</a></li>
-                        <li style="margin-bottom: 8px;"><a href="/service" style="color: #fff; text-decoration: none;">Services</a></li>
-                        <li style="margin-bottom: 8px;"><a href="/branches" style="color: #fff; text-decoration: none;">Branches</a></li>
+                        <li style="margin-bottom: 8px;"><a href="user-homepage" style="color: #fff; text-decoration: none;">Home</a></li>
+                        <li style="margin-bottom: 8px;"><a href="user-aboutus" style="color: #fff; text-decoration: none;">About Us</a></li>
+                        <li style="margin-bottom: 8px;"><a href="user-whyus" style="color: #fff; text-decoration: none;">Why Us</a></li>
+                        <li style="margin-bottom: 8px;"><a href="user-service" style="color: #fff; text-decoration: none;">Services</a></li>
+                        <li style="margin-bottom: 8px;"><a href="user-branches" style="color: #fff; text-decoration: none;">Branches</a></li>
                     </ul>
                 </div>
                 <div>
                     <h4 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 18px;">Help</h4>
                     <ul style="list-style: none; padding: 0; margin: 0;">
-                        <li style="margin-bottom: 8px;"><a href="/privacy-policy" style="color: #fff; text-decoration: none;">Privacy Policy</a></li>
-                        <li style="margin-bottom: 8px;"><a href="/terms" style="color: #fff; text-decoration: none;">Terms and Conditions</a></li>
-                        <li style="margin-bottom: 8px;"><a href="/faq" style="color: #fff; text-decoration: none;">FAQ</a></li>
+                        <li style="margin-bottom: 8px;"><a href="/user.privacy-policy" style="color: #fff; text-decoration: none;">Privacy Policy</a></li>
+                        <li style="margin-bottom: 8px;"><a href="/user.terms-conditions" style="color: #fff; text-decoration: none;">Terms and Conditions</a></li>
                     </ul>
                 </div>
                 <div>
@@ -595,6 +606,139 @@
             // Initialize with home tab active
             switchTab('home');
         });
+
+        // Hero Modal Hours Validation Function
+        function validateHeroHours(input, formType) {
+            const hours = parseInt(input.value);
+            const errorDiv = document.getElementById('hero' + (formType === 'home' ? 'Home' : 'Hotel') + 'HoursError');
+            const submitBtn = input.closest('form').querySelector('.hero-book-btn');
+            
+            if (hours > 3) {
+                // Show error notice
+                errorDiv.style.display = 'block';
+                input.style.borderColor = '#e74c3c';
+                input.style.backgroundColor = '#fdf2f2';
+                
+                // Disable submit button
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.style.opacity = '0.5';
+                    submitBtn.style.cursor = 'not-allowed';
+                }
+                
+                // Reset to maximum allowed value after a brief moment
+                setTimeout(() => {
+                    input.value = 3;
+                    errorDiv.style.display = 'none';
+                    input.style.borderColor = '#ccc';
+                    input.style.backgroundColor = '#fff';
+                    
+                    if (submitBtn) {
+                        submitBtn.disabled = false;
+                        submitBtn.style.opacity = '1';
+                        submitBtn.style.cursor = 'pointer';
+                    }
+                }, 2000); // Show notice for 2 seconds
+            } else if (hours >= 2 && hours <= 3) {
+                // Valid range - hide error and enable submit
+                errorDiv.style.display = 'none';
+                input.style.borderColor = '#ccc';
+                input.style.backgroundColor = '#fff';
+                
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.style.opacity = '1';
+                    submitBtn.style.cursor = 'pointer';
+                }
+            } else if (hours < 2 && hours > 0) {
+                // Below minimum
+                input.style.borderColor = '#f39c12';
+                input.style.backgroundColor = '#fef9e7';
+                
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.style.opacity = '0.5';
+                    submitBtn.style.cursor = 'not-allowed';
+                }
+            }
+        }
+
+        // Hero Modal Date & Time Validation Function
+        function validateHeroDateTime(input, formType) {
+            const form = input.closest('form');
+            const dateInput = form.querySelector('input[name="date"]');
+            const timeInput = form.querySelector('input[name="time"]');
+            const errorDiv = document.getElementById('hero' + (formType === 'home' ? 'Home' : 'Hotel') + 'DateTimeError');
+            const submitBtn = form.querySelector('.hero-book-btn');
+            
+            if (!dateInput.value || !timeInput.value) {
+                return; // Don't validate if either field is empty
+            }
+            
+            const selectedDate = new Date(dateInput.value);
+            const selectedTime = timeInput.value;
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            
+            // Parse selected time
+            const [hours, minutes] = selectedTime.split(':').map(Number);
+            const selectedDateTime = new Date(selectedDate);
+            selectedDateTime.setHours(hours, minutes, 0, 0);
+            
+            let errorMessage = '';
+            let isValid = true;
+            
+            // Check if date is in the past
+            if (selectedDate < today) {
+                errorMessage = '⚠️ Cannot book appointments for past dates';
+                isValid = false;
+            }
+            // Check if date is today but time has passed
+            else if (selectedDate.getTime() === today.getTime() && selectedDateTime <= now) {
+                errorMessage = '⚠️ Cannot book appointments for past times';
+                isValid = false;
+            }
+            // Check if time is within allowed hours (8:00 AM to 3:00 AM)
+            else if (!isTimeInAllowedRange(hours)) {
+                errorMessage = '⚠️ Booking hours: 8:00 AM - 3:00 AM only';
+                isValid = false;
+            }
+            
+            if (!isValid) {
+                // Show error
+                errorDiv.textContent = errorMessage;
+                errorDiv.style.display = 'block';
+                dateInput.style.borderColor = '#e74c3c';
+                timeInput.style.borderColor = '#e74c3c';
+                dateInput.style.backgroundColor = '#fdf2f2';
+                timeInput.style.backgroundColor = '#fdf2f2';
+                
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.style.opacity = '0.5';
+                    submitBtn.style.cursor = 'not-allowed';
+                }
+            } else {
+                // Valid - hide error
+                errorDiv.style.display = 'none';
+                dateInput.style.borderColor = '#ccc';
+                timeInput.style.borderColor = '#ccc';
+                dateInput.style.backgroundColor = '#fff';
+                timeInput.style.backgroundColor = '#fff';
+                
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.style.opacity = '1';
+                    submitBtn.style.cursor = 'pointer';
+                }
+            }
+        }
+        
+        // Helper function to check if time is in allowed range (8:00 AM to 3:00 AM)
+        function isTimeInAllowedRange(hours) {
+            // 8:00 AM (8) to 11:59 PM (23) OR 12:00 AM (0) to 3:00 AM (3)
+            return (hours >= 8 && hours <= 23) || (hours >= 0 && hours <= 3);
+        }
     </script>
     <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
 
@@ -641,6 +785,9 @@
     
     <!-- Include Booking Summary Modal -->
     @include('partials.booking-summary')
+    @include('partials.registration-success')
+
+
 </body>
 
 </html>

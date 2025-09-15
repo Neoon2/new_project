@@ -47,6 +47,6 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
-        return redirect(route('user.homepage', absolute: false));
+        return redirect(route('user.homepage', absolute: false))->with('registration_success', true);
     }
 }

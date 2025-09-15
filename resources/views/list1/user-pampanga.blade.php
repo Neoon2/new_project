@@ -269,127 +269,6 @@
         </div>
         <div class="therapist-grid" id="therapistGrid"></div>
     </div>
-    <!-- Appointment Modal with Tabs -->
-    <div class="modal appointment-modal" id="appointmentModal">
-        <div class="modal-content">
-            <button class="close-btn close-modal" id="closeAppointmentModal" aria-label="Close">&times;</button>
-            <div class="service-type-tabs">
-                <button id="openHomeBtn" class="service-tab active" type="button" data-type="home">Home</button>
-                <button id="openHotelBtn" class="service-tab" type="button" data-type="hotel">Hotel</button>
-            </div>
-            <!-- Home Form -->
-            <form class="service-form tab-form" id="homeForm" action="{{ route('appointment.store.home') }}" method="POST">
-                @csrf
-                <div class="form-group">
-                    <label>Date & Time:</label>
-                    <div class="datetime-group">
-                        <input type="date" name="date" required>
-                        <input type="time" name="time" required>
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label>Contact Number:</label>
-                    <input type="tel" name="contact_number" required>
-                </div>
-                <div class="form-group">
-                    <label>Home Address:</label>
-                    <input type="text" name="home_address" required>
-                </div>
-                <div class="form-group">
-                    <label>Landmark: <span style="color: red; font-weight: lighter">*Required</span></label>
-                    <input type="text" name="landmark" required>
-                </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Pax:</label>
-                        <input type="number" name="pax" min="1" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Hours: *Max 2H</label>
-                        <input type="number" name="hours" min="2" required>
-                    </div>
-                </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>branches</label>
-                        <select name="branch">
-                            <option value="">Select Branch</option>
-                            <option value="Pampanga">Pampanga</option>
-                            <option value="Baliuag">Baliuag</option>
-                            <option value="La Union">La Union</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Therapist:</label>
-                        <select name="therapist">
-                            <option value="">Select Therapist</option>
-                            <option value="Snow">Snow</option>
-                            <option value="Hanna">Hanna</option>
-                            <option value="Sky">Sky</option>
-                        </select>
-                    </div>
-                </div>
-                <button type="submit" class="submit-btn">DONE</button>
-            </form>
-            <!-- Hotel Form -->
-            <form class="service-form tab-form" id="hotelForm" style="display:flex;" action="{{ route('appointment.store.hotel') }}" method="POST">
-                @csrf
-                <div class="form-group">
-                    <label>Date & Time:</label>
-                    <div class="datetime-group">
-                        <input type="date" name="date" required>
-                        <input type="time" name="time" required>
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label>Contact Number:</label>
-                    <input type="tel" name="contact_number" required>
-                </div>
-                <div class="form-group">
-                    <label>Name of Hotel & Room Number:</label>
-                    <input type="text" name="hotel_info" required>
-                </div>
-                <div class="form-group">
-                    <label>Landmark:</label>
-                    <input type="text" name="landmark">
-                </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Pax:</label>
-                        <input type="number" name="pax" min="1" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Hours: *Max 2H</label>
-                        <input type="number" name="hours" min="2" required>
-                    </div>
-                </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>branches</label>
-                        <select name="branch">
-                            <option value="">Select Branch</option>
-                            <option value="Pampanga">Pampanga</option>
-                            <option value="Baliuag">Baliuag</option>
-                            <option value="La Union">La Union</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Therapist:</label>
-                        <select name="therapist">
-                            <option value="">Select Therapist</option>
-                            <option value="Snow">Snow</option>
-                            <option value="Hanna">Hanna</option>
-                            <option value="Sky">Sky</option>
-                        </select>
-                    </div>
-                </div>
-                <button type="submit" class="submit-btn">DONE</button>
-            </form>
-        </div>
-    </div>
-    </div>
-    </div>
     </main>
     <!-- Footer -->
     <footer style="background: #f4811e; color: #fff; padding: 48px 0 0 0; margin-top: 0;">
@@ -403,20 +282,18 @@
                 <div>
                     <h4 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 18px;">Quick Link</h4>
                     <ul style="list-style: none; padding: 0; margin: 0;">
-                        <li style="margin-bottom: 8px;"><a href="/" style="color: #fff; text-decoration: none;">Home</a></li>
-                        <li style="margin-bottom: 8px;"><a href="/aboutus" style="color: #fff; text-decoration: none;">About</a></li>
-                        <li style="margin-bottom: 8px;"><a href="/contact" style="color: #fff; text-decoration: none;">Contact</a></li>
-                        <li style="margin-bottom: 8px;"><a href="/service" style="color: #fff; text-decoration: none;">Services</a></li>
-                        <li style="margin-bottom: 8px;"><a href="/faq" style="color: #fff; text-decoration: none;">FAQ</a></li>
-                        <li style="margin-bottom: 8px;"><a href="/branches" style="color: #fff; text-decoration: none;">Branches</a></li>
+                        <li style="margin-bottom: 8px;"><a href="user-homepage" style="color: #fff; text-decoration: none;">Home</a></li>
+                        <li style="margin-bottom: 8px;"><a href="user-aboutus" style="color: #fff; text-decoration: none;">About Us</a></li>
+                        <li style="margin-bottom: 8px;"><a href="user-whyus" style="color: #fff; text-decoration: none;">Why Us</a></li>
+                        <li style="margin-bottom: 8px;"><a href="user-service" style="color: #fff; text-decoration: none;">Services</a></li>
+                        <li style="margin-bottom: 8px;"><a href="user-branches" style="color: #fff; text-decoration: none;">Branches</a></li>
                     </ul>
                 </div>
                 <div>
                     <h4 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 18px;">Help</h4>
                     <ul style="list-style: none; padding: 0; margin: 0;">
-                        <li style="margin-bottom: 8px;"><a href="/privacy-policy" style="color: #fff; text-decoration: none;">Privacy Policy</a></li>
-                        <li style="margin-bottom: 8px;"><a href="/terms" style="color: #fff; text-decoration: none;">Terms and Conditions</a></li>
-                        <li style="margin-bottom: 8px;"><a href="/faq" style="color: #fff; text-decoration: none;">FAQ</a></li>
+                        <li style="margin-bottom: 8px;"><a href="/user.privacy-policy" style="color: #fff; text-decoration: none;">Privacy Policy</a></li>
+                        <li style="margin-bottom: 8px;"><a href="/user.terms-conditions" style="color: #fff; text-decoration: none;">Terms and Conditions</a></li>
                     </ul>
                 </div>
                 <div>
@@ -431,6 +308,7 @@
                         j4winmsg0307@gmail.com
                     </div>
                     <div style="display: flex; gap: 16px; margin-top: 8px;">
+                        <a href="#" style="color: #fff; font-size: 1.3rem;"><i class="fab fa-telegram"></i></a>
                         <a href="#" style="color: #fff; font-size: 1.3rem;"><i class="fab fa-facebook"></i></a>
                         <a href="#" style="color: #fff; font-size: 1.3rem;"><i class="fab fa-viber"></i></a>
                         <a href="#" style="color: #fff; font-size: 1.3rem;"><i class="fab fa-whatsapp"></i></a>
@@ -443,28 +321,49 @@
             Copyright 2025. All rights reserved.
         </div>
     </footer>
-    <!-- Chatbot Widget Embed -->
-    <div class="chatbot-toggle" aria-label="Open chat">
+   <!-- Chatbot Widget Embed -->
+ <div class="chatbot-toggle" aria-label="Open chat">
         <i class="fas fa-comments"></i>
     </div>
     <div class="chatbot-widget" role="dialog" aria-modal="true" aria-labelledby="chatbotTitle">
         <div class="chatbot-header">
-            <span id="chatbotTitle">Virtual Assistant</span>
+            <span id="chatbotTitle">JAWIN</span>
             <button class="close-chatbot" aria-label="Close chat">&times;</button>
         </div>
         <div class="chatbot-messages" tabindex="0"></div>
-        <div class="chatbot-suggestions">
-            <button class="suggestion-btn">What services do you offer?</button>
-            <button class="suggestion-btn">How to book?</button>
-            <button class="suggestion-btn">Contact info</button>
+        <div class="chatbot-actions">
+            <button class="browse-faqs-btn" aria-label="Browse all FAQs">
+                <i class="fas fa-list"></i> Browse FAQs
+            </button>
         </div>
         <div class="chatbot-input">
             <input type="text" placeholder="Type your message..." aria-label="Type your message" />
             <button class="send-btn" aria-label="Send"><i class="fas fa-paper-plane"></i></button>
         </div>
     </div>
-    <script src="{{ asset('js/chatbot.js') }}"></script>
-    <script src="{{ asset('js/appointment.js') }}"></script>
+    
+    <!-- FAQ List Modal -->
+    <div class="faq-modal" id="faqModal">
+        <div class="faq-modal-content">
+            <div class="faq-modal-header">
+                <h3>Frequently Asked Questions</h3>
+                <button class="close-faq-modal" aria-label="Close FAQ list">&times;</button>
+            </div>
+            <div class="faq-modal-body">
+                <div class="faq-list" id="faqList">
+                    <!-- FAQs will be dynamically loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url('js/chatbot.js') }}"></script>
+
+    <!-- Include Appointment Modal -->
+    @include('partials.appointment-modal')
+    
+    <!-- Include Booking Summary Modal -->
+    @include('partials.booking-summary')
     <script>
         const therapistData = {
             'san-fernando': [{

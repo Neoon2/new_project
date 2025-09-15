@@ -160,7 +160,7 @@
           </div>
         </div>
         <div class="services-feature-footer">
-          <a href="services.html" class="view-full-menu-btn">View Full Service Menu <span>&rarr;</span></a>
+          <a href="service" class="view-full-menu-btn">View Full Service Menu <span>&rarr;</span></a>
         </div>
       </div>
     </section>
@@ -205,9 +205,6 @@
 </html>
 
 <script src="{{ url('js/chatbot.js') }}"></script>
-@include('partials.appointment-modal')
-@include('partials.booking-summary')
-
 <!-- Testimonials Section -->
 <section id="testimonials" class="testimonials">
   <div class="container">
@@ -259,60 +256,56 @@
 </section>
 <!-- Footer -->
 <footer style="background: #f4811e; color: #fff; padding: 48px 0 0 0; margin-top: 0;">
-  <div class="container" style="max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between;">
-    <!-- Logo Section -->
-    <div style="flex: 1; min-width: 220px; display: flex; flex-direction: column; align-items: center;">
-      <img src="{{ asset('images/icon-logo/icon-remove.png') }}" alt="J4win Massage Logo" style="width: 220px; height: 220px; border-radius: 50%; background: #fff; object-fit: contain; margin-bottom: 0;">
+    <div class="container" style="max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between;">
+      <!-- Logo Section -->
+      <div style="flex: 1; min-width: 220px; display: flex; flex-direction: column; align-items: center;">
+        <img src="{{ asset('images/icon-logo/icon-remove.png') }}" alt="J4win Massage Logo" style="width: 220px; height: 220px; border-radius: 50%; background: #fff; object-fit: contain; margin-bottom: 0;">
+      </div>
+      <!-- Links Section -->
+      <div style="flex: 2; min-width: 220px; display: flex; justify-content: space-around;">
+        <div>
+          <h4 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 18px;">Quick Link</h4>
+          <ul style="list-style: none; padding: 0; margin: 0;">
+            <li style="margin-bottom: 8px;"><a href="/" style="color: #fff; text-decoration: none;">Home</a></li>
+            <li style="margin-bottom: 8px;"><a href="/aboutus" style="color: #fff; text-decoration: none;">About Us</a></li>
+            <li style="margin-bottom: 8px;"><a href="/whyus" style="color: #fff; text-decoration: none;">Why Us</a></li>
+            <li style="margin-bottom: 8px;"><a href="/service" style="color: #fff; text-decoration: none;">Services</a></li>
+            <li style="margin-bottom: 8px;"><a href="/branches" style="color: #fff; text-decoration: none;">Branches</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 18px;">Help</h4>
+          <ul style="list-style: none; padding: 0; margin: 0;">
+            <li style="margin-bottom: 8px;"><a href="/privacy-policy" style="color: #fff; text-decoration: none;">Privacy Policy</a></li>
+            <li style="margin-bottom: 8px;"><a href="/terms-conditions" style="color: #fff; text-decoration: none;">Terms and Conditions</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 18px;">Contact</h4>
+          <div style="font-size: 0.98rem; margin-bottom: 8px;">
+            <strong>SMART</strong><br>
+            0999 956 9430 / 0919 806 1194<br>
+            <strong>GLOBE</strong><br>
+            0915 831 5819 / 0995 017 8978<br>
+          </div>
+          <div style="font-size: 0.98rem; margin-bottom: 8px;">
+            j4winmsg0307@gmail.com
+          </div>
+          <div style="display: flex; gap: 16px; margin-top: 8px;">
+            <a href="#" style="color: #fff; font-size: 1.3rem;"><i class="fab fa-facebook"></i></a>
+            <a href="#" style="color: #fff; font-size: 1.3rem;"><i class="fab fa-telegram"></i></a>
+            <a href="#" style="color: #fff; font-size: 1.3rem;"><i class="fab fa-viber"></i></a>
+            <a href="#" style="color: #fff; font-size: 1.3rem;"><i class="fab fa-whatsapp"></i></a>
+            <a href="#" style="color: #fff; font-size: 1.3rem;"><i class="fab fa-instagram"></i></a>
+          </div>
+        </div>
+      </div>
     </div>
-    <!-- Links Section -->
-    <div style="flex: 2; min-width: 220px; display: flex; justify-content: space-around;">
-      <div>
-        <h4 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 18px;">Quick Link</h4>
-        <ul style="list-style: none; padding: 0; margin: 0;">
-          <li style="margin-bottom: 8px;"><a href="/" style="color: #fff; text-decoration: none;">Home</a></li>
-          <li style="margin-bottom: 8px;"><a href="/aboutus" style="color: #fff; text-decoration: none;">About</a></li>
-          <li style="margin-bottom: 8px;"><a href="/contact" style="color: #fff; text-decoration: none;">Contact</a></li>
-          <li style="margin-bottom: 8px;"><a href="/service" style="color: #fff; text-decoration: none;">Services</a></li>
-          <li style="margin-bottom: 8px;"><a href="/branches" style="color: #fff; text-decoration: none;">Branches</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 18px;">Help</h4>
-        <ul style="list-style: none; padding: 0; margin: 0;">
-          <li style="margin-bottom: 8px;"><a href="/privacy-policy" style="color: #fff; text-decoration: none;">Privacy Policy</a></li>
-          <li style="margin-bottom: 8px;"><a href="/terms" style="color: #fff; text-decoration: none;">Terms and Conditions</a></li>
-          <li style="margin-bottom: 8px;"><a href="/faq" style="color: #fff; text-decoration: none;">FAQ</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 18px;">Contact</h4>
-        <div style="font-size: 0.98rem; margin-bottom: 8px;">
-          <strong>SMART</strong><br>
-          0999 956 9430 / 0919 806 1194<br>
-          <strong>GLOBE</strong><br>
-          0915 831 5819 / 0995 017 8978<br>
-        </div>
-        <div style="font-size: 0.98rem; margin-bottom: 8px;">
-          j4winmsg0307@gmail.com
-        </div>
-        <div style="display: flex; gap: 16px; margin-top: 8px;">
-          <a href="#" style="color: #fff; font-size: 1.3rem;"><i class="fab fa-facebook"></i></a>
-          <a href="#" style="color: #fff; font-size: 1.3rem;"><i class="fab fa-telegram"></i></a>
-          <a href="#" style="color: #fff; font-size: 1.3rem;"><i class="fab fa-viber"></i></a>
-          <a href="#" style="color: #fff; font-size: 1.3rem;"><i class="fab fa-whatsapp"></i></a>
-          <a href="#" style="color: #fff; font-size: 1.3rem;"><i class="fab fa-instagram"></i></a>
-        </div>
-      </div>
+    <div style="border-top: 1px solid #fff; margin-top: 38px; padding: 18px 0 0 0; text-align: center; font-size: 1rem;">
+      Copyright &copy; 2025. All rights reserved.
     </div>
-  </div>
-  <div style="border-top: 1px solid #fff; margin-top: 38px; padding: 18px 0 0 0; text-align: center; font-size: 1rem;">
-    Copyright &copy; 2025. All rights reserved.
-  </div>
-</footer>
+  </footer>
 
 @include('partials.auth-notice')
-@include('partials.login')
 <script src="{{ asset('js/script.js') }}"></script>
-<script src="{{ asset('js/appointment.js') }}"></script>
-<script src="{{ asset('js/chatbot.js') }}"></script>
 <script src="{{ asset('js/login.js') }}"></script>

@@ -92,7 +92,6 @@
 </head>
 
 <body>
-  @include('partials.session-message')
   <!-- Navigation -->
   <nav class="navbar" style="background: rgba(26, 25, 25, 0.1); backdrop-filter: blur(6px);">
     <div class="container">
@@ -127,10 +126,10 @@
       <img src="images/BG1.jpg" alt="Massage Service Background">
     </div>
     <div class="container" style="position: relative;">
-      <div class="hero-content" style="margin-left: 0px;">
-        <h1>Treat your Body<br>
+      <div class="hero-content" style="display: flex; flex-direction: column; align-items: flex-start; justify-content: center; min-height: 70vh; max-width: 600px; margin-left: 0px;">
+        <h1 style="text-align: left; margin-bottom: 20px;">Treat your Body<br>
           Ease your Soul</h1>
-        <p>Whether you’re seeking relief from pain, recovery from tension, or simply time to unwind, our expert therapists tailor each session to your unique needs.</p>
+        <p style="text-align: left; margin-bottom: 25px;">Whether you're seeking relief from pain, recovery from tension, or simply time to unwind, our expert therapists tailor each session to your unique needs.</p>
         <a href="service">
           <button
             id="exploreServicesBtn"
@@ -145,9 +144,9 @@
             font-weight: 500; 
             box-shadow: 0 2px 8px rgba(244,129,30,0.18); 
             cursor: pointer; 
-
             margin-top: 18px;
             letter-spacing: 0.5px;
+            align-self: flex-start;
           ">
             Explore Our Services
           </button>
@@ -400,7 +399,9 @@
           </div>
           <div style="display: flex; gap: 10px; margin-top: auto;">
             <button style="background: #178a4c; color: #fff; border: none; border-radius: 8px; padding: 8px 18px; font-size: 0.98rem; font-weight: 500; cursor: pointer;">Book Now</button>
-            <button style="background: #eafaf6; color: #178a4c; border: none; border-radius: 8px; padding: 8px 18px; font-size: 0.98rem; font-weight: 500; cursor: pointer;">Learn More</button>
+            <a href="service" style="text-decoration: none;">
+              <button style="background: #eafaf6; color: #178a4c; border: none; border-radius: 8px; padding: 8px 18px; font-size: 0.98rem; font-weight: 500; cursor: pointer;">Learn More</button>
+            </a>
           </div>
         </div>
         <!-- Shiatsu Massage Card -->
@@ -413,7 +414,9 @@
           </div>
           <div style="display: flex; gap: 10px; margin-top: auto;">
             <button style="background: #178a4c; color: #fff; border: none; border-radius: 8px; padding: 8px 18px; font-size: 0.98rem; font-weight: 500; cursor: pointer;">Book Now</button>
-            <button style="background: #eafaf6; color: #178a4c; border: none; border-radius: 8px; padding: 8px 18px; font-size: 0.98rem; font-weight: 500; cursor: pointer;">Learn More</button>
+            <a href="service" style="text-decoration: none;">
+              <button style="background: #eafaf6; color: #178a4c; border: none; border-radius: 8px; padding: 8px 18px; font-size: 0.98rem; font-weight: 500; cursor: pointer;">Learn More</button>
+            </a>
           </div>
         </div>
         <!-- Thai Massage Card -->
@@ -426,7 +429,9 @@
           </div>
           <div style="display: flex; gap: 10px; margin-top: auto;">
             <button style="background: #178a4c; color: #fff; border: none; border-radius: 8px; padding: 8px 18px; font-size: 0.98rem; font-weight: 500; cursor: pointer;">Book Now</button>
-            <button style="background: #eafaf6; color: #178a4c; border: none; border-radius: 8px; padding: 8px 18px; font-size: 0.98rem; font-weight: 500; cursor: pointer;">Learn More</button>
+            <a href="service" style="text-decoration: none;">
+              <button style="background: #eafaf6; color: #178a4c; border: none; border-radius: 8px; padding: 8px 18px; font-size: 0.98rem; font-weight: 500; cursor: pointer;">Learn More</button>
+            </a>
           </div>
         </div>
         <!-- Combination Massage Card -->
@@ -439,7 +444,9 @@
           </div>
           <div style="display: flex; gap: 10px; margin-top: auto;">
             <button style="background: #178a4c; color: #fff; border: none; border-radius: 8px; padding: 8px 18px; font-size: 0.98rem; font-weight: 500; cursor: pointer;">Book Now</button>
-            <button style="background: #eafaf6; color: #178a4c; border: none; border-radius: 8px; padding: 8px 18px; font-size: 0.98rem; font-weight: 500; cursor: pointer;">Learn More</button>
+            <a href="service" style="text-decoration: none;">
+              <button style="background: #eafaf6; color: #178a4c; border: none; border-radius: 8px; padding: 8px 18px; font-size: 0.98rem; font-weight: 500; cursor: pointer;">Learn More</button>
+            </a>
           </div>
         </div>
       </div>
@@ -565,8 +572,8 @@
           <h4 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 18px;">Quick Link</h4>
           <ul style="list-style: none; padding: 0; margin: 0;">
             <li style="margin-bottom: 8px;"><a href="/" style="color: #fff; text-decoration: none;">Home</a></li>
-            <li style="margin-bottom: 8px;"><a href="/aboutus" style="color: #fff; text-decoration: none;">About</a></li>
-            <li style="margin-bottom: 8px;"><a href="/contact" style="color: #fff; text-decoration: none;">Contact</a></li>
+            <li style="margin-bottom: 8px;"><a href="/aboutus" style="color: #fff; text-decoration: none;">About Us</a></li>
+            <li style="margin-bottom: 8px;"><a href="/whyus" style="color: #fff; text-decoration: none;">Why Us</a></li>
             <li style="margin-bottom: 8px;"><a href="/service" style="color: #fff; text-decoration: none;">Services</a></li>
             <li style="margin-bottom: 8px;"><a href="/branches" style="color: #fff; text-decoration: none;">Branches</a></li>
           </ul>
@@ -575,8 +582,7 @@
           <h4 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 18px;">Help</h4>
           <ul style="list-style: none; padding: 0; margin: 0;">
             <li style="margin-bottom: 8px;"><a href="/privacy-policy" style="color: #fff; text-decoration: none;">Privacy Policy</a></li>
-            <li style="margin-bottom: 8px;"><a href="/terms" style="color: #fff; text-decoration: none;">Terms and Conditions</a></li>
-            <li style="margin-bottom: 8px;"><a href="/faq" style="color: #fff; text-decoration: none;">FAQ</a></li>
+            <li style="margin-bottom: 8px;"><a href="/terms-conditions" style="color: #fff; text-decoration: none;">Terms and Conditions</a></li>
           </ul>
         </div>
         <div>
@@ -601,12 +607,9 @@
       </div>
     </div>
     <div style="border-top: 1px solid #fff; margin-top: 38px; padding: 18px 0 0 0; text-align: center; font-size: 1rem;">
-      Copyright © 2025. All rights reserved.
+      Copyright &copy; 2025. All rights reserved.
     </div>
   </footer>
-
-  @include('partials.login')
-
  
   <!-- Chatbot Widget Embed -->
   <div class="chatbot-toggle" aria-label="Open chat">
@@ -646,11 +649,13 @@
 
 </html>
 
-  <script src="{{ url('js/script.js') }}"></script>
   <script src="{{ url('js/chatbot.js') }}"></script>
-
   <!-- Include Authentication Notice Modal -->
   @include('partials.auth-notice')
+  @include('partials.login')
+  @include('partials.session-message')
+  @include('partials.registration-success')
 
+  <script src="{{ url('js/script.js') }}"></script>
 </body>
 </html>

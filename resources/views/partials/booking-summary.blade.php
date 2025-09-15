@@ -86,6 +86,18 @@
     </div>
 </div>
 
+<!-- Success Notice Modal -->
+<div id="successNotice" class="success-notice" style="display: none;">
+    <div class="success-content">
+        <i class="fas fa-check-circle"></i>
+        <div>
+            <h3>Success!</h3>
+            <p>Appointment created successfully.</p>
+        </div>
+        <button class="close-success" onclick="closeSuccessNotice()">&times;</button>
+    </div>
+</div>
+
 <style>
 /* Booking Summary Modal Styles */
 .booking-summary-modal {
@@ -397,6 +409,83 @@
     0% { transform: translate(-50%, -50%) rotate(0deg); }
     100% { transform: translate(-50%, -50%) rotate(360deg); }
 }
+
+/* Success Notice Styles */
+.success-notice {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10000;
+}
+
+.success-content {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    max-width: 400px;
+    position: relative;
+    animation: slideIn 0.3s ease-out;
+}
+
+.success-content i {
+    color: #22c55e;
+    font-size: 2rem;
+}
+
+.success-content h3 {
+    margin: 0 0 5px 0;
+    color: #22c55e;
+    font-size: 1.2rem;
+    font-family: 'Poppins', sans-serif;
+}
+
+.success-content p {
+    margin: 0;
+    color: #666;
+    font-family: 'Poppins', sans-serif;
+}
+
+.close-success {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    color: #999;
+    cursor: pointer;
+    padding: 0;
+    width: 25px;
+    height: 25px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.close-success:hover {
+    color: #666;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
 </style>
 
 <script>
@@ -607,13 +696,15 @@ function confirmBooking() {
         
         // Append to body and submit
         document.body.appendChild(tempForm);
+        
+        // Actually submit the form to the server
         tempForm.submit();
         
-        // Clean up
-        document.body.removeChild(tempForm);
+    } else {
+        // If no form found, show error
+        modalContent.classList.remove('loading');
+        alert('Error: Could not find the booking form. Please try again.');
     }
-    
-    closeBookingSummary();
 }
 
 // Validation Alert Function
@@ -1019,4 +1110,27 @@ function populateAppointmentSummaryModal(formType, data) {
     // Calculate and display pricing
     calculateAndDisplayPricing(data.hours, data.pax);
 }
+
+// Success notice functionality
+function showSuccessNotice() {
+    const notice = document.getElementById('successNotice');
+    if (notice) {
+        notice.style.display = 'flex';
+        // Auto hide after 5 seconds
+        setTimeout(() => {
+            closeSuccessNotice();
+        }, 5000);
+    }
+}
+
+function closeSuccessNotice() {
+    const notice = document.getElementById('successNotice');
+    if (notice) {
+        notice.style.display = 'none';
+    }
+}
+
+// Make functions globally available
+window.showSuccessNotice = showSuccessNotice;
+window.closeSuccessNotice = closeSuccessNotice;
 </script>

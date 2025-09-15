@@ -25,11 +25,12 @@
         </div>
         
         <div class="form-group">
-          <label>Date & Time</label>
+          <label>Date & Time <span class="note">(8:00 AM - 3:00 AM)</span></label>
           <div class="datetime-group">
-            <input type="date" name="date" required>
-            <input type="time" name="time" required>
+            <input type="date" name="date" required onchange="validateModalDateTime(this, 'home')">
+            <input type="time" name="time" required onchange="validateModalDateTime(this, 'home')">
           </div>
+          <div id="modalHomeDateTimeError" class="datetime-error-notice" style="display: none; color: #e74c3c; font-size: 12px; margin-top: 4px; font-weight: 500;"></div>
         </div>
         
         <div class="form-row">
@@ -68,8 +69,9 @@
             </select>
           </div>
           <div class="form-group">
-            <label>Hours <span class="note">*Min 2H</span></label>
-            <input type="number" name="hours" min="2" required onchange="updatePricePreview('home')" oninput="updatePricePreview('home')">
+            <label>Hours <span class="note">*Min 2H, Max 3H</span></label>
+            <input type="number" name="hours" min="2" max="3" required onchange="validateModalHours(this, 'home'); updatePricePreview('home')" oninput="validateModalHours(this, 'home'); updatePricePreview('home')">
+            <div id="modalHomeHoursError" class="hours-error-notice" style="display: none; color: #e74c3c; font-size: 12px; margin-top: 4px; font-weight: 500;">⚠️ Maximum booking is 3 hours only</div>
           </div>
         </div>
         
@@ -132,11 +134,12 @@
         </div>
         
         <div class="form-group">
-          <label>Date & Time</label>
+          <label>Date & Time <span class="note">(8:00 AM - 3:00 AM)</span></label>
           <div class="datetime-group">
-            <input type="date" name="date" required>
-            <input type="time" name="time" required>
+            <input type="date" name="date" required onchange="validateModalDateTime(this, 'hotel')">
+            <input type="time" name="time" required onchange="validateModalDateTime(this, 'hotel')">
           </div>
+          <div id="modalHotelDateTimeError" class="datetime-error-notice" style="display: none; color: #e74c3c; font-size: 12px; margin-top: 4px; font-weight: 500;"></div>
         </div>
         
         <div class="form-row">
@@ -175,8 +178,9 @@
             </select>
           </div>
           <div class="form-group">
-            <label>Hours <span class="note">*Min 2H</span></label>
-            <input type="number" name="hours" min="2" required onchange="updatePricePreview('hotel')" oninput="updatePricePreview('hotel')">
+            <label>Hours <span class="note">*Min 2H, Max 3H</span></label>
+            <input type="number" name="hours" min="2" max="3" required onchange="validateModalHours(this, 'hotel'); updatePricePreview('hotel')" oninput="validateModalHours(this, 'hotel'); updatePricePreview('hotel')">
+            <div id="modalHotelHoursError" class="hours-error-notice" style="display: none; color: #e74c3c; font-size: 12px; margin-top: 4px; font-weight: 500;">⚠️ Maximum booking is 3 hours only</div>
           </div>
         </div>
         
@@ -764,6 +768,149 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }
   
+  // Modal Hours Validation Function
+  function validateModalHours(input, formType) {
+    const hours = parseInt(input.value);
+    const errorDiv = document.getElementById('modal' + (formType === 'home' ? 'Home' : 'Hotel') + 'HoursError');
+    const submitBtn = input.closest('form').querySelector('.submit-btn');
+    
+    if (hours > 3) {
+      // Show error notice
+      errorDiv.style.display = 'block';
+      input.style.borderColor = '#e74c3c';
+      input.style.backgroundColor = '#fdf2f2';
+      
+      // Disable submit button
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.style.opacity = '0.5';
+        submitBtn.style.cursor = 'not-allowed';
+      }
+      
+      // Reset to maximum allowed value after a brief moment
+      setTimeout(() => {
+        input.value = 3;
+        errorDiv.style.display = 'none';
+        input.style.borderColor = '';
+        input.style.backgroundColor = '';
+        
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.style.opacity = '1';
+          submitBtn.style.cursor = 'pointer';
+        }
+        
+        // Update price preview after reset
+        updatePricePreview(formType);
+      }, 2000); // Show notice for 2 seconds
+    } else if (hours >= 2 && hours <= 3) {
+      // Valid range - hide error and enable submit
+      errorDiv.style.display = 'none';
+      input.style.borderColor = '';
+      input.style.backgroundColor = '';
+      
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.style.opacity = '1';
+        submitBtn.style.cursor = 'pointer';
+      }
+    } else if (hours < 2 && hours > 0) {
+      // Below minimum
+      input.style.borderColor = '#f39c12';
+      input.style.backgroundColor = '#fef9e7';
+      
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.style.opacity = '0.5';
+        submitBtn.style.cursor = 'not-allowed';
+      }
+    }
+  }
+  
+  // Make validateModalHours globally available
+  window.validateModalHours = validateModalHours;
+
+  // Modal Date & Time Validation Function
+  function validateModalDateTime(input, formType) {
+    const form = input.closest('form');
+    const dateInput = form.querySelector('input[name="date"]');
+    const timeInput = form.querySelector('input[name="time"]');
+    const errorDiv = document.getElementById('modal' + (formType === 'home' ? 'Home' : 'Hotel') + 'DateTimeError');
+    const submitBtn = form.querySelector('.submit-btn');
+    
+    if (!dateInput.value || !timeInput.value) {
+      return; // Don't validate if either field is empty
+    }
+    
+    const selectedDate = new Date(dateInput.value);
+    const selectedTime = timeInput.value;
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    
+    // Parse selected time
+    const [hours, minutes] = selectedTime.split(':').map(Number);
+    const selectedDateTime = new Date(selectedDate);
+    selectedDateTime.setHours(hours, minutes, 0, 0);
+    
+    let errorMessage = '';
+    let isValid = true;
+    
+    // Check if date is in the past
+    if (selectedDate < today) {
+      errorMessage = '⚠️ Cannot book appointments for past dates';
+      isValid = false;
+    }
+    // Check if date is today but time has passed
+    else if (selectedDate.getTime() === today.getTime() && selectedDateTime <= now) {
+      errorMessage = '⚠️ Cannot book appointments for past times';
+      isValid = false;
+    }
+    // Check if time is within allowed hours (8:00 AM to 3:00 AM)
+    else if (!isTimeInAllowedRange(hours)) {
+      errorMessage = '⚠️ Booking hours: 8:00 AM - 3:00 AM only';
+      isValid = false;
+    }
+    
+    if (!isValid) {
+      // Show error
+      errorDiv.textContent = errorMessage;
+      errorDiv.style.display = 'block';
+      dateInput.style.borderColor = '#e74c3c';
+      timeInput.style.borderColor = '#e74c3c';
+      dateInput.style.backgroundColor = '#fdf2f2';
+      timeInput.style.backgroundColor = '#fdf2f2';
+      
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.style.opacity = '0.5';
+        submitBtn.style.cursor = 'not-allowed';
+      }
+    } else {
+      // Valid - hide error
+      errorDiv.style.display = 'none';
+      dateInput.style.borderColor = '';
+      timeInput.style.borderColor = '';
+      dateInput.style.backgroundColor = '';
+      timeInput.style.backgroundColor = '';
+      
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.style.opacity = '1';
+        submitBtn.style.cursor = 'pointer';
+      }
+    }
+  }
+  
+  // Helper function to check if time is in allowed range (8:00 AM to 3:00 AM)
+  function isTimeInAllowedRange(hours) {
+    // 8:00 AM (8) to 11:59 PM (23) OR 12:00 AM (0) to 3:00 AM (3)
+    return (hours >= 8 && hours <= 23) || (hours >= 0 && hours <= 3);
+  }
+  
+  // Make validateModalDateTime globally available
+  window.validateModalDateTime = validateModalDateTime;
+  window.isTimeInAllowedRange = isTimeInAllowedRange;
+
   // Price calculation function
   function updatePricePreview(formType) {
     const form = document.getElementById(formType + 'ServiceForm');

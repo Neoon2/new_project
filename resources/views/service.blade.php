@@ -94,7 +94,7 @@
       <!-- Service Card 4 -->
       <article class="service-card">
         <img src="{{ asset('services/Combination.png') }}" alt="THAI COMBINATION MASSAGE" class="service-image">
-        <h3 class="service-title">THAI COMBINATION MASSAGE</h3>
+        <h3 class="service-title">COMBINATION MASSAGE</h3>
         <p class="service-description">
           Relaxing massage combined with essential oils to enhance relaxation and
           emotional well-being.
@@ -168,182 +168,6 @@
       </article>
     </div>
     </section>
-    <!-- Login Modal -->
-  <div class="modal login-modal" id="loginModal">
-    <div class="modal-content">
-      <button class="close-btn close-modal" id="closeLoginModal" aria-label="Close">&times;</button>
-      <h2>LOGIN</h2>
-      <form action="{{ route('login') }}" method="POST" class="login-form">
-        @csrf
-        <div class="form-group">
-          <input id="email" name="email" type="email" placeholder="Email Address" required>
-        </div>
-        <div class="form-group password-group">
-          <input id="password" name="password" type="password" placeholder="Password" required>
-          <button type="button" class="toggle-password">
-            <i class="far fa-eye"></i>
-          </button>
-        </div>
-        <div class="form-options">
-          <label class="remember-me">
-            <input type="checkbox" name="remember">
-            <span class="checkmark"></span>
-            Remember me
-          </label>
-          <a href="{{ route('password.request') }}" class="forgot-password" id="forgotPassword">Forgot Password?</a>
-        </div>
-        <button type="submit" class="submit-btn">Login</button>
-        <p class="register-link">
-          Don't have an account? <a href="#" id="showRegister">REGISTER</a>
-        </p>
-      </form>
-    </div>
-  </div>
-
-  <!-- Register Modal -->
-  <div class="modal register-modal" id="registerModal">
-    <div class="modal-content">
-      <button class="close-btn close-modal" id="closeRegisterModal" aria-label="Close">&times;</button>
-      <h2>REGISTER</h2>
-      <form method="POST" action="{{ route('register') }}" class="register-form">
-        @csrf
-        <div class="form-group">
-          <input id="first_name" type="text" placeholder="First Name" name="first_name" required>
-        </div>
-        <div class="form-group">
-          <input id="last_name" type="text" placeholder="Last Name" name="last_name" required>
-        </div>
-        <div class="form-group">
-          <input id="email" type="email" placeholder="Email Address" name="email" required>
-        </div>
-        <div class="form-group password-group">
-          <input id="password" type="password" placeholder="Create Password" name="password" required>
-          <button type="button" class="toggle-password">
-            <i class="far fa-eye"></i>
-          </button>
-        </div>
-        <div class="form-group password-group">
-          <input id="password_confirmation" type="password" placeholder="Confirm Password" name="password_confirmation" required>
-          <button type="button" class="toggle-password">
-            <i class="far fa-eye"></i>
-          </button>
-        </div>
-        <button type="submit" class="submit-btn">Register</button>
-        <p class="login-link">
-          Already have an account? <a href="{{ route('login') }}" id="showLogin">Log In</a>
-        </p>
-      </form>
-    </div>
-  </div>
-      <!-- Appointment Modal with Tabs -->
-      <div class="modal appointment-modal" id="appointmentModal">
-        <div class="modal-content">
-          <button class="close-btn close-modal" id="closeAppointmentModal" aria-label="Close">&times;</button>
-          <div class="service-type-tabs">
-            <button id="openHomeBtn" class="service-tab active" type="button" data-type="home">Home</button>
-            <button id="openHotelBtn" class="service-tab" type="button" data-type="hotel">Hotel</button>
-          </div>
-
-          <!-- Hotel Form -->
-          <form class="service-form tab-form" id="hotelForm" style="display:flex;">
-            <div class="form-group">
-              <label>Date & Time:</label>
-              <div class="datetime-group">
-                <input type="date" required>
-                <input type="time" required>
-              </div>
-            </div>
-            <div class="form-group">
-              <label>Contact Number:</label>
-              <input type="tel" required>
-            </div>
-            <div class="form-group">
-              <label>Name of Hotel & Room Number:</label>
-              <input type="text" required>
-            </div>
-            <div class="form-group">
-              <label>Landmark:</label>
-              <input type="text">
-            </div>
-            <div class="form-row">
-              <div class="form-group">
-                <label>Pax:</label>
-                <input type="number" min="1" required>
-              </div>
-
-              <div class="form-group">
-                <label>Hours:</label>
-                <input type="number" min="1" required>
-              </div>
-            </div>
-            <div class="form-group">
-              <label>Therapist:</label>
-              <select required>
-                <option value="">Select Therapist</option>
-              </select>
-            </div>
-            <button type="submit" class="submit-btn">DONE</button>
-          </form>
-        </div>
-      </div>
-
-      <!-- Appointment Booking Modal -->
-      <div id="appointmentModal" class="modal">
-        <div class="modal-content appointment-modal">
-          <span class="close-modal" onclick="closeModal('appointmentModal')">&times;</span>
-          <h2>Book Appointment</h2>
-          <form id="appointmentForm">
-            <div class="service-info">
-              <img src="images/icon-logo/IconLogo.png" alt="JAMIN Logo" class="modal-logo">
-              <h3 id="selectedServiceName"></h3>
-              <p id="selectedServicePrice" class="service-price"></p>
-            </div>
-
-            <div class="form-group">
-              <label for="branch">Select Branch</label>
-              <select id="branch" required>
-                <option value="">Choose a branch</option>
-                <option value="san-fernando">San Fernando, Pampanga</option>
-                <option value="angeles">Angeles City, Pampanga</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label for="therapist">Select Therapist</label>
-              <select id="therapist" required disabled>
-                <option value="">Select branch first</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label for="appointmentDate">Select Date</label>
-              <input type="date" id="appointmentDate" required min="">
-            </div>
-
-            <div class="form-group">
-              <label for="appointmentTime">Select Time</label>
-              <select id="appointmentTime" required>
-                <option value="">Choose a time</option>
-                <option value="10:00">10:00 AM</option>
-                <option value="11:00">11:00 AM</option>
-                <option value="13:00">1:00 PM</option>
-                <option value="14:00">2:00 PM</option>
-                <option value="15:00">3:00 PM</option>
-                <option value="16:00">4:00 PM</option>
-                <option value="17:00">5:00 PM</option>
-                <option value="18:00">6:00 PM</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label for="notes">Special Notes (Optional)</label>
-              <textarea id="notes" rows="3" placeholder="Any special requests or notes"></textarea>
-            </div>
-
-            <button type="submit" class="modal-btn">Confirm Booking</button>
-          </form>
-        </div>
-      </div>
   </main>
       <!-- Footer -->
   <footer style="background: #f4811e; color: #fff; padding: 48px 0 0 0; margin-top: 0;">
@@ -358,8 +182,8 @@
           <h4 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 18px;">Quick Link</h4>
           <ul style="list-style: none; padding: 0; margin: 0;">
             <li style="margin-bottom: 8px;"><a href="/" style="color: #fff; text-decoration: none;">Home</a></li>
-            <li style="margin-bottom: 8px;"><a href="/aboutus" style="color: #fff; text-decoration: none;">About</a></li>
-            <li style="margin-bottom: 8px;"><a href="/contact" style="color: #fff; text-decoration: none;">Contact</a></li>
+            <li style="margin-bottom: 8px;"><a href="/aboutus" style="color: #fff; text-decoration: none;">About Us</a></li>
+            <li style="margin-bottom: 8px;"><a href="/whyus" style="color: #fff; text-decoration: none;">Why Us</a></li>
             <li style="margin-bottom: 8px;"><a href="/service" style="color: #fff; text-decoration: none;">Services</a></li>
             <li style="margin-bottom: 8px;"><a href="/branches" style="color: #fff; text-decoration: none;">Branches</a></li>
           </ul>
@@ -368,8 +192,7 @@
           <h4 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 18px;">Help</h4>
           <ul style="list-style: none; padding: 0; margin: 0;">
             <li style="margin-bottom: 8px;"><a href="/privacy-policy" style="color: #fff; text-decoration: none;">Privacy Policy</a></li>
-            <li style="margin-bottom: 8px;"><a href="/terms" style="color: #fff; text-decoration: none;">Terms and Conditions</a></li>
-            <li style="margin-bottom: 8px;"><a href="/faq" style="color: #fff; text-decoration: none;">FAQ</a></li>
+            <li style="margin-bottom: 8px;"><a href="/terms-conditions" style="color: #fff; text-decoration: none;">Terms and Conditions</a></li>
           </ul>
         </div>
         <div>
@@ -400,40 +223,6 @@
   </body>
 </html>
 @include('partials.login')
-
-<!-- Verification Code Container -->
-@if (session('otp_pending'))
-<div id="verificationModal" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9999; display: flex; align-items: center; justify-content: center;">
-  <div style="background: #fff; border-radius: 12px; padding: 30px; width: 400px; max-width: 90%; box-shadow: 0 10px 30px rgba(0,0,0,0.3); position: relative;">
-    <button onclick="document.getElementById('verificationModal').style.display='none'" style="position: absolute; top: 15px; right: 20px; background: none; border: none; font-size: 24px; color: #999; cursor: pointer;">&times;</button>
-    
-    <div style="text-align: center; margin-bottom: 25px;">
-      <h2 style="color: #333; font-size: 24px; font-weight: 600; margin: 0;">VERIFY CODE</h2>
-    </div>
-    
-    <form action="{{ route('login.otp.verify') }}" method="POST">
-      @csrf
-      <div style="margin-bottom: 20px;">
-        <input type="text" name="otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="289834" required 
-               style="width: 100%; padding: 15px; font-size: 18px; text-align: center; border: 2px solid #ddd; border-radius: 8px; letter-spacing: 3px; font-weight: 500;">
-      </div>
-      
-      <button type="submit" style="width: 100%; background: #f4811e; color: #fff; border: none; border-radius: 8px; padding: 15px; font-size: 16px; font-weight: 600; cursor: pointer; margin-bottom: 15px;">
-        Verify
-      </button>
-    </form>
-    
-    <div style="text-align: center;">
-      <form action="{{ route('login.otp.resend') }}" method="POST" style="display: inline;">
-        @csrf
-        <button type="submit" style="background: none; border: none; color: #1f7aec; font-size: 14px; cursor: pointer; text-decoration: underline;">
-          Resend code
-        </button>
-      </form>
-    </div>
-  </div>
-</div>
-@endif
 
 <!-- Chatbot Widget Embed -->
 <div class="chatbot-toggle" aria-label="Open chat">
@@ -698,11 +487,5 @@
     overflow: hidden;
   }
 </style>
-
-<!-- Include Appointment Modal -->
-@include('partials.appointment-modal')
-
-<!-- Include Booking Summary Modal -->
-@include('partials.booking-summary')
 
 @include('partials.auth-notice')

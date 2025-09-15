@@ -258,8 +258,8 @@
           <h4 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 18px;">Quick Link</h4>
           <ul style="list-style: none; padding: 0; margin: 0;">
             <li style="margin-bottom: 8px;"><a href="/" style="color: #fff; text-decoration: none;">Home</a></li>
-            <li style="margin-bottom: 8px;"><a href="/aboutus" style="color: #fff; text-decoration: none;">About</a></li>
-            <li style="margin-bottom: 8px;"><a href="/contact" style="color: #fff; text-decoration: none;">Contact</a></li>
+            <li style="margin-bottom: 8px;"><a href="/aboutus" style="color: #fff; text-decoration: none;">About Us</a></li>
+            <li style="margin-bottom: 8px;"><a href="/whyus" style="color: #fff; text-decoration: none;">Why Us</a></li>
             <li style="margin-bottom: 8px;"><a href="/service" style="color: #fff; text-decoration: none;">Services</a></li>
             <li style="margin-bottom: 8px;"><a href="/branches" style="color: #fff; text-decoration: none;">Branches</a></li>
           </ul>
@@ -268,8 +268,7 @@
           <h4 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 18px;">Help</h4>
           <ul style="list-style: none; padding: 0; margin: 0;">
             <li style="margin-bottom: 8px;"><a href="/privacy-policy" style="color: #fff; text-decoration: none;">Privacy Policy</a></li>
-            <li style="margin-bottom: 8px;"><a href="/terms" style="color: #fff; text-decoration: none;">Terms and Conditions</a></li>
-            <li style="margin-bottom: 8px;"><a href="/faq" style="color: #fff; text-decoration: none;">FAQ</a></li>
+            <li style="margin-bottom: 8px;"><a href="/terms-conditions" style="color: #fff; text-decoration: none;">Terms and Conditions</a></li>
           </ul>
         </div>
         <div>
@@ -294,112 +293,10 @@
       </div>
     </div>
     <div style="border-top: 1px solid #fff; margin-top: 38px; padding: 18px 0 0 0; text-align: center; font-size: 1rem;">
-      Copyright © 2025. All rights reserved.
+      Copyright &copy; 2025. All rights reserved.
     </div>
   </footer>
-  <!-- Login Modal -->
-  <div class="modal login-modal" id="loginModal">
-    <div class="modal-content">
-      <button class="close-btn close-modal" id="closeLoginModal" aria-label="Close">&times;</button>
-      <h2>LOGIN</h2>
-      <form action="{{ route('login') }}" method="POST" class="login-form">
-        @csrf
-        <div class="form-group">
-          <input id="email" name="email" type="email" placeholder="Email Address" required>
-        </div>
-        <div class="form-group password-group">
-          <input id="password" name="password" type="password" placeholder="Password" required>
-          <button type="button" class="toggle-password">
-            <i class="far fa-eye"></i>
-          </button>
-        </div>
-        <div class="form-options">
-          <label class="remember-me">
-            <input type="checkbox" name="remember">
-            <span class="checkmark"></span>
-            Remember me
-          </label>
-          <a href="{{ route('password.request') }}" class="forgot-password" id="forgotPassword">Forgot Password?</a>
-        </div>
-        <button type="submit" class="submit-btn">Login</button>
-        <p class="register-link">
-          Don't have an account? <a href="#" id="showRegister">REGISTER</a>
-        </p>
-      </form>
-    </div>
-  </div>
-
-  <!-- Register Modal -->
-  <div class="modal register-modal" id="registerModal">
-    <div class="modal-content">
-      <button class="close-btn close-modal" id="closeRegisterModal" aria-label="Close">&times;</button>
-      <h2>REGISTER</h2>
-      <form method="POST" action="{{ route('register') }}" class="register-form">
-        @csrf
-        <div class="form-group">
-          <input id="first_name" type="text" placeholder="First Name" name="first_name" required>
-        </div>
-        <div class="form-group">
-          <input id="last_name" type="text" placeholder="Last Name" name="last_name" required>
-        </div>
-        <div class="form-group">
-          <input id="email" type="email" placeholder="Email Address" name="email" required>
-        </div>
-        <div class="form-group password-group">
-          <input id="password" type="password" placeholder="Create Password" name="password" required>
-          <button type="button" class="toggle-password">
-            <i class="far fa-eye"></i>
-          </button>
-        </div>
-        <div class="form-group password-group">
-          <input id="password_confirmation" type="password" placeholder="Confirm Password" name="password_confirmation" required>
-          <button type="button" class="toggle-password">
-            <i class="far fa-eye"></i>
-          </button>
-        </div>
-        <button type="submit" class="submit-btn">Register</button>
-        <p class="login-link">
-          Already have an account? <a href="{{ route('login') }}" id="showLogin">Log In</a>
-        </p>
-      </form>
-    </div>
-  </div>
-
   @include('partials.login')
-
-  <!-- Verification Code Container -->
-  @if (session('otp_pending'))
-  <div id="verificationModal" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9999; display: flex; align-items: center; justify-content: center;">
-    <div style="background: #fff; border-radius: 12px; padding: 30px; width: 400px; max-width: 90%; box-shadow: 0 10px 30px rgba(0,0,0,0.3); position: relative;">
-      <button onclick="document.getElementById('verificationModal').style.display='none'" style="position: absolute; top: 15px; right: 20px; background: none; border: none; font-size: 24px; color: #999; cursor: pointer;">&times;</button>
-      
-      <div style="text-align: center; margin-bottom: 25px;">
-        <h2 style="color: #333; font-size: 24px; font-weight: 600; margin: 0;">VERIFY CODE</h2>
-      </div>
-      
-      <form action="{{ route('login.otp.verify') }}" method="POST">
-        @csrf
-        <div style="margin-bottom: 20px;">
-          <input type="text" name="otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="289834" required 
-                 style="width: 100%; padding: 15px; font-size: 18px; text-align: center; border: 2px solid #ddd; border-radius: 8px; letter-spacing: 3px; font-weight: 500;">
-        </div>
-        
-        <button type="submit" style="width: 100%; background: #f4811e; color: #fff; border: none; border-radius: 8px; padding: 15px; font-size: 16px; font-weight: 600; cursor: pointer; margin-bottom: 15px;">
-          Verify
-        </button>
-      </form>
-      
-      <div style="text-align: center;">
-        <form action="{{ route('login.otp.resend') }}" method="POST" style="display: inline;">
-          @csrf
-          <button type="submit" style="background: none; border: none; color: #1f7aec; font-size: 14px; cursor: pointer; text-decoration: underline;">
-            Resend code
-          </button>
-        </form>
-      </div>
-    </div>
-  </div>
-  @endif
 
   <!-- Chatbot Widget Embed -->
   <div class="chatbot-toggle" aria-label="Open chat">

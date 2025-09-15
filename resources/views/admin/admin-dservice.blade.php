@@ -763,7 +763,7 @@ $activeRoute = 'admin.service';
                 </div>
 
                 <div class="service-content">
-                    <h3>Deep Tissue Massage</h3>
+                    <h3>J4win Massage</h3>
                     <p>Therapeutic massage targeting deep muscle tissue</p>
 
                     <div class="service-details">
