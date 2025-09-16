@@ -21,7 +21,7 @@
 <body>
     @include('partials.session-message')
     <!-- Navigation -->
-    <nav class="navbar" style="background: rgba(26, 25, 25, 0.1); backdrop-filter: blur(6px);">
+    <nav class="navbar" style="background: rgba(26, 25, 25, 1); backdrop-filter: blur(6px);">
       <div class="container">
         <div class="logo">
           <a href="/"><img src="{{ asset('images/icon-logo/j4winn.png') }}" alt="J4WIN MASSAGE" class="logo-img" style="width: 250px; height: auto;"></a>

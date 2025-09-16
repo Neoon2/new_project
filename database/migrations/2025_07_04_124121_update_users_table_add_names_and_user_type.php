@@ -27,6 +27,9 @@ return new class extends Migration
      */
     public function down(): void
     {
-        //
+        Schema::table('users', function (Blueprint $table) {
+            $table->dropColumn(['first_name', 'last_name', 'user_type']);
+            $table->string('name')->after('id');
+        });
     }
 };
