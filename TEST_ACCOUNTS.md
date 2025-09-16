@@ -57,9 +57,9 @@ This document contains the test accounts created by the seeders for development 
 
 ## Admin Login
 
-**Admin Login URL:** `/admin/login`
+**Admin Login:** Use the main login modal on the homepage
 
-Use the admin accounts above to log in to the admin dashboard.
+Admins now use the same login modal as regular users. The system will automatically redirect admin users to the admin dashboard after login.
 
 ## Admin Routes
 

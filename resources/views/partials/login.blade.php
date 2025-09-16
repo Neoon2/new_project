@@ -2,7 +2,7 @@
 <div class="modal login-modal" id="loginModal">
     <div class="modal-content" role="dialog" aria-labelledby="loginTitle" aria-modal="true">
         <button class="close-btn close-modal" id="closeLoginModal" aria-label="Close">&times;</button>
-        <h2 id="loginTitle">{{ session('otp_pending') ? 'VERIFY CODE' : 'LOGIN' }}</h2>
+        <h2 id="loginTitle">LOGIN</h2>
 
         {{-- Flash messages --}}
         @if (session('status'))
@@ -12,8 +12,8 @@
             <div class="alert alert-error" role="alert">{{ session('error') }}</div>
         @endif
 
-        {{-- Step 1: Credentials Form --}}
-        <form action="{{ route('login') }}" method="POST" class="login-form" id="credentialsForm" style="display: {{ session('otp_pending') ? 'none' : 'block' }};">
+        {{-- Login Form --}}
+        <form action="{{ route('login') }}" method="POST" class="login-form" id="credentialsForm">
             @csrf
             <div class="form-group">
                 <label class="sr-only" for="login_email">Email Address</label>
@@ -34,37 +34,30 @@
                 </label>
                 <a href="{{ route('password.request') }}" class="forgot-password" id="forgotPassword">Forgot Password?</a>
             </div>
-            <button type="submit" class="submit-btn">Continue</button>
+            <button type="submit" class="submit-btn">Log In</button>
             <p class="register-link">
                 Don't have an account? <a href="#" id="showRegister">REGISTER</a>
             </p>
-        </form>
-
-        {{-- Step 2: OTP Verification Form --}}
-        <form action="{{ route('login.otp.verify') }}" method="POST" class="otp-form" id="otpForm" style="display: {{ session('otp_pending') ? 'block' : 'none' }};">
-            @csrf
-            <div class="form-group">
-                <label for="otp" class="sr-only">Enter 6-digit code</label>
-                <input id="otp" name="otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="Enter 6-digit code" required>
-            </div>
-            <div class="form-options" style="justify-content: center;">
-                <button type="submit" class="submit-btn">Verify</button>
-            </div>
-        </form>
-
-        <form action="{{ route('login.otp.resend') }}" method="POST" id="resendOtpForm" style="display: {{ session('otp_pending') ? 'block' : 'none' }}; text-align:center; margin-top:12px;">
-            @csrf
-            <button type="submit" class="link-btn" style="background:none; border:none; color:#1f7aec; cursor:pointer;">Resend code</button>
         </form>
     </div>
 </div>
 
 <!-- Register Modal -->
 <div class="modal register-modal" id="registerModal">
-    <div class="modal-content">
+    <div class="modal-content" role="dialog" aria-labelledby="registerTitle" aria-modal="true">
         <button class="close-btn close-modal" id="closeRegisterModal" aria-label="Close">&times;</button>
-        <h2>REGISTER</h2>
-        <form method="POST" action="{{ route('register') }}" class="register-form">
+        <h2 id="registerTitle">{{ session('otp_pending') ? 'VERIFY CODE' : 'REGISTER' }}</h2>
+
+        {{-- Flash messages --}}
+        @if (session('status'))
+            <div class="alert alert-success" role="status">{{ session('status') }}</div>
+        @endif
+        @if (session('error'))
+            <div class="alert alert-error" role="alert">{{ session('error') }}</div>
+        @endif
+
+        {{-- Step 1: Registration Form --}}
+        <form method="POST" action="{{ route('register') }}" class="register-form" id="registrationForm" style="display: {{ session('otp_pending') ? 'none' : 'block' }};">
             @csrf
             <div class="form-group">
                 <input id="first_name" type="text" placeholder="First Name" name="first_name" required>
@@ -89,8 +82,25 @@
             </div>
             <button type="submit" class="submit-btn">Register</button>
             <p class="login-link">
-                Already have an account? <a href="{{ route('login') }}" id="showLogin">Log In</a>
+                Already have an account? <a href="#" id="showLogin">Log In</a>
             </p>
+        </form>
+
+        {{-- Step 2: OTP Verification Form --}}
+        <form action="{{ route('register.otp.verify') }}" method="POST" class="otp-form" id="otpRegistrationForm" style="display: {{ session('otp_pending') ? 'block' : 'none' }};">
+            @csrf
+            <div class="form-group">
+                <label for="otp" class="sr-only">Enter 6-digit verification code</label>
+                <input id="otp" name="otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="Enter 6-digit verification code" required>
+            </div>
+            <div class="form-options" style="justify-content: center;">
+                <button type="submit" class="submit-btn">Verify & Complete Registration</button>
+            </div>
+        </form>
+
+        <form action="{{ route('register.otp.resend') }}" method="POST" id="resendRegistrationOtpForm" style="display: {{ session('otp_pending') ? 'block' : 'none' }}; text-align:center; margin-top:12px;">
+            @csrf
+            <button type="submit" class="link-btn" style="background:none; border:none; color:#1f7aec; cursor:pointer;">Resend verification code</button>
         </form>
     </div>
 </div>
@@ -117,9 +127,9 @@
             });
         }
 
-        // Auto-open modal if OTP step is pending
-        @if (session('otp_pending'))
-            loginModal.classList.add('active');
+        // Auto-open registration modal if OTP step is pending
+        @if (session('otp_pending') && session('otp_registration_user'))
+            registerModal.classList.add('active');
             // Focus OTP input
             setTimeout(() => { document.getElementById('otp')?.focus(); }, 50);
         @endif

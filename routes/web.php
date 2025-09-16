@@ -42,12 +42,11 @@ Route::get('/user-editprofile', function () {
     return view('user-Page.user-editprofile');
 });
 
-// Admin authentication routes
-Route::prefix('admin')->group(function () {
-    Route::get('/login', [AdminAuthController::class, 'showLoginForm'])->name('admin.login');
-    Route::post('/login', [AdminAuthController::class, 'login']);
-    Route::post('/logout', [AdminAuthController::class, 'logout'])->name('admin.logout');
-});
+// Public FAQ page
+Route::get('/faq', [FaqController::class, 'showFaqPage'])->name('faq');
+
+// Admin logout route (admin login now handled by main login modal)
+Route::post('/admin/logout', [AdminAuthController::class, 'logout'])->name('admin.logout');
 
 // Admin routes - protected by admin middleware
 Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {

@@ -6,9 +6,19 @@ use App\Models\Faq;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
 
 class FaqController extends Controller
 {
+    /**
+     * Display the FAQ page
+     */
+    public function showFaqPage(): View
+    {
+        $faqs = Faq::active()->ordered()->get();
+        return view('faq', compact('faqs'));
+    }
+
     /**
      * Display a listing of the FAQs for API
      */

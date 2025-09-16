@@ -17,16 +17,16 @@ Route::middleware('guest')->group(function () {
 
     Route::post('register', [RegisteredUserController::class, 'store']);
 
+    // OTP verification for registration
+    Route::post('register/otp/verify', [RegisteredUserController::class, 'verifyOtp'])
+        ->name('register.otp.verify');
+    Route::post('register/otp/resend', [RegisteredUserController::class, 'resendOtp'])
+        ->name('register.otp.resend');
+
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
         ->name('login');
 
     Route::post('login', [AuthenticatedSessionController::class, 'store']);
-
-    // OTP verification for login (2FA via email)
-    Route::post('login/otp/verify', [AuthenticatedSessionController::class, 'verifyOtp'])
-        ->name('login.otp.verify');
-    Route::post('login/otp/resend', [AuthenticatedSessionController::class, 'resendOtp'])
-        ->name('login.otp.resend');
 
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
         ->name('password.request');
