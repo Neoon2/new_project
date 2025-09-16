@@ -19,8 +19,8 @@
                 </a>
             </li>
             <li>
-                <a href="{{ route('admin.service') }}" 
-                   class="sidebar-link flex items-center px-4 py-2 rounded {{ $activeRoute === 'admin.service' ? 'active' : '' }}">
+                <a href="{{ route('admin.services') }}" 
+                   class="sidebar-link flex items-center px-4 py-2 rounded {{ $activeRoute === 'admin.services' ? 'active' : '' }}">
                     <i class="fa-solid fa-bell-concierge mr-2"></i>Services
                 </a>
             </li>
@@ -28,6 +28,12 @@
                 <a href="{{ route('admin.therapist') }}" 
                    class="sidebar-link flex items-center px-4 py-2 rounded {{ $activeRoute === 'admin.therapist' ? 'active' : '' }}">
                     <i class="fa-solid fa-user-md mr-2"></i>Therapists
+                </a>
+            </li>
+            <li>
+                <a href="{{ route('admin.users.index') }}" 
+                   class="sidebar-link flex items-center px-4 py-2 rounded {{ str_starts_with($activeRoute, 'admin.users') ? 'active' : '' }}">
+                    <i class="fa-solid fa-users mr-2"></i>User Management
                 </a>
             </li>
             <li>

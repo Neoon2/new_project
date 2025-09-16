@@ -553,19 +553,17 @@
     }
 
     function displayBookingDetails(booking) {
-      // Calculate pricing
+      // Calculate pricing - Match customer booking summary logic
       const hours = parseInt(booking.hours) || 0;
       const pax = parseInt(booking.pax) || 0;
       
-      // Pricing logic: ₱500 per hour + ₱1000 per pax for 2 hours
-      const durationCost = hours * 500;
+      // Pricing logic: ₱1000 base service + ₱500 surcharge if exceeding 2 hours
+      let totalCost = 1000; // Base service cost
       
-      // Pax cost: ₱1000 per pax for 2 hours (minimum)
-      const basePaxHours = 2;
-      const paxCostPerHour = 1000 / basePaxHours; // ₱500 per pax per hour
-      const paxCost = pax * paxCostPerHour * Math.max(hours, basePaxHours);
-      
-      const totalCost = durationCost + paxCost;
+      // Add ₱500 surcharge if booking exceeds 2 hours
+      if (hours > 2) {
+        totalCost += 500;
+      }
       
       // Format currency
       const formatCurrency = (amount) => `₱${amount.toLocaleString('en-PH')}`;
@@ -621,13 +619,15 @@
             <h4 class="text-lg font-medium text-gray-900 mb-3">Price Breakdown</h4>
             <div class="bg-gray-50 p-3 rounded">
               <div class="flex justify-between mb-2">
-                <span>Hours: ${hours}h × ₱500</span>
-                <span>${formatCurrency(durationCost)}</span>
+                <span>Base Service</span>
+                <span>₱1,000</span>
               </div>
+              ${hours > 2 ? `
               <div class="flex justify-between mb-2">
-                <span>Pax: ${pax} × ${Math.max(hours, basePaxHours)}h × ₱500</span>
-                <span>${formatCurrency(paxCost)}</span>
+                <span>Duration (${hours}h)</span>
+                <span>₱500</span>
               </div>
+              ` : ''}
               <div class="flex justify-between font-bold text-lg border-t pt-2">
                 <span>Total Amount:</span>
                 <span>${formatCurrency(totalCost)}</span>

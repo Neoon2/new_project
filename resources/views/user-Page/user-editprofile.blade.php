@@ -238,15 +238,30 @@
       @method('PUT')
       <div class="px-6 py-4">
         <label class="block mb-1 text-[#475569] text-[13px]" for="current-password">Current Password</label>
-        <input name="current_password" class="w-full border border-gray-300 rounded-md px-3 py-2 text-[13px] text-black focus:outline-none focus:ring-2 focus:ring-[#2563EB]" id="current-password" type="password" />
+        <div class="relative">
+          <input name="current_password" class="w-full border border-gray-300 rounded-md px-3 py-2 pr-10 text-[13px] text-black focus:outline-none focus:ring-2 focus:ring-[#2563EB]" id="current-password" type="password" />
+          <button type="button" class="absolute inset-y-0 right-0 pr-3 flex items-center" onclick="togglePassword('current-password')">
+            <i class="fas fa-eye text-gray-400 hover:text-gray-600" id="current-password-icon"></i>
+          </button>
+        </div>
       </div>
       <div class="px-6 py-4">
         <label class="block mb-1 text-[#475569] text-[13px]" for="new-password">New Password</label>
-        <input name="password" class="w-full border border-gray-300 rounded-md px-3 py-2 text-[13px] text-black focus:outline-none focus:ring-2 focus:ring-[#2563EB]" id="new-password" type="password" />
+        <div class="relative">
+          <input name="password" class="w-full border border-gray-300 rounded-md px-3 py-2 pr-10 text-[13px] text-black focus:outline-none focus:ring-2 focus:ring-[#2563EB]" id="new-password" type="password" />
+          <button type="button" class="absolute inset-y-0 right-0 pr-3 flex items-center" onclick="togglePassword('new-password')">
+            <i class="fas fa-eye text-gray-400 hover:text-gray-600" id="new-password-icon"></i>
+          </button>
+        </div>
       </div>
       <div class="px-6 py-4">
         <label class="block mb-1 text-[#475569] text-[13px]" for="confirm-password">Confirm Password</label>
-        <input name="password_confirmation" class="w-full border border-gray-300 rounded-md px-3 py-2 text-[13px] text-black focus:outline-none focus:ring-2 focus:ring-[#2563EB]" id="confirm-password" type="password" />
+        <div class="relative">
+          <input name="password_confirmation" class="w-full border border-gray-300 rounded-md px-3 py-2 pr-10 text-[13px] text-black focus:outline-none focus:ring-2 focus:ring-[#2563EB]" id="confirm-password" type="password" />
+          <button type="button" class="absolute inset-y-0 right-0 pr-3 flex items-center" onclick="togglePassword('confirm-password')">
+            <i class="fas fa-eye text-gray-400 hover:text-gray-600" id="confirm-password-icon"></i>
+          </button>
+        </div>
       </div>
       <div class="px-6 py-4">
         <button class="w-full bg-[#16C47F] text-white text-[13px] font-semibold rounded-md py-2 hover:bg-[#FFD65A] transition" type="submit">
@@ -262,6 +277,22 @@
     document.getElementById('verify-email').addEventListener('click', function() {
       alert('Verification link sent to your email (demo only)');
     });
+
+    // Password toggle functionality
+    function togglePassword(fieldId) {
+      const passwordField = document.getElementById(fieldId);
+      const toggleIcon = document.getElementById(fieldId + '-icon');
+      
+      if (passwordField.type === 'password') {
+        passwordField.type = 'text';
+        toggleIcon.classList.remove('fa-eye');
+        toggleIcon.classList.add('fa-eye-slash');
+      } else {
+        passwordField.type = 'password';
+        toggleIcon.classList.remove('fa-eye-slash');
+        toggleIcon.classList.add('fa-eye');
+      }
+    }
   </script>
 </body>
 

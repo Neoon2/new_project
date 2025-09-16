@@ -300,13 +300,39 @@
         // Fetch and update services chart
         async function fetchServicesData(period) {
             try {
-                const response = await fetch(`/admin/reports/services-data?period=${period}`);
+                console.log('Fetching services data for period:', period);
+                const response = await fetch(`/admin/api/popular-services?days=${period}`, {
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                    }
+                });
+                
+                console.log('Response status:', response.status);
+                
                 if (!response.ok) {
-                    throw new Error('Failed to fetch services data');
+                    throw new Error(`Failed to fetch services data: ${response.status}`);
                 }
                 
-                const data = await response.json();
-                updateServicesChart(data);
+                const result = await response.json();
+                console.log('API Response:', result);
+                
+                if (result.success && result.data) {
+                    // Filter out services with 0 bookings for cleaner display
+                    const filteredData = result.data.filter(service => service.bookings > 0);
+                    
+                    const data = {
+                        labels: filteredData.map(service => service.name),
+                        data: filteredData.map(service => service.bookings)
+                    };
+                    
+                    console.log('Chart data:', data);
+                    updateServicesChart(data);
+                } else {
+                    console.warn('No data or invalid response format');
+                    // Show empty chart if no data
+                    updateServicesChart({ labels: [], data: [] });
+                }
                 
             } catch (error) {
                 console.error('Error fetching services data:', error);
@@ -351,7 +377,9 @@
 
             // Services chart period selector
             document.getElementById('servicesPeriod').addEventListener('change', function() {
-                fetchServicesData(parseInt(this.value));
+                const selectedPeriod = parseInt(this.value);
+                console.log('Services period changed to:', selectedPeriod);
+                fetchServicesData(selectedPeriod);
             });
         });
 

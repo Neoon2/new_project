@@ -20,11 +20,6 @@
         <input type="hidden" name="type" value="home">
         
         <div class="form-group">
-          <label>Full Name</label>
-          <input type="text" name="name" required>
-        </div>
-        
-        <div class="form-group">
           <label>Date & Time <span class="note">(8:00 AM - 3:00 AM)</span></label>
           <div class="datetime-group">
             <input type="date" name="date" required onchange="validateModalDateTime(this, 'home')">
@@ -39,8 +34,9 @@
             <input type="tel" name="contact_number" placeholder="+63" required>
           </div>
           <div class="form-group">
-            <label>Pax</label>
-            <input type="number" name="pax" min="1" required onchange="updatePricePreview('home')" oninput="updatePricePreview('home')">
+            <label>Pax <span style="color: #7f8c8d; font-size: 11px;">(1-3 people only)</span></label>
+            <input type="number" name="pax" min="1" max="3" required onchange="validateModalPax(this, 'home'); updatePricePreview('home')" oninput="validateModalPax(this, 'home'); updatePricePreview('home')">
+            <div id="modalHomePaxError" class="pax-error-notice" style="display: none; color: #e74c3c; font-size: 11px; margin-top: 2px; font-weight: 500;">⚠️ Booking is limited to 1-3 people only</div>
           </div>
         </div>
         
@@ -57,15 +53,11 @@
         <div class="form-row">
           <div class="form-group">
             <label>Service Offer</label>
-            <select name="service" required>
+            <select name="service" required id="homeServiceSelect">
               <option value="">Select Service</option>
-              <option value="Swedish Massage">Swedish Massage</option>
-              <option value="Thai Massage">Thai Massage</option>
-              <option value="Combination Massage">Combination Massage</option>
-              <option value="Shiatsu Massage">Shiatsu Massage</option>
-              <option value="J4WIN Signature Massage">J4WIN Signature Massage</option>
-              <option value="Couple Massage">Couple Massage</option>
-              <option value="Pre-Natal Massage">Pre-Natal Massage</option>
+              @foreach(\App\Models\Service::where('is_active', true)->get() as $service)
+                <option value="{{ $service->id }}">{{ $service->name }}</option>
+              @endforeach
             </select>
           </div>
           <div class="form-group">
@@ -75,47 +67,18 @@
           </div>
         </div>
         
-        <!-- Price Preview for Home Service -->
-        <div class="price-preview" id="homePricePreview" style="display: none;">
-          <div class="price-breakdown">
-            <div class="price-item">
-              <span>Hours:</span>
-              <span id="homeDurationCost">₱0</span>
-            </div>
-            <div class="price-item">
-              <span>Pax:</span>
-              <span id="homePaxCost">₱0</span>
-            </div>
-            <div class="price-item">
-              <span><strong>Total:</strong></span>
-              <span id="homeTotalCost"><strong>₱0</strong></span>
-            </div>
-          </div>
-        </div>
         
         <div class="form-row">
           <div class="form-group">
             <label>Branch</label>
-            <select name="branch" required>
+            <select name="branch" id="modalHomeBranchSelect" onchange="loadModalTherapistsByBranch('modalHome')" required>
               <option value="">Select Branch</option>
-              <option value="Pampanga">Pampanga</option>
-              <option value="Baliuag">Baliuag</option>
-              <option value="La Union">La Union</option>
-              <option value="Baguio City">Baguio City</option>
-              <option value="Tagaytay">Tagaytay</option>
-              <option value="Bataan">Bataan</option>
-              <option value="Tarlac City">Tarlac City</option>
             </select>
           </div>
           <div class="form-group">
             <label>Therapist</label>
-            <select name="therapist" required>
+            <select name="therapist" id="modalHomeTherapistSelect" required>
               <option value="">Select Therapist</option>
-              <option value="Snow">Snow</option>
-              <option value="Hanna">Hanna</option>
-              <option value="Sky">Sky</option>
-              <option value="Heart">Heart</option>
-              <option value="Aya">Aya</option>
             </select>
           </div>
         </div>
@@ -127,11 +90,6 @@
       <form class="service-form tab-form" id="hotelServiceForm" action="{{ route('appointment.store.hotel') }}" method="POST" style="display: none;">
         @csrf
         <input type="hidden" name="type" value="hotel">
-        
-        <div class="form-group">
-          <label>Full Name</label>
-          <input type="text" name="name" required>
-        </div>
         
         <div class="form-group">
           <label>Date & Time <span class="note">(8:00 AM - 3:00 AM)</span></label>
@@ -148,8 +106,9 @@
             <input type="tel" name="contact_number" placeholder="+63" required>
           </div>
           <div class="form-group">
-            <label>Pax</label>
-            <input type="number" name="pax" min="1" required onchange="updatePricePreview('hotel')" oninput="updatePricePreview('hotel')">
+            <label>Pax <span style="color: #7f8c8d; font-size: 11px;">(1-3 people only)</span></label>
+            <input type="number" name="pax" min="1" max="3" required onchange="validateModalPax(this, 'hotel'); updatePricePreview('hotel')" oninput="validateModalPax(this, 'hotel'); updatePricePreview('hotel')">
+            <div id="modalHotelPaxError" class="pax-error-notice" style="display: none; color: #e74c3c; font-size: 11px; margin-top: 2px; font-weight: 500;">⚠️ Booking is limited to 1-3 people only</div>
           </div>
         </div>
         
@@ -166,15 +125,11 @@
         <div class="form-row">
           <div class="form-group">
             <label>Service Offer</label>
-            <select name="service" required>
+            <select name="service" required id="hotelServiceSelect">
               <option value="">Select Service</option>
-              <option value="Swedish Massage">Swedish Massage</option>
-              <option value="Thai Massage">Thai Massage</option>
-              <option value="Combination Massage">Combination Massage</option>
-              <option value="Shiatsu Massage">Shiatsu Massage</option>
-              <option value="J4WIN Signature Massage">J4WIN Signature Massage</option>
-              <option value="Couple Massage">Couple Massage</option>
-              <option value="Pre-Natal Massage">Pre-Natal Massage</option>
+              @foreach(\App\Models\Service::where('is_active', true)->get() as $service)
+                <option value="{{ $service->id }}">{{ $service->name }}</option>
+              @endforeach
             </select>
           </div>
           <div class="form-group">
@@ -184,47 +139,18 @@
           </div>
         </div>
         
-        <!-- Price Preview for Hotel Service -->
-        <div class="price-preview" id="hotelPricePreview" style="display: none;">
-          <div class="price-breakdown">
-            <div class="price-item">
-              <span>Hours:</span>
-              <span id="hotelDurationCost">₱0</span>
-            </div>
-            <div class="price-item">
-              <span>Pax:</span>
-              <span id="hotelPaxCost">₱0</span>
-            </div>
-            <div class="price-item">
-              <span><strong>Total:</strong></span>
-              <span id="hotelTotalCost"><strong>₱0</strong></span>
-            </div>
-          </div>
-        </div>
         
         <div class="form-row">
           <div class="form-group">
             <label>Branch</label>
-            <select name="branch" required>
+            <select name="branch" id="modalHotelBranchSelect" onchange="loadModalTherapistsByBranch('modalHotel')" required>
               <option value="">Select Branch</option>
-              <option value="Pampanga">Pampanga</option>
-              <option value="Baliuag">Baliuag</option>
-              <option value="La Union">La Union</option>
-              <option value="Baguio City">Baguio City</option>
-              <option value="Tagaytay">Tagaytay</option>
-              <option value="Bataan">Bataan</option>
-              <option value="Tarlac City">Tarlac City</option>
             </select>
           </div>
           <div class="form-group">
             <label>Therapist</label>
-            <select name="therapist" required>
+            <select name="therapist" id="modalHotelTherapistSelect" required>
               <option value="">Select Therapist</option>
-              <option value="Snow">Snow</option>
-              <option value="Hanna">Hanna</option>
-              <option value="Sky">Sky</option>
-              <option value="Heart">Heart</option>
-              <option value="Aya">Aya</option>
             </select>
           </div>
         </div>
@@ -955,13 +881,140 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   }
   
-  // Make updatePricePreview globally available
+  // Modal Pax Validation Function
+  function validateModalPax(input, formType) {
+    const pax = parseInt(input.value);
+    const errorDiv = document.getElementById('modal' + (formType === 'home' ? 'Home' : 'Hotel') + 'PaxError');
+    const submitBtn = input.closest('form').querySelector('button[type="submit"]');
+    
+    if (pax < 1 || pax > 3) {
+      // Show error notice
+      errorDiv.style.display = 'block';
+      input.style.borderColor = '#e74c3c';
+      input.style.backgroundColor = '#fdf2f2';
+      
+      // Disable submit button
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.style.opacity = '0.5';
+        submitBtn.style.cursor = 'not-allowed';
+      }
+      
+      // Reset to valid range after a brief moment
+      setTimeout(() => {
+        if (pax < 1) {
+          input.value = 1;
+        } else if (pax > 3) {
+          input.value = 3;
+        }
+        errorDiv.style.display = 'none';
+        input.style.borderColor = '';
+        input.style.backgroundColor = '';
+        
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.style.opacity = '1';
+          submitBtn.style.cursor = 'pointer';
+        }
+      }, 2000); // Show notice for 2 seconds
+    } else {
+      // Valid range - hide error and enable submit
+      errorDiv.style.display = 'none';
+      input.style.borderColor = '';
+      input.style.backgroundColor = '';
+      
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.style.opacity = '1';
+        submitBtn.style.cursor = 'pointer';
+      }
+    }
+  }
+
+  // Make functions globally available
   window.updatePricePreview = updatePricePreview;
+  window.validateModalPax = validateModalPax;
+
+  // Load all available branches for modal
+  async function loadModalBranches() {
+    try {
+      const response = await fetch('/api/branches');
+      const data = await response.json();
+      
+      if (data.success) {
+        const modalHomeBranchSelect = document.getElementById('modalHomeBranchSelect');
+        const modalHotelBranchSelect = document.getElementById('modalHotelBranchSelect');
+        
+        // Clear existing options (keep default)
+        if (modalHomeBranchSelect) {
+          modalHomeBranchSelect.innerHTML = '<option value="">Select Branch</option>';
+          data.branches.forEach(branch => {
+            const option = new Option(branch.label, branch.value);
+            modalHomeBranchSelect.appendChild(option);
+          });
+        }
+        
+        if (modalHotelBranchSelect) {
+          modalHotelBranchSelect.innerHTML = '<option value="">Select Branch</option>';
+          data.branches.forEach(branch => {
+            const option = new Option(branch.label, branch.value);
+            modalHotelBranchSelect.appendChild(option);
+          });
+        }
+      }
+    } catch (error) {
+      console.error('Error loading branches:', error);
+    }
+  }
+
+  // Load therapists based on selected branch for modal
+  async function loadModalTherapistsByBranch(formType) {
+    const branchSelect = document.getElementById(formType + 'BranchSelect');
+    const therapistSelect = document.getElementById(formType + 'TherapistSelect');
+    const selectedBranch = branchSelect.value;
+    
+    // Clear therapist options
+    therapistSelect.innerHTML = '<option value="">Select Therapist</option>';
+    
+    if (!selectedBranch) {
+      return;
+    }
+    
+    try {
+      const response = await fetch(`/api/therapists/branch/${selectedBranch}`);
+      const data = await response.json();
+      
+      if (data.success) {
+        // Add therapist options (only active therapists)
+        data.therapists.forEach(therapist => {
+          if (therapist.is_active && therapist.status === 'Available') {
+            const option = new Option(therapist.name, therapist.id);
+            therapistSelect.appendChild(option);
+          }
+        });
+        
+        if (data.therapists.length === 0) {
+          const option = new Option('No therapists available', '');
+          option.disabled = true;
+          therapistSelect.appendChild(option);
+        }
+      }
+    } catch (error) {
+      console.error('Error loading therapists:', error);
+      const option = new Option('Error loading therapists', '');
+      option.disabled = true;
+      therapistSelect.appendChild(option);
+    }
+  }
+
+  // Make functions globally available
+  window.loadModalTherapistsByBranch = loadModalTherapistsByBranch;
 
   // Initialize everything
   initializeTabs();
   bindBookingButtons();
   initializeFormHandling();
+  loadModalBranches();
   
   // Re-bind buttons when new content is loaded (for dynamic content)
   const observer = new MutationObserver(function(mutations) {

@@ -62,14 +62,6 @@
             <div class="summary-section">
                 <h4><i class="fas fa-money-bill"></i> Price</h4>
                 <div class="summary-item">
-                    <span class="label">Hours:</span>
-                    <span class="value" id="summaryDurationCost">-</span>
-                </div>
-                <div class="summary-item">
-                    <span class="label">Pax:</span>
-                    <span class="value" id="summaryPaxCost">-</span>
-                </div>
-                <div class="summary-item">
                     <span class="label"><strong>Total:</strong></span>
                     <span class="value" id="summaryTotalPrice"><strong>-</strong></span>
                 </div>
@@ -617,36 +609,23 @@ function populateSummaryModal(formType, data) {
 }
 
 function calculateAndDisplayPricing(hours, pax) {
-    // Pricing logic: ₱500 per hour + ₱1000 per pax for 2 hours
+    // Pricing logic: ₱1000 per service + ₱500 surcharge if exceeding 2 hours
     const hoursNum = parseInt(hours) || 0;
-    const paxNum = parseInt(pax) || 0;
     
-    // Duration cost: ₱500 per hour
-    const durationCost = hoursNum * 500;
+    // Base service cost: ₱1000
+    let totalCost = 1000;
     
-    // Pax cost: ₱1000 per pax for 2 hours (minimum)
-    // If booking is for more than 2 hours, calculate proportionally
-    const basePaxHours = 2;
-    const paxCostPerHour = 1000 / basePaxHours; // ₱500 per pax per hour
-    const paxCost = paxNum * paxCostPerHour * Math.max(hoursNum, basePaxHours);
-    
-    // Total cost
-    const totalCost = durationCost + paxCost;
+    // Add ₱500 surcharge if booking exceeds 2 hours
+    if (hoursNum > 2) {
+        totalCost += 500;
+    }
     
     // Format currency
     const formatCurrency = (amount) => `₱${amount.toLocaleString('en-PH')}`;
     
     // Update display
-    document.getElementById('summaryDurationCost').textContent = 
-        hoursNum > 0 ? `${formatCurrency(durationCost)} (${hoursNum}h × ₱500)` : 'Not calculated';
-    
-    document.getElementById('summaryPaxCost').textContent = 
-        paxNum > 0 && hoursNum > 0 ? 
-        `${formatCurrency(paxCost)} (${paxNum} pax × ${Math.max(hoursNum, basePaxHours)}h × ₱500)` : 
-        'Not calculated';
-    
     document.getElementById('summaryTotalPrice').textContent = 
-        hoursNum > 0 && paxNum > 0 ? formatCurrency(totalCost) : 'Not calculated';
+        hoursNum > 0 ? formatCurrency(totalCost) : 'Not calculated';
 }
 
 function closeBookingSummary() {

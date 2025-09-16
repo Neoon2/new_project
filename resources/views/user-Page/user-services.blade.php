@@ -12,34 +12,28 @@
     <link rel="stylesheet" href="{{ url('css/nav.css') }}">
     <link rel="stylesheet" href="{{ url('css/services.css') }}">
     <link rel="icon" type="image/png" href="{{ url('images/icon-logo/icon-j4win.png') }}">
-    <style>
-        body {
-            font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-        }
-    </style>
     <link rel="stylesheet" href="{{ url('css/appointment.css') }}">
 </head>
-
 <body>
     <!-- Navigation -->
-    <nav class="navbar" style="background: rgba(26, 25, 25, 0.1); backdrop-filter: blur(6px);">
+    <nav class="navbar" style="background: rgba(128, 128, 128, 0.75);">
         <div class="container">
             <div class="logo">
-                <a href="user-homepage"><img src="{{ url('images/icon-logo/j4winn.png') }}" alt="J4WIN MASSAGE" class="logo-img" style="width: 250px; height: auto;"></a>
+                <a href="user-homepage"><img src="{{ asset('images/icon-logo/J4winn.png') }}" alt="J4WIN MASSAGE" class="logo-img" style="width: 250px; height: auto;"></a>
             </div>
             <button class="mobile-menu-btn" aria-label="Toggle menu"><i class="fas fa-bars"></i></button>
             <div class="nav-container">
-                <ul class="nav-links">
-                    <li><a href="user-homepage">Home</a></li>
+                <ul class="nav-links" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8);">
+                    <li><a href="user-homepage" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">Home</a></li>
                     <li class="dropdown">
-                        <a href="#" class="dropdown-toggle">About Us<i class="fas fa-chevron-down"></i></a>
-                        <ul class="dropdown-menu">
-                            <li><a href="user-aboutus">About Us</a></li>
-                            <li><a href="user-whyus">Why Us</a></li>
+                        <a href="#" class="dropdown-toggle" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">About Us<i class="fas fa-chevron-down"></i></a>
+                        <ul class="dropdown-menu" style="background: rgba(128, 128, 128, 0.75);">
+                            <li><a href="user-aboutus" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">About Us</a></li>
+                            <li><a href="user-whyus" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">Why Us</a></li>
                         </ul>
                     </li>
-                    <li><a href="user-services">Services</a></li>
-                    <li><a href="user-branches">Branches</a></li>
+                    <li><a href="user-services" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">Services</a></li>
+                    <li><a href="user-branches" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">Branches</a></li>
                 </ul>
                 <a href="user-profile" class="login-icon" id="userBtn"><i class="fas fa-user"></i></a>
             </div>
@@ -51,12 +45,32 @@
         <!-- Header with adjusted positioning -->
         <div class="bg-[#f4811e] rounded-lg p-4 mb-6 mt-16">
             <div class="text-center">
-                <h1 class="text-white text-2xl font-semibold mb-2">SERVICES OFFER!</h1>
+                <h1 class="text-white text-2xl font-semibold mb-2">SERVICES</h1>
             </div>
         </div>
         
         <div class="services-grid">
-            <!-- Service Card 1 -->
+            @forelse($services as $service)
+            <article class="service-card">
+                @if($service->image_url)
+                    <img src="{{ asset('storage/app/public/' . $service->image_url) }}" alt="{{ $service->name }}" class="service-image">
+                @else
+                    <img src="{{ url('Services/default-service.png') }}" alt="{{ $service->name }}" class="service-image">
+                @endif
+                <h3 class="service-title">{{ strtoupper($service->name) }}</h3>
+                <p class="service-description">
+                    {{ $service->description }}
+                </p>
+                <div class="service-details-info" style="display: flex; justify-content: space-between; align-items: center; margin: 10px 0; padding: 8px; background: #f8f9fa; border-radius: 6px;">
+                    <span class="service-duration" style="color: #666; font-size: 0.9rem; font-weight: 500;">{{ $service->formatted_duration }}</span>
+                    <span class="service-price" style="color: #f4811e; font-size: 1.1rem; font-weight: 600;">{{ $service->formatted_price }}</span>
+                </div>
+                <a href="user-homepage">
+                    <button class="book-service-btn" data-service="{{ strtolower(str_replace(' ', '-', $service->name)) }}">Book Now</button>
+                </a>
+            </article>
+            @empty
+            <!-- Fallback to original static services if no dynamic services exist -->
             <article class="service-card">
                 <img src="{{ url('Services/Swedish.png') }}" alt="SWEDISH MASSAGE" class="service-image">
                 <h3 class="service-title">SWEDISH MASSAGE</h3>
@@ -69,7 +83,6 @@
                 </a>
             </article>
             
-            <!-- Service Card 2 -->
             <article class="service-card">
                 <img src="{{ url('Services/Shiatsu.png') }}" alt="SHIATSU MASSAGE" class="service-image">
                 <h3 class="service-title">SHIATSU MASSAGE</h3>
@@ -82,7 +95,6 @@
                 </a>
             </article>
             
-            <!-- Service Card 3 -->
             <article class="service-card">
                 <img src="{{ url('Services/Thai.png') }}" alt="THAI MASSAGE" class="service-image">
                 <h3 class="service-title">THAI MASSAGE</h3>
@@ -94,56 +106,8 @@
                     <button class="book-service-btn" data-service="thai">Book Now</button>
                 </a>
             </article>
+            @endforelse
             
-            <!-- Service Card 4 -->
-            <article class="service-card">
-                <img src="{{ url('Services/Combination.png') }}" alt="COMBINATION MASSAGE" class="service-image">
-                <h3 class="service-title">COMBINATION MASSAGE</h3>
-                <p class="service-description">
-                    Relaxing massage combined with essential oils to enhance relaxation and
-                    emotional well-being.
-                </p>
-                <a href="user-homepage">
-                    <button class="book-service-btn" data-service="combination">Book Now</button>
-                </a>
-            </article>
-            
-            <!-- Service Card 5 -->
-            <article class="service-card">
-                <img src="{{ url('Services/Signature.png') }}" alt="J4WIN SIGNATURE MASSAGE" class="service-image">
-                <h3 class="service-title">J4WIN SIGNATURE MASSAGE</h3>
-                <p class="service-description">
-                    Our premium signature service combining the best techniques from Swedish, Thai, and aromatherapy massage.
-                </p>
-                <a href="user-homepage">
-                    <button class="book-service-btn" data-service="signature">Book Now</button>
-                </a>
-            </article>
-            
-            <!-- Service Card 6 -->
-            <article class="service-card">
-                <img src="{{ url('Services/couple-massage.jpg') }}" alt="COUPLE MASSAGE" class="service-image">
-                <h3 class="service-title">COUPLE MASSAGE</h3>
-                <p class="service-description">
-                    Enjoy a relaxing massage experience together with your partner in a serene
-                    environment.
-                </p>
-                <a href="user-homepage">
-                    <button class="book-service-btn" data-service="couple">Book Now</button>
-                </a>
-            </article>
-            
-            <!-- Service Card 7 -->
-            <article class="service-card">
-                <img src="{{ url('Services/Pre-Natal.png') }}" alt="PRE-NATAL MASSAGE" class="service-image">
-                <h3 class="service-title">PRE-NATAL MASSAGE</h3>
-                <p class="service-description">
-                    Specialized massage for expecting mothers to help relieve back pain, reduce swelling, and improve sleep.
-                </p>
-                <a href="user-homepage">
-                    <button class="book-service-btn" data-service="prenatal">Book Now</button>
-                </a>
-            </article>
         </div>
 
         <!-- Another Services Section -->
@@ -174,7 +138,7 @@
             
             <!-- Service Card 4 -->
             <article class="service-card">
-                <img src="{{ url('other-service/Hotstone.jpg') }}" alt="HOT STONES" class="service-image">
+                <img src="{{ url('other-service/HotStone.jpg') }}" alt="HOT STONES" class="service-image">
                 <h3 class="service-title">HOT STONES</h3>
             </article>
             
@@ -233,8 +197,8 @@
                 </div>
             </div>
         </div>
-        <div style="border-top: 1px solid #fff; margin-top: 38px; padding: 18px 0 0 0; text-align: center; font-size: 1rem;">
-            Copyright 2025. All rights reserved.
+        <div style="border-top: 1px solid #fff; margin-top: 38px; padding: 10px 0; text-align: center; font-size: 1rem; display: flex; justify-content: center; align-items: center;">
+            <span style="font-weight: 500;">Copyright 2025. All rights reserved.</span>
         </div>
     </footer>
 
@@ -250,43 +214,28 @@
     <script src="{{ url('js/nav.js') }}"></script>
 
     <script>
-        // Service data
+        // Service data from database
         const services = {
-            'swedish': {
-                name: 'Swedish Massage',
-                price: '₱1,000',
-                duration: '1 hour'
+            @foreach($services as $service)
+            '{{ strtolower(str_replace(' ', '-', $service->name)) }}': {
+                id: {{ $service->id }},
+                name: '{{ $service->name }}',
+                price: '{{ $service->formatted_price }}',
+                duration: '{{ $service->formatted_duration }}',
+                description: '{{ addslashes($service->description) }}'
             },
-            'shiatsu': {
-                name: 'Shiatsu Massage',
-                price: '₱1,000',
-                duration: '1 hour'
+            @endforeach
+            @if(isset($additionalServices))
+            @foreach($additionalServices as $service)
+            '{{ strtolower(str_replace(' ', '-', $service->name)) }}': {
+                id: {{ $service->id }},
+                name: '{{ $service->name }}',
+                price: '{{ $service->formatted_price }}',
+                duration: '{{ $service->formatted_duration }}',
+                description: '{{ addslashes($service->description ?? '') }}'
             },
-            'thai': {
-                name: 'Thai Massage',
-                price: '₱1,000',
-                duration: '1 hour'
-            },
-            'combination': {
-                name: 'Combination Massage',
-                price: '₱1,000',
-                duration: '1 hour'
-            },
-            'signature': {
-                name: 'J4WIN Signature Massage',
-                price: '₱1,000',
-                duration: '2 hours'
-            },
-            'couple': {
-                name: 'Couple Massage',
-                price: '₱1,000',
-                duration: '1 hour'
-            },
-            'prenatal': {
-                name: 'Pre-natal Massage',
-                price: '₱1,000',
-                duration: '1 hour'
-            }
+            @endforeach
+            @endif
         };
 
         // Therapist data

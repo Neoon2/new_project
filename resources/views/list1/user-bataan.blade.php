@@ -18,8 +18,12 @@
     .therapist-container {
       max-width: 1300px;
       margin: 0 auto;
-      padding: 18px;
-      margin-top: 4rem;
+      padding: 60px;
+      margin-top: 2rem;
+      min-height: 60vh;
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
     }
 
     .area-header {
@@ -30,7 +34,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 5rem;
+      margin-bottom: 1rem;
       font-weight: 600;
     }
 
@@ -44,22 +48,44 @@
 
     .therapist-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 20px;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 24px;
+      padding: 20px 0;
+      min-height: 200px;
     }
 
-    .therapist-card {
+        .therapist-card {
       background: white;
-      border-radius: 10px;
-      padding: 16px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+      border: 2px solid transparent;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 320px;
+    }
+    
+    .therapist-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #f4811e, #e67300);
     }
 
     .therapist-name {
-      font-size: 18px;
-      font-weight: 600;
+      font-size: 22px;
+      font-weight: 700;
       text-align: center;
-      margin-bottom: 10px;
+      margin-bottom: 16px;
+      color: #2c3e50;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
     }
 
 
@@ -71,42 +97,77 @@
     }
 
     .tag {
-      background: #FFF3E0;
+      background: linear-gradient(135deg, #FFF3E0 0%, #FFE0B2 100%);
       color: #f4811e;
-      padding: 4px 12px;
+      padding: 6px 14px;
       border-radius: 20px;
       font-size: 12px;
+      font-weight: 500;
+      border: 1px solid #FFE0B2;
+      transition: all 0.2s ease;
+    }
+    
+    .tag:hover {
+      background: linear-gradient(135deg, #f4811e 0%, #e67300 100%);
+      color: white;
+      transform: translateY(-1px);
     }
 
     .info-group {
       display: flex;
       justify-content: space-between;
-      margin-bottom: 8px;
+      margin-bottom: 12px;
       font-size: 14px;
-      color: #666;
+      color: #555;
+      padding: 8px 0;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    
+    .info-group:last-of-type {
+      border-bottom: none;
+      margin-bottom: 16px;
+    }
+    
+    .info-group span:first-child {
+      font-weight: 600;
+      color: #2c3e50;
+    }
+    
+    .info-group span:last-child {
+      font-weight: 500;
+      color: #f4811e;
     }
 
-    .book-btn {
+        .book-btn {
       display: block;
-      margin: 0 auto;
-      width: 50%;
-      background: #f4811e;
+      margin-top: auto;
+      margin-left: auto;
+      margin-right: auto;
+      width: 80%;
+      background: linear-gradient(135deg, #f4811e 0%, #e67300 100%);
       color: white;
       border: none;
-      padding: 12px;
-      border-radius: 10px;
-      font-weight: 200;
+      padding: 14px 20px;
+      border-radius: 25px;
+      font-weight: 600;
       cursor: pointer;
-      transition: background 0.2s;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-size: 13px;
+      box-shadow: 0 4px 15px rgba(244, 129, 30, 0.3);
     }
 
     .book-btn:hover {
-      background: #e67300;
+      background: linear-gradient(135deg, #e67300 0%, #d66300 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(244, 129, 30, 0.4);
     }
 
     .therapist-card:hover {
-      transform: translateY(-5px);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      transform: translateY(-8px);
+      box-shadow: 0 12px 35px rgba(244, 129, 30, 0.2);
+      border-color: #f4811e;
     }
 
     .therapist-card h3 {
@@ -129,10 +190,24 @@
       margin-bottom: 10px;
     }
 
-    .therapist-card .book-btn {
-      font-size: 12px;
-      padding: 14px;
+    .therapist-card     .book-btn {
+      display: block;
+      margin-top: auto;
+      margin-left: auto;
+      margin-right: auto;
+      width: 80%;
+      background: linear-gradient(135deg, #f4811e 0%, #e67300 100%);
+      color: white;
+      border: none;
+      padding: 14px 20px;
+      border-radius: 25px;
       font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-size: 13px;
+      box-shadow: 0 4px 15px rgba(244, 129, 30, 0.3);
     }
 
     .therapist-card .book-btn:hover {
@@ -217,29 +292,75 @@
       margin-bottom: 1rem;
       font-size: 14px;
     }
+    
+    .no-therapists, .error-message {
+      text-align: center;
+      padding: 40px 20px;
+      color: #666;
+      font-size: 18px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      margin: 20px 0;
+    }
+    
+    .no-therapists {
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      border: 2px dashed #dee2e6;
+    }
+    
+    .error-message {
+      background: linear-gradient(135deg, #fff5f5 0%, #fed7d7 100%);
+      color: #e53e3e;
+      border: 2px dashed #feb2b2;
+    }
+    
+    .loading-spinner {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 40px;
+      font-size: 16px;
+      color: #666;
+    }
+    
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #f4811e;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-right: 10px;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
   </style>
 </head>
 
 <body>
   <!-- Navigation -->
-  <nav class="navbar" style="background: rgba(26, 25, 25, 0.1); backdrop-filter: blur(6px);">
+  <nav class="navbar" style="background: rgba(128, 128, 128, 0.75);">
     <div class="container">
       <div class="logo">
-        <a href="/"><img src="{{ asset('images/icon-logo/j4winn.png') }}" alt="J4WIN MASSAGE" class="logo-img" style="width: 250px; height: auto;"></a>
+      <a href="user-homepage"><img src="{{ asset('images/icon-logo/J4winn.png') }}" alt="J4WIN MASSAGE" class="logo-img" style="width: 250px; height: auto;"></a>
       </div>
       <button class="mobile-menu-btn" aria-label="Toggle menu"><i class="fas fa-bars"></i></button>
       <div class="nav-container">
-        <ul class="nav-links">
-        <li><a href="user-homepage">Home</a></li>
+        <ul class="nav-links" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8);">
+        <li><a href="user-homepage" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">Home</a></li>
           <li class="dropdown">
-            <a href="#" class="dropdown-toggle">About Us<i class="fas fa-chevron-down"></i></a>
-            <ul class="dropdown-menu">
-              <li><a href="user-aboutus">About Us</a></li>
-              <li><a href="user-whyus">Why Us</a></li>
+            <a href="#" class="dropdown-toggle" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">About Us<i class="fas fa-chevron-down"></i></a>
+            <ul class="dropdown-menu" style="background: rgba(128, 128, 128, 0.75);">
+              <li><a href="user-aboutus" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">About Us</a></li>
+              <li><a href="user-whyus" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">Why Us</a></li>
             </ul>
           </li>
-          <li><a href="user-services">Services</a></li>
-          <li><a href="user-branches">Branches</a></li>
+          <li><a href="user-services" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">Services</a></li>
+          <li><a href="user-branches" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">Branches</a></li>
         </ul>
         <a href="user-profile" class="login-icon" id="userBtn"><i class="fas fa-user"></i></a>
       </div>
@@ -305,8 +426,8 @@
                 </div>
             </div>
         </div>
-        <div style="border-top: 1px solid #fff; margin-top: 38px; padding: 18px 0 0 0; text-align: center; font-size: 1rem;">
-            Copyright 2025. All rights reserved.
+        <div style="border-top: 1px solid #fff; margin-top: 38px; padding: 10px 0; text-align: center; font-size: 1rem; display: flex; justify-content: center; align-items: center;">
+            <span style="font-weight: 500;">Copyright 2025. All rights reserved.</span>
         </div>
     </footer>
   <!-- Chatbot Widget Embed -->
@@ -354,84 +475,58 @@
     @include('partials.booking-summary')
   
   <script>
-    const therapistData = {
-      'bataan': [{
-          name: 'MS. BIANCA',
-          rating: 4.5,
-          specialties: ['Swedish Massage', 'Hot Stone Therapy', 'J4win Signature Massage'],
-          experience: '5 YRS',
-          branch: 'BATAAN'
-        },
-        {
-          name: 'MS. LOVELY',
-          rating: 4.2,
-          specialties: ['Shiatsu Massage', 'Aromatherapy', 'Body Scrub', 'J4win Signature Massage'],
-          experience: '4 YRS',
-          branch: 'BATAAN'
-        },
-        {
-          name: 'MS. SHIELA',
-          rating: 4.0,
-          specialties: ['Deep Tissue', 'Thai Massage', 'Combination Massage', 'Body Scrub'],
-          experience: '3 YRS',
-          branch: 'BATAAN'
-        },
-        {
-          name: 'MS. SOFIA',
-          rating: 4.3,
-          specialties: ['Swedish Massage', 'Ventosa', 'Reflexology', 'J4win Signature Massage'],
-          experience: '6 YRS',
-          branch: 'BATAAN'
-        },
-        {
-          name: 'MS. MARY',
-          rating: 4.1,
-          specialties: ['Swedish Massage', 'Deep Tissue', 'Combination Massage', 'Thai Massage'],
-          experience: '4 YRS',
-          branch: 'BATAAN'
-        },
-        {
-          name: 'MS. ANDREA',
-          rating: 4.4,
-          specialties: ['Shiatsu Massage', 'Hot Stone Therapy', 'Body Scrub', 'J4win Signature Massage'],
-          experience: '5 YRS',
-          branch: 'BATAAN'
-        },
-        {
-          name: 'MR. JOHN',
-          rating: 4.6,
-          specialties: ['Deep Tissue', 'Malaysian Massage', 'Thai Massage'],
-          experience: '7 YRS',
-          branch: 'BATAAN'
-        },
-
-        {
-          name: 'MR. MARK',
-          rating: 4.3,
-          specialties: ['Swedish Massage', 'Reflexology', 'Malaysian Massage', 'Hot Stone Therapy'],
-          experience: '6 YRS',
-          branch: 'BATAAN'
-        },
-        {
-          name: 'MR. LEO',
-          rating: 4.2,
-          specialties: ['Shiatsu Massage', 'Combination Massage', 'Body Scrub'],
-          experience: '5 YRS',
-          branch: 'BATAAN'
-        },
-        {
-          name: 'MR. JAMES',
-          rating: 4.5,
-          specialties: ['Aromatherapy', 'Malaysian Massage', 'J4win Signature Massage'],
-          experience: '8 YRS',
-          branch: 'BATAAN'
-        }
-      ]
+    let therapistData = {
+      'bataan': []
     };
 
-    document.addEventListener('DOMContentLoaded', () => {
-      updateTherapistList('bataan');
-    });
+    // Load therapists dynamically from API
+    async function loadTherapists() {
+      console.log('Loading therapists for Bataan...');
+      const grid = document.getElementById('therapistGrid');
+      
+      // Show loading spinner
+      if (grid) {
+        grid.innerHTML = '<div class="loading-spinner"><div class="spinner"></div>Loading therapists...</div>';
+      }
+      
+      try {
+        const response = await fetch('/api/therapists/branch/bataan');
+        const data = await response.json();
+        
+        console.log('API Response:', data);
+        
+        if (data.success && data.therapists && data.therapists.length > 0) {
+          // Store therapists for all areas since this is Bataan branch
+          therapistData['bataan'] = data.therapists;
+          console.log('Therapist data loaded:', data.therapists.length, 'therapists');
+          // Re-render therapists after loading data
+          updateTherapistList('bataan');
+        } else {
+          console.log('No therapists found');
+          if (grid) {
+            grid.innerHTML = `
+              <div class="no-therapists">
+                <i class="fas fa-user-md" style="font-size: 48px; margin-bottom: 16px; color: #dee2e6;"></i>
+                <h3 style="margin-bottom: 8px; color: #6c757d;">No Therapists Available</h3>
+                <p style="margin: 0; color: #adb5bd;">Currently no therapists are assigned to the Bataan area.</p>
+              </div>
+            `;
+          }
+        }
+      } catch (error) {
+        console.error('Error loading therapists:', error);
+        if (grid) {
+          grid.innerHTML = `
+            <div class="error-message">
+              <i class="fas fa-exclamation-triangle" style="font-size: 48px; margin-bottom: 16px;"></i>
+              <h3 style="margin-bottom: 8px;">Connection Error</h3>
+              <p style="margin: 0;">Unable to load therapists. Please check your connection and try again.</p>
+              <button onclick="loadTherapists()" style="margin-top: 16px; padding: 8px 16px; background: #e53e3e; color: white; border: none; border-radius: 6px; cursor: pointer;">Retry</button>
+            </div>
+          `;
+        }
+      }
+    }
 
     function createTherapistCard(therapist) {
       const specialtiesTags = therapist.specialties
@@ -471,18 +566,45 @@
     function updateTherapistList(area) {
       const grid = document.getElementById('therapistGrid');
       const therapists = therapistData[area] || [];
-      grid.innerHTML = therapists.map(createTherapistCard).join('');
+      
+      if (therapists.length === 0) {
+        grid.innerHTML = `
+          <div class="no-therapists">
+            <i class="fas fa-user-md" style="font-size: 48px; margin-bottom: 16px; color: #dee2e6;"></i>
+            <h3 style="margin-bottom: 8px; color: #6c757d;">No Therapists Available</h3>
+            <p style="margin: 0; color: #adb5bd;">Currently no therapists are assigned to this area.</p>
+          </div>
+        `;
+      } else {
+        grid.innerHTML = therapists.map(createTherapistCard).join('');
+        // Add stagger animation to cards
+        const cards = grid.querySelectorAll('.therapist-card');
+        cards.forEach((card, index) => {
+          card.style.opacity = '0';
+          card.style.transform = 'translateY(20px)';
+          setTimeout(() => {
+            card.style.transition = 'all 0.5s ease';
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+          }, index * 100);
+        });
+      }
     }
 
     document.addEventListener('DOMContentLoaded', () => {
+      // Load therapists immediately when page loads
+      setTimeout(loadTherapists, 100);
+      
       const areaButton = document.getElementById('areaButton');
       const areaDropdown = document.getElementById('areaDropdown');
       const selectedArea = document.getElementById('selectedArea');
 
       // Toggle dropdown
-      areaButton.addEventListener('click', () => {
-        areaDropdown.classList.toggle('show');
-      });
+      if (areaButton) {
+        areaButton.addEventListener('click', () => {
+          areaDropdown.classList.toggle('show');
+        });
+      }
 
       // Handle dropdown item selection
       areaDropdown.addEventListener('click', (e) => {
@@ -542,5 +664,4 @@
     });
   </script>
 </body>
-
 </html>

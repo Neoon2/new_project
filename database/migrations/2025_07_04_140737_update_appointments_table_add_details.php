@@ -29,6 +29,9 @@ return new class extends Migration
      */
     public function down(): void
     {
-        //
+        Schema::table('appointments', function (Blueprint $table) {
+            $table->dropColumn(['type', 'hotel_address', 'landmark', 'pax', 'hours', 'branch', 'therapist']);
+            $table->string('home_address')->nullable(false)->change();
+        });
     }
 };

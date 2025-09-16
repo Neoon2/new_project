@@ -26,11 +26,19 @@ class AppointmentController extends Controller
 
         $user = Auth::user();
         
-        // Get service name from service ID
+        // Get service name from service ID and increment booking count
         $serviceName = null;
+        $serviceId = null;
         if ($request->service) {
             $service = \App\Models\Service::find($request->service);
-            $serviceName = $service ? $service->name : $request->service;
+            if ($service) {
+                $serviceName = $service->name;
+                $serviceId = $service->id;
+                // Increment booking count
+                $service->increment('booking_count');
+            } else {
+                $serviceName = $request->service;
+            }
         }
         
         Appointment::create([
@@ -44,7 +52,7 @@ class AppointmentController extends Controller
             'landmark' => $request->landmark ?? null,
             'pax' => $request->pax ?? null,
             'hours' => $request->hours ?? null,
-            'service' => $serviceName,
+            'service' => $serviceId ?? $serviceName,
             'branch' => $request->branch ?? null,
             'therapist' => $request->therapist ?? null,
             'status' => 'pending',
@@ -70,11 +78,19 @@ class AppointmentController extends Controller
         // Store the appointment data in the database
        $user = Auth::user();
         
-        // Get service name from service ID
+        // Get service name from service ID and increment booking count
         $serviceName = null;
+        $serviceId = null;
         if ($request->service) {
             $service = \App\Models\Service::find($request->service);
-            $serviceName = $service ? $service->name : $request->service;
+            if ($service) {
+                $serviceName = $service->name;
+                $serviceId = $service->id;
+                // Increment booking count
+                $service->increment('booking_count');
+            } else {
+                $serviceName = $request->service;
+            }
         }
         
         Appointment::create([
@@ -88,7 +104,7 @@ class AppointmentController extends Controller
             'landmark' => $request->landmark ?? null,
             'pax' => $request->pax ?? null,
             'hours' => $request->hours ?? null,
-            'service' => $serviceName,
+            'service' => $serviceId ?? $serviceName,
             'branch' => $request->branch ?? null,
             'therapist' => $request->therapist ?? null,
             'status' => 'pending',

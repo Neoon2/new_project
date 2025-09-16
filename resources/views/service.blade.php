@@ -24,24 +24,24 @@
 
 <body>
   <!-- Navigation -->
-  <nav class="navbar" style="background: rgba(26, 25, 25, 0.1); backdrop-filter: blur(6px);">
+  <nav class="navbar" style="background: rgba(128, 128, 128, 0.75);">
     <div class="container">
       <div class="logo">
         <a href="/"><img src="{{ asset('images/icon-logo/j4winn.png') }}" alt="J4WIN MASSAGE" class="logo-img" style="width: 250px; height: auto;"></a>
       </div>
       <button class="mobile-menu-btn" aria-label="Toggle menu"><i class="fas fa-bars"></i></button>
       <div class="nav-container">
-        <ul class="nav-links">
-          <li><a href="/">Home</a></li>
+        <ul class="nav-links" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8);">
+          <li><a href="/" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">Home</a></li>
           <li class="dropdown">
-            <a href="#" class="dropdown-toggle">About Us<i class="fas fa-chevron-down"></i></a>
-            <ul class="dropdown-menu">
-              <li><a href="aboutus">About Us</a></li>
-              <li><a href="whyus">Why Us</a></li>
+            <a href="#" class="dropdown-toggle" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">About Us<i class="fas fa-chevron-down"></i></a>
+            <ul class="dropdown-menu" style="background: rgba(128, 128, 128, 0.75);">
+              <li><a href="aboutus" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">About Us</a></li>
+              <li><a href="whyus" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">Why Us</a></li>
             </ul>
           </li>
-          <li><a href="service">Services</a></li>
-          <li><a href="branches">Branches</a></li>
+          <li><a href="service" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">Services</a></li>
+          <li><a href="branches" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">Branches</a></li>
         </ul>
         <div style="margin-left: 20px;">
           <button href="#login" class="login-signup-btn" id="loginBtn" style="background: #178a4c; color: #fff; border: none; border-radius: 8px; padding: 8px 16px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.3s ease;">
@@ -57,11 +57,29 @@
     <!-- Header with adjusted positioning -->
     <div class="bg-[#e67300] rounded-lg p-4 mb-6 mt-16">
       <div class="text-center">
-        <h1 class="text-white text-2xl font-semibold mb-2">SERVICES OFFER!</h1>
+        <h1 class="text-white text-2xl font-semibold mb-2">SERVICES</h1>
       </div>
     </div>
     <div class="services-grid">
-      <!-- Service Card 1 -->
+      @forelse($services as $service)
+      <article class="service-card">
+        @if($service->image_url)
+          <img src="{{ asset('storage/' . $service->image_url) }}" alt="{{ $service->name }}" class="service-image">
+        @else
+          <img src="{{ asset('services/default-service.png') }}" alt="{{ $service->name }}" class="service-image">
+        @endif
+        <h3 class="service-title">{{ strtoupper($service->name) }}</h3>
+        <p class="service-description">
+          {{ $service->description }}
+        </p>
+        <div class="service-details-info" style="display: flex; justify-content: space-between; align-items: center; margin: 10px 0; padding: 8px; background: #f8f9fa; border-radius: 6px;">
+          <span class="service-duration" style="color: #666; font-size: 0.9rem; font-weight: 500;">{{ $service->formatted_duration }}</span>
+          <span class="service-price" style="color: #f4811e; font-size: 1.1rem; font-weight: 600;">{{ $service->formatted_price }}</span>
+        </div>
+        <button class="book-service-btn" data-service="{{ strtolower(str_replace(' ', '-', $service->name)) }}">Book Now</button>
+      </article>
+      @empty
+      <!-- Fallback to static services if no dynamic services exist -->
       <article class="service-card">
         <img src="{{ asset('services/Swedish.png') }}" alt="SWEDISH MASSAGE" class="service-image">
         <h3 class="service-title">SWEDISH MASSAGE</h3>
@@ -71,7 +89,6 @@
         </p>
         <button class="book-service-btn" data-service="swedish">Book Now</button>
       </article>
-      <!-- Service Card 2 -->
       <article class="service-card">
         <img src="{{ asset('services/Shiatsu.png') }}" alt="SHIATSU MASSAGE" class="service-image">
         <h3 class="service-title">SHIATSU MASSAGE</h3>
@@ -79,9 +96,8 @@
           Soothing massage using heated stones to melt away tension and enhance relaxation.
           Ideal for stress relief and muscle relaxation.
         </p>
-        <button class="book-service-btn">Book Now</button>
+        <button class="book-service-btn" data-service="shiatsu">Book Now</button>
       </article>
-      <!-- Service Card 3 -->
       <article class="service-card">
         <img src="{{ asset('services/Thai.png') }}" alt="THAI MASSAGE" class="service-image">
         <h3 class="service-title">THAI MASSAGE</h3>
@@ -89,19 +105,17 @@
           Therapeutic massage targeting deeper muscle layers to release chronic tension
           and muscle knots.
         </p>
-        <button class="book-service-btn">Book Now</button>
+        <button class="book-service-btn" data-service="thai">Book Now</button>
       </article>
-      <!-- Service Card 4 -->
       <article class="service-card">
-        <img src="{{ asset('services/Combination.png') }}" alt="THAI COMBINATION MASSAGE" class="service-image">
+        <img src="{{ asset('services/Combination.png') }}" alt="COMBINATION MASSAGE" class="service-image">
         <h3 class="service-title">COMBINATION MASSAGE</h3>
         <p class="service-description">
           Relaxing massage combined with essential oils to enhance relaxation and
           emotional well-being.
         </p>
-        <button class="book-service-btn">Book Now</button>
+        <button class="book-service-btn" data-service="combination">Book Now</button>
       </article>
-      <!-- Service Card 5 -->
       <article class="service-card">
         <img src="{{ asset('services/Signature.png') }}" alt="J4WIN SIGNATURE MASSAGE" class="service-image">
         <h3 class="service-title">J4WIN SIGNATURE MASSAGE</h3>
@@ -109,9 +123,8 @@
           Foot massage therapy focusing on pressure points to promote relaxation and
           balance throughout the body.
         </p>
-        <button class="book-service-btn">Book Now</button>
+        <button class="book-service-btn" data-service="j4win-signature">Book Now</button>
       </article>
-      <!-- Service Card 6 -->
       <article class="service-card">
         <img src="{{ asset ('services/couple-massage.jpg') }}" alt="COUPLE MASSAGE" class="service-image">
         <h3 class="service-title">COUPLE MASSAGE</h3>
@@ -119,9 +132,8 @@
           Enjoy a relaxing massage experience together with your partner in a serene
           environment.
         </p>
-        <button class="book-service-btn">Book Now</button>
+        <button class="book-service-btn" data-service="couple">Book Now</button>
       </article>
-      <!-- Service Card 7 -->
       <article class="service-card">
         <img src="{{ asset ('services/Pre-Natal.png') }}" alt="PRE-NATAL MASSAGE" class="service-image">
         <h3 class="service-title">PRE-NATAL MASSAGE</h3>
@@ -129,44 +141,74 @@
           Specialized massage for athletes to enhance performance, prevent injuries, and
           aid recovery.
         </p>
-        <button onclick="openAppointmentModal()" class="book-service-btn">Book Now</button>
+        <button class="book-service-btn" data-service="pre-natal">Book Now</button>
       </article>
+      @endforelse
     </div>
     </section>
 
-    <!-- Another Services Section -->
+    <!-- Additional Services Section -->
+    @if(isset($additionalServices) && $additionalServices->count() > 0)
     <div class="bg-[#e67300] rounded-lg p-4 mb-6 mt-16">
       <div class="text-center">
-        <h1 class="text-white text-2xl font-semibold mb-2">ANOTHER SERVICES!</h1>
+        <h1 class="text-white text-2xl font-semibold mb-2">ADDITIONAL SERVICES!</h1>
       </div>
     </div>
     <div class="services-grid">
-      <!-- Service Card 1 -->
+      @foreach($additionalServices as $service)
+      <article class="service-card">
+        @if($service->image_url)
+          <img src="{{ asset('storage/' . $service->image_url) }}" alt="{{ $service->name }}" class="service-image">
+        @else
+          <img src="{{ asset('other-service/default-additional.png') }}" alt="{{ $service->name }}" class="service-image">
+        @endif
+        <h3 class="service-title">{{ strtoupper($service->name) }}</h3>
+        <p class="service-description">{{ $service->description ?? '' }}</p>
+        @if($service->formatted_price)
+        <div class="service-details-info" style="display: flex; justify-content: space-between; align-items: center; margin: 10px 0; padding: 8px; background: #f8f9fa; border-radius: 6px;">
+          <span class="service-duration" style="color: #666; font-size: 0.9rem; font-weight: 500;">{{ $service->formatted_duration }}</span>
+          <span class="service-price" style="color: #f4811e; font-size: 1.1rem; font-weight: 600;">{{ $service->formatted_price }}</span>
+        </div>
+        @endif
+        <button class="book-service-btn" data-service="{{ strtolower(str_replace(' ', '-', $service->name)) }}">Book Now</button>
+      </article>
+      @endforeach
+    </div>
+    @else
+    <!-- Fallback Additional Services -->
+    <div class="bg-[#e67300] rounded-lg p-4 mb-6 mt-16">
+      <div class="text-center">
+        <h1 class="text-white text-2xl font-semibold mb-2">ADDITIONAL SERVICES!</h1>
+      </div>
+    </div>
+    <div class="services-grid">
       <article class="service-card">
         <img src="{{ asset ('other-service/earwax.jpg') }}" alt="EARWAX CANDLING" class="service-image">
         <h3 class="service-title">EARWAX CANDLING</h3>
+        <button class="book-service-btn" data-service="earwax-candling">Book Now</button>
       </article>
-      <!-- Service Card 2 -->
       <article class="service-card">
         <img src="{{ asset ('other-service/Ventosa.jpg') }}" alt="VENTOSA" class="service-image">
         <h3 class="service-title">VENTOSA</h3>
+        <button class="book-service-btn" data-service="ventosa">Book Now</button>
       </article>
-      <!-- Service Card 3 -->
       <article class="service-card">
         <img src="{{ asset ('other-service/Bodyscrub.jpg') }}" alt="BODY SCRUB W/ BODY WASH" class="service-image">
         <h3 class="service-title">BODY SCRUB W/ BODY WASH</h3>
+        <button class="book-service-btn" data-service="body-scrub">Book Now</button>
       </article>
-      <!-- Service Card 4 -->
       <article class="service-card">
         <img src="{{ asset ('other-service/HotStone.jpg') }}" alt="HOT STONES" class="service-image">
         <h3 class="service-title">HOT STONES</h3>
+        <button class="book-service-btn" data-service="hot-stones">Book Now</button>
       </article>
-      <!-- Service Card 5 -->
       <article class="service-card">
         <img src="{{ asset ('other-service/dagdagay.jpg') }}" alt="FOOT REFLEXOLOGY" class="service-image">
         <h3 class="service-title">FOOT REFLEXOLOGY</h3>
+        <button class="book-service-btn" data-service="foot-reflexology">Book Now</button>
       </article>
     </div>
+    @endif
     </section>
   </main>
       <!-- Footer -->
@@ -266,19 +308,28 @@
 <script src="{{ asset('js/appointment.js') }}"></script>
 <script src="{{ asset('js/nav.js') }}"></script>
 <script>
-  // Service data
+  // Service data from database
   const services = {
-    'swedish': {
-      name: 'Swedish Massage',
-      price: '₱1,000',
-      duration: '1 hour'
+    @foreach($services as $service)
+    '{{ strtolower(str_replace(' ', '-', $service->name)) }}': {
+      id: {{ $service->id }},
+      name: '{{ $service->name }}',
+      price: '{{ $service->formatted_price }}',
+      duration: '{{ $service->formatted_duration }}',
+      description: '{{ addslashes($service->description) }}'
     },
-    'deep-tissue': {
-      name: 'Deep Tissue Massage',
-      price: '₱1,200',
-      duration: '1 hour'
+    @endforeach
+    @if(isset($additionalServices))
+    @foreach($additionalServices as $service)
+    '{{ strtolower(str_replace(' ', '-', $service->name)) }}': {
+      id: {{ $service->id }},
+      name: '{{ $service->name }}',
+      price: '{{ $service->formatted_price }}',
+      duration: '{{ $service->formatted_duration }}',
+      description: '{{ addslashes($service->description ?? '') }}'
     },
-    // Add more services as needed
+    @endforeach
+    @endif
   };
 
   // Therapist data
@@ -486,6 +537,192 @@
   body.modal-open {
     overflow: hidden;
   }
+
 </style>
 
 @include('partials.auth-notice')
+
+<script src="{{ url('js/appointment.js') }}"></script>
+<script src="{{ url('js/nav.js') }}"></script>
+
+<script>
+  // Service data from database
+  const services = {
+    @if(isset($services))
+    @foreach($services as $service)
+    '{{ strtolower(str_replace(' ', '-', $service->name)) }}': {
+      id: {{ $service->id }},
+      name: '{{ $service->name }}',
+      price: '{{ $service->formatted_price }}',
+      duration: '{{ $service->formatted_duration }}',
+      description: '{{ addslashes($service->description) }}'
+    },
+    @endforeach
+    @endif
+    @if(isset($additionalServices))
+    @foreach($additionalServices as $service)
+    '{{ strtolower(str_replace(' ', '-', $service->name)) }}': {
+      id: {{ $service->id }},
+      name: '{{ $service->name }}',
+      price: '{{ $service->formatted_price }}',
+      duration: '{{ $service->formatted_duration }}',
+      description: '{{ addslashes($service->description ?? '') }}'
+    },
+    @endforeach
+    @endif
+    // Fallback services
+    'swedish': {
+      id: 1,
+      name: 'Swedish Massage',
+      price: '₱1000/2 hr',
+      duration: '2 hours',
+      description: 'Relaxing massage therapy using long strokes and kneading to reduce tension, improve circulation and promote overall wellness.'
+    },
+    'shiatsu': {
+      id: 2,
+      name: 'Shiatsu Massage',
+      price: '₱1000/2 hr',
+      duration: '2 hours',
+      description: 'Soothing massage using heated stones to melt away tension and enhance relaxation.'
+    },
+    'thai': {
+      id: 3,
+      name: 'Thai Massage',
+      price: '₱1000/2 hr',
+      duration: '2 hours',
+      description: 'Therapeutic massage targeting deeper muscle layers to release chronic tension and muscle knots.'
+    },
+    'combination': {
+      id: 4,
+      name: 'Combination Massage',
+      price: '₱1000/2 hr',
+      duration: '2 hours',
+      description: 'Relaxing massage combined with essential oils to enhance relaxation and emotional well-being.'
+    },
+    'j4win-signature': {
+      id: 5,
+      name: 'J4WIN Signature Massage',
+      price: '₱1000/2 hr',
+      duration: '2 hours',
+      description: 'Foot massage therapy focusing on pressure points to promote relaxation and balance throughout the body.'
+    },
+    'couple': {
+      id: 6,
+      name: 'Couple Massage',
+      price: '₱1000/2 hr',
+      duration: '2 hours',
+      description: 'Enjoy a relaxing massage experience together with your partner in a serene environment.'
+    },
+    'pre-natal': {
+      id: 7,
+      name: 'Pre-Natal Massage',
+      price: '₱1000/2 hr',
+      duration: '2 hours',
+      description: 'Specialized massage for athletes to enhance performance, prevent injuries, and aid recovery.'
+    },
+    'earwax-candling': {
+      id: 8,
+      name: 'Earwax Candling',
+      price: '₱500/session',
+      duration: '30 minutes',
+      description: 'Traditional ear cleaning technique using hollow candles.'
+    },
+    'ventosa': {
+      id: 9,
+      name: 'Ventosa',
+      price: '₱800/session',
+      duration: '45 minutes',
+      description: 'Cupping therapy to improve blood circulation and relieve muscle tension.'
+    },
+    'body-scrub': {
+      id: 10,
+      name: 'Body Scrub with Body Wash',
+      price: '₱1200/session',
+      duration: '60 minutes',
+      description: 'Exfoliating treatment followed by moisturizing body wash.'
+    },
+    'hot-stones': {
+      id: 11,
+      name: 'Hot Stones',
+      price: '₱1500/session',
+      duration: '90 minutes',
+      description: 'Therapeutic massage using heated stones to melt away tension.'
+    },
+    'foot-reflexology': {
+      id: 12,
+      name: 'Foot Reflexology',
+      price: '₱800/session',
+      duration: '60 minutes',
+      description: 'Foot massage therapy focusing on pressure points to promote relaxation.'
+    }
+  };
+
+  // Therapist data
+  const therapists = {
+    'san-fernando': [
+      { id: 1, name: 'MS. AYA' },
+      { id: 2, name: 'MS. SNOW' }
+    ],
+    'baguio': [
+      { id: 3, name: 'MS. IVY' },
+      { id: 4, name: 'MS. JAM' }
+    ],
+    'bataan': [
+      { id: 5, name: 'MS. ANDREA' },
+      { id: 6, name: 'MS. BIANCA' }
+    ],
+    'tagaytay': [
+      { id: 7, name: 'MS. CLARK' },
+      { id: 8, name: 'MS. DELY' }
+    ],
+    'makati': [
+      { id: 9, name: 'MS. MITCH' }
+    ],
+    'pampanga': [
+      { id: 10, name: 'MS. AYA' },
+      { id: 11, name: 'MS. BARBIE' }
+    ]
+  };
+
+  // Add event listeners for book service buttons
+  document.addEventListener('DOMContentLoaded', function() {
+    const bookServiceBtns = document.querySelectorAll('.book-service-btn');
+    
+    bookServiceBtns.forEach(btn => {
+      btn.addEventListener('click', function(e) {
+        e.preventDefault();
+        const serviceKey = this.getAttribute('data-service');
+        const service = services[serviceKey];
+        
+        if (service) {
+          // Check if user is logged in
+          @auth
+            // User is logged in, open appointment modal
+            openAppointmentModal(service);
+          @else
+            // User not logged in, show login modal
+            document.getElementById('loginModal').style.display = 'flex';
+          @endauth
+        }
+      });
+    });
+  });
+
+  function openAppointmentModal(service) {
+    const modal = document.getElementById('appointmentModal');
+    if (modal) {
+      // Set service details in modal
+      const serviceNameElement = modal.querySelector('#selectedServiceName');
+      const servicePriceElement = modal.querySelector('#selectedServicePrice');
+      
+      if (serviceNameElement) serviceNameElement.textContent = service.name;
+      if (servicePriceElement) servicePriceElement.textContent = service.price;
+      
+      // Set hidden service field
+      const serviceInput = modal.querySelector('input[name="service"]');
+      if (serviceInput) serviceInput.value = service.name;
+      
+      modal.style.display = 'flex';
+    }
+  }
+</script>

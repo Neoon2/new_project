@@ -19,30 +19,58 @@ class UserController extends Controller
         $Cancelled = Appointment::where('user_id', auth()->id())->where('status', 'cancelled')->count();
         $Completed = Appointment::where('user_id', auth()->id())->where('status', 'completed')->count();
         
-        // Get bookings organized by status
+        // Get bookings organized by status with service names
         $PendingBookings = Appointment::where('user_id', auth()->id())
             ->where('status', 'pending')
             ->orderBy('date', 'desc')
             ->orderBy('time', 'desc')
-            ->get();
+            ->get()
+            ->map(function ($booking) {
+                if (is_numeric($booking->service)) {
+                    $service = \App\Models\Service::find($booking->service);
+                    $booking->service = $service ? $service->name : 'Service ID: ' . $booking->service;
+                }
+                return $booking;
+            });
             
         $ConfirmedBookings = Appointment::where('user_id', auth()->id())
             ->where('status', 'confirmed')
             ->orderBy('date', 'desc')
             ->orderBy('time', 'desc')
-            ->get();
+            ->get()
+            ->map(function ($booking) {
+                if (is_numeric($booking->service)) {
+                    $service = \App\Models\Service::find($booking->service);
+                    $booking->service = $service ? $service->name : 'Service ID: ' . $booking->service;
+                }
+                return $booking;
+            });
             
         $CancelledBookings = Appointment::where('user_id', auth()->id())
             ->where('status', 'cancelled')
             ->orderBy('date', 'desc')
             ->orderBy('time', 'desc')
-            ->get();
+            ->get()
+            ->map(function ($booking) {
+                if (is_numeric($booking->service)) {
+                    $service = \App\Models\Service::find($booking->service);
+                    $booking->service = $service ? $service->name : 'Service ID: ' . $booking->service;
+                }
+                return $booking;
+            });
             
         $CompletedBookings = Appointment::where('user_id', auth()->id())
             ->where('status', 'completed')
             ->orderBy('date', 'desc')
             ->orderBy('time', 'desc')
-            ->get();
+            ->get()
+            ->map(function ($booking) {
+                if (is_numeric($booking->service)) {
+                    $service = \App\Models\Service::find($booking->service);
+                    $booking->service = $service ? $service->name : 'Service ID: ' . $booking->service;
+                }
+                return $booking;
+            });
 
         // Generate notifications
         $notifications = $this->generateNotifications($user);

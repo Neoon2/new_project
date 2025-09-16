@@ -2,7 +2,7 @@
 <div class="modal login-modal" id="loginModal">
     <div class="modal-content" role="dialog" aria-labelledby="loginTitle" aria-modal="true">
         <button class="close-btn close-modal" id="closeLoginModal" aria-label="Close">&times;</button>
-        <h2 id="loginTitle">{{ session('otp_pending') ? 'VERIFY CODE' : 'LOGIN' }}</h2>
+        <h2 id="loginTitle">LOGIN</h2>
 
         {{-- Flash messages --}}
         @if (session('status'))
@@ -12,8 +12,8 @@
             <div class="alert alert-error" role="alert">{{ session('error') }}</div>
         @endif
 
-        {{-- Step 1: Credentials Form --}}
-        <form action="{{ route('login') }}" method="POST" class="login-form" id="credentialsForm" style="display: {{ session('otp_pending') ? 'none' : 'block' }};">
+        {{-- Login Form --}}
+        <form action="{{ route('login') }}" method="POST" class="login-form" id="credentialsForm">
             @csrf
             <div class="form-group">
                 <label class="sr-only" for="login_email">Email Address</label>
@@ -32,39 +32,51 @@
                     <span class="checkmark"></span>
                     Remember me
                 </label>
-                <a href="{{ route('password.request') }}" class="forgot-password" id="forgotPassword">Forgot Password?</a>
+                <a href="#" class="forgot-password" id="forgotPassword">Forgot Password?</a>
             </div>
-            <button type="submit" class="submit-btn">Continue</button>
+            <button type="submit" class="submit-btn">Log In</button>
             <p class="register-link">
                 Don't have an account? <a href="#" id="showRegister">REGISTER</a>
             </p>
         </form>
 
-        {{-- Step 2: OTP Verification Form --}}
-        <form action="{{ route('login.otp.verify') }}" method="POST" class="otp-form" id="otpForm" style="display: {{ session('otp_pending') ? 'block' : 'none' }};">
+        {{-- Forgot Password Form --}}
+        <form action="{{ route('password.email') }}" method="POST" class="forgot-password-form" id="forgotPasswordForm" style="display: none;">
             @csrf
             <div class="form-group">
-                <label for="otp" class="sr-only">Enter 6-digit code</label>
-                <input id="otp" name="otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="Enter 6-digit code" required>
+                <label class="sr-only" for="forgot_email">Email Address</label>
+                <input id="forgot_email" name="email" type="email" placeholder="Enter your email address" required autocomplete="username">
             </div>
-            <div class="form-options" style="justify-content: center;">
-                <button type="submit" class="submit-btn">Verify</button>
-            </div>
-        </form>
-
-        <form action="{{ route('login.otp.resend') }}" method="POST" id="resendOtpForm" style="display: {{ session('otp_pending') ? 'block' : 'none' }}; text-align:center; margin-top:12px;">
-            @csrf
-            <button type="submit" class="link-btn" style="background:none; border:none; color:#1f7aec; cursor:pointer;">Resend code</button>
+            <button type="submit" class="submit-btn">
+                <i class="fas fa-paper-plane"></i>
+                Send Reset Link
+            </button>
+            <p class="back-to-login-link">
+                <a href="#" id="backToLogin">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Login
+                </a>
+            </p>
         </form>
     </div>
 </div>
 
 <!-- Register Modal -->
 <div class="modal register-modal" id="registerModal">
-    <div class="modal-content">
+    <div class="modal-content" role="dialog" aria-labelledby="registerTitle" aria-modal="true">
         <button class="close-btn close-modal" id="closeRegisterModal" aria-label="Close">&times;</button>
-        <h2>REGISTER</h2>
-        <form method="POST" action="{{ route('register') }}" class="register-form">
+        <h2 id="registerTitle">{{ session('otp_pending') ? 'VERIFY CODE' : 'REGISTER' }}</h2>
+
+        {{-- Flash messages --}}
+        @if (session('status'))
+            <div class="alert alert-success" role="status">{{ session('status') }}</div>
+        @endif
+        @if (session('error'))
+            <div class="alert alert-error" role="alert">{{ session('error') }}</div>
+        @endif
+
+        {{-- Step 1: Registration Form --}}
+        <form method="POST" action="{{ route('register') }}" class="register-form" id="registrationForm" style="display: {{ session('otp_pending') ? 'none' : 'block' }};">
             @csrf
             <div class="form-group">
                 <input id="first_name" type="text" placeholder="First Name" name="first_name" required>
@@ -89,8 +101,25 @@
             </div>
             <button type="submit" class="submit-btn">Register</button>
             <p class="login-link">
-                Already have an account? <a href="{{ route('login') }}" id="showLogin">Log In</a>
+                Already have an account? <a href="#" id="showLogin">Log In</a>
             </p>
+        </form>
+
+        {{-- Step 2: OTP Verification Form --}}
+        <form action="{{ route('register.otp.verify') }}" method="POST" class="otp-form" id="otpRegistrationForm" style="display: {{ session('otp_pending') ? 'block' : 'none' }};">
+            @csrf
+            <div class="form-group">
+                <label for="otp" class="sr-only">Enter 6-digit verification code</label>
+                <input id="otp" name="otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="Enter 6-digit verification code" required>
+            </div>
+            <div class="form-options" style="justify-content: center;">
+                <button type="submit" class="submit-btn">Verify & Complete Registration</button>
+            </div>
+        </form>
+
+        <form action="{{ route('register.otp.resend') }}" method="POST" id="resendRegistrationOtpForm" style="display: {{ session('otp_pending') ? 'block' : 'none' }}; text-align:center; margin-top:12px;">
+            @csrf
+            <button type="submit" class="link-btn" style="background:none; border:none; color:#1f7aec; cursor:pointer;">Resend verification code</button>
         </form>
     </div>
 </div>
@@ -117,9 +146,9 @@
             });
         }
 
-        // Auto-open modal if OTP step is pending
-        @if (session('otp_pending'))
-            loginModal.classList.add('active');
+        // Auto-open registration modal if OTP step is pending
+        @if (session('otp_pending') && session('otp_registration_user'))
+            registerModal.classList.add('active');
             // Focus OTP input
             setTimeout(() => { document.getElementById('otp')?.focus(); }, 50);
         @endif
@@ -202,13 +231,35 @@
 
         // Handle Forgot Password
         const forgotPassword = document.getElementById('forgotPassword');
-        forgotPassword.addEventListener('click', function(e) {
-            e.preventDefault();
-            const email = loginForm.querySelector('input[type="email"]').value;
-
-            // You can either show a modal or replace the login form content
-            alert('Password reset link will be sent to your email address');
-            // Here you would typically make an API call to trigger password reset
-        });
+        const backToLogin = document.getElementById('backToLogin');
+        const forgotPasswordForm = document.getElementById('forgotPasswordForm');
+        
+        if (forgotPassword) {
+            forgotPassword.addEventListener('click', function(e) {
+                e.preventDefault();
+                const email = loginForm.querySelector('input[name="email"]').value;
+                
+                // Switch to forgot password form
+                loginForm.style.display = 'none';
+                forgotPasswordForm.style.display = 'block';
+                loginTitle.textContent = 'FORGOT PASSWORD';
+                
+                // Pre-fill email if available
+                if (email) {
+                    document.getElementById('forgot_email').value = email;
+                }
+            });
+        }
+        
+        if (backToLogin) {
+            backToLogin.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // Switch back to login form
+                forgotPasswordForm.style.display = 'none';
+                loginForm.style.display = 'block';
+                loginTitle.textContent = 'LOGIN';
+            });
+        }
     });
 </script>

@@ -9,16 +9,6 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="icon" type="image/png" href="{{ asset('images/icon-logo/icon-j4win.png') }}">
-    <style>
-        :root {
-            --primary-color: #67a980;
-            --secondary-color: #e5a853;
-        }
-
-        body {
-            font-family: 'Poppins', sans-serif;
-        }
-    </style>
     <!-- Add this CSS file -->
     <link rel="stylesheet" href="{{ asset('css/styles.css') }}">
     <link rel="stylesheet" href="{{ asset('css/nav.css') }}">
@@ -26,24 +16,24 @@
 
 <body>
     <!-- Replace existing header with this -->
-    <nav class="navbar" style="background: rgba(26, 25, 25, 0.1); backdrop-filter: blur(6px);">
+    <nav class="navbar" style="background: rgba(128, 128, 128, 0.75);">
         <div class="container">
             <div class="logo">
-                <a href="user-homepage"><img src="{{ asset('images/icon-logo/j4winn.png') }}" alt="J4WIN MASSAGE" class="logo-img" style="width: 250px; height: auto;"></a>
+            <a href="user-homepage"><img src="{{ asset('images/icon-logo/J4winn.png') }}" alt="J4WIN MASSAGE" class="logo-img" style="width: 250px; height: auto;"></a>
             </div>
             <button class="mobile-menu-btn" aria-label="Toggle menu"><i class="fas fa-bars"></i></button>
             <div class="nav-container">
-                <ul class="nav-links">
-                    <li><a href="user-homepage">Home</a></li>
+                <ul class="nav-links" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8);">
+                    <li><a href="user-homepage" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">Home</a></li>
                     <li class="dropdown">
-                        <a href="#" class="dropdown-toggle">About Us<i class="fas fa-chevron-down"></i></a>
-                        <ul class="dropdown-menu">
-                            <li><a href="user-aboutus">About Us</a></li>
-                            <li><a href="user-whyus">Why Us</a></li>
+                        <a href="#" class="dropdown-toggle" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">About Us<i class="fas fa-chevron-down"></i></a>
+                        <ul class="dropdown-menu" style="background: rgba(128, 128, 128, 0.75);">
+                            <li><a href="user-aboutus" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">About Us</a></li>
+                            <li><a href="user-whyus" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">Why Us</a></li>
                         </ul>
                     </li>
-                    <li><a href="user-services">Services</a></li>
-                    <li><a href="user-branches">Branches</a></li>
+                    <li><a href="user-services" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">Services</a></li>
+                    <li><a href="user-branches" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">Branches</a></li>
                 </ul>
                 <a href="user-profile" class="login-icon" id="userBtn"><i class="fas fa-user"></i></a>
             </div>
@@ -241,6 +231,22 @@
                 </div>
             </div>
         </div>
+        <!-- Contact Section -->
+    <section class="relax-cta" style="position: relative; min-height: 300px; display: flex; align-items: center; justify-content: center; background: #fff; margin: 0; padding: 0;">
+        <div style="position: absolute; inset: 0; z-index: 1;">
+            <img src="{{ asset('services/massage.jpg') }}" alt="Ready to Relax" style="width: 100%; height: 100%; object-fit: cover; filter: brightness(0.65);">
+        </div>
+        <div style="position: relative; z-index: 2; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+            <h2 style="color: #fff; font-size: 2.3rem; font-weight: 700; text-align: center; margin-bottom: 12px; letter-spacing: 1px;">Ready to Relax?</h2>
+            <p style="color: #fff; font-size: 1.18rem; text-align: center; margin-bottom: 28px; font-weight: 400;">
+                Book your personalized massage today and <br>
+                experience wellness at home.
+            </p>
+            <button class="book-appointment-btn" onclick="openAppointmentModal()" style="background: #178a4c; color: #fff; border: none; border-radius: 24px; padding: 12px 38px; font-size: 1.1rem; font-weight: 600; box-shadow: 0 2px 8px rgba(23,138,76,0.12); cursor: pointer; text-decoration: none; display: inline-block; margin-top: 12px;">
+                Book An Appointment
+            </button>
+        </div>
+    </section>
         <!-- Footer -->
     <footer style="background: #f4811e; color: #fff; padding: 48px 0 0 0; margin-top: 0;">
         <div class="container" style="max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between;">
@@ -288,8 +294,8 @@
                 </div>
             </div>
         </div>
-        <div style="border-top: 1px solid #fff; margin-top: 38px; padding: 18px 0 0 0; text-align: center; font-size: 1rem;">
-            Copyright 2025. All rights reserved.
+        <div style="border-top: 1px solid #fff; margin-top: 38px; padding: 10px 0; text-align: center; font-size: 1rem; display: flex; justify-content: center; align-items: center;">
+            <span style="font-weight: 500;">Copyright 2025. All rights reserved.</span>
         </div>
     </footer>
         
@@ -363,6 +369,11 @@
         </div>
 
         <script src="{{ url('js/chatbot.js') }}"></script>
+         <!-- Include Appointment Modal -->
+    @include('partials.appointment-modal')
+    
+    <!-- Include Booking Summary Modal -->
+    @include('partials.booking-summary')
 </body>
 
 </html>

@@ -56,8 +56,8 @@ $activeRoute = 'admin.therapist';
     }
 
     .add-btn {
-        background: var(--brand);
-        color: rgba(238, 109, 4, 1);
+        background: #ee6d04;
+        color: white;
         border: 2px solid #ee6d04;
         padding: 10px 16px;
         border-radius: 8px;
@@ -76,7 +76,9 @@ $activeRoute = 'admin.therapist';
     }
 
     .add-btn:hover {
-        background: var(--brand-700);
+        background: #d55a03;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(238, 109, 4, 0.3);
     }
 
     .therapists-table-container {
@@ -225,6 +227,7 @@ $activeRoute = 'admin.therapist';
         padding: 20px;
         align-items: flex-start;
         justify-content: center;
+        overflow-y: auto;
     }
 
     .modal-dialog {
@@ -265,6 +268,8 @@ $activeRoute = 'admin.therapist';
     .modal-body {
         padding: 20px;
         flex: 1;
+        overflow-y: auto;
+        max-height: calc(100vh - 200px);
     }
 
     .form-grid {
@@ -349,20 +354,19 @@ $activeRoute = 'admin.therapist';
     }
 
     .btn-primary {
-        background: #3b82f6;
-        color: white;
-        border: 2px solid #3b82f6;
-        font-weight: 700;
-        box-shadow: 0 4px 6px rgba(59, 130, 246, 0.3);
-        text-transform: uppercase;
+        background: #ee6d04 !important;
+        color: white !important;
+        border: none !important;
+        box-shadow: 0 2px 4px rgba(238, 109, 4, 0.3);
+        font-weight: 600;
         letter-spacing: 0.5px;
     }
 
     .btn-primary:hover {
-        background: #2563eb;
-        border-color: #2563eb;
+        background: #d55a03 !important;
+        color: white !important;
         transform: translateY(-1px);
-        box-shadow: 0 6px 12px rgba(59, 130, 246, 0.4);
+        box-shadow: 0 6px 12px rgba(238, 109, 4, 0.4);
     }
 
     .btn-danger {
@@ -378,6 +382,85 @@ $activeRoute = 'admin.therapist';
 
     .btn:hover {
         filter: brightness(0.95);
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 12px;
+        justify-content: flex-end;
+        padding-top: 16px;
+        border-top: 1px solid var(--border);
+    }
+
+    .image-preview {
+        margin-top: 10px;
+        position: relative;
+        display: inline-block;
+    }
+
+    .image-preview img {
+        max-width: 150px;
+        max-height: 150px;
+        border-radius: 8px;
+        border: 2px solid var(--border);
+    }
+
+    .remove-image-btn {
+        position: absolute;
+        top: -8px;
+        right: -8px;
+        background: #ef4444;
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 24px;
+        height: 24px;
+        cursor: pointer;
+        font-size: 16px;
+        line-height: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .remove-image-btn:hover {
+        background: #dc2626;
+    }
+
+    .inactive-therapist {
+        opacity: 0.6;
+        border: 2px dashed #ef4444 !important;
+        background-color: #fef2f2 !important;
+    }
+
+    .inactive-therapist .therapist-name::after {
+        content: " (HIDDEN)";
+        color: #ef4444;
+        font-weight: 600;
+        font-size: 12px;
+    }
+
+    .status-badge {
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .status-available {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .status-in-session {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .status-off-duty {
+        background: #fee2e2;
+        color: #991b1b;
     }
 
     @media (max-width: 768px) {
@@ -415,9 +498,15 @@ $activeRoute = 'admin.therapist';
         <div class="section-controls">
             <select id="specialtyFilter" class="filter-select">
                 <option value="">All Specialties</option>
+                @foreach($services as $service)
+                    <option value="{{ $service }}">{{ $service }}</option>
+                @endforeach
             </select>
             <select id="branchFilter" class="filter-select">
                 <option value="">All Branches</option>
+                @foreach($branches as $branch)
+                    <option value="{{ $branch }}">{{ $branch }}</option>
+                @endforeach
             </select>
             <button id="addTherapistBtn" class="add-btn">
                 <i class="fa-solid fa-plus"></i>
@@ -439,7 +528,7 @@ $activeRoute = 'admin.therapist';
                 </tr>
             </thead>
             <tbody id="therapistsTableBody">
-                <!-- Therapist rows will be rendered here -->
+                <!-- Therapists will be loaded dynamically via JavaScript -->
             </tbody>
         </table>
     </div>
@@ -464,23 +553,31 @@ $activeRoute = 'admin.therapist';
                         <input type="text" id="lastName" class="form-input" required>
                     </div>
                 </div>
-                <div class="form-row">
-                    <label class="form-label">Role</label>
-                    <select id="role" class="form-select" required>
-                        <option value="">Select Role</option>
-                        <option value="Senior Therapist">Senior Therapist</option>
-                        <option value="Massage Therapist">Massage Therapist</option>
-                        <option value="Junior Therapist">Junior Therapist</option>
-                    </select>
+                <div class="form-row half">
+                    <div>
+                        <label class="form-label">Title/Prefix</label>
+                        <select id="title" class="form-select" required>
+                            <option value="">Select Title</option>
+                            <option value="Mr">Mr</option>
+                            <option value="Ms">Ms</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">Role</label>
+                        <select id="role" class="form-select" required>
+                            <option value="">Select Role</option>
+                            <option value="Senior Therapist">Senior Therapist</option>
+                            <option value="Massage Therapist">Massage Therapist</option>
+                            <option value="Junior Therapist">Junior Therapist</option>
+                        </select>
+                    </div>
                 </div>
                 <div class="form-row">
                     <label class="form-label">Specialties (hold Ctrl to select multiple)</label>
                     <select id="specialties" class="form-select" multiple required>
-                        <option value="Deep Tissue">Deep Tissue</option>
-                        <option value="Hot Stone">Hot Stone</option>
-                        <option value="Aromatherapy">Aromatherapy</option>
-                        <option value="Swedish">Swedish</option>
-                        <option value="Combination">Combination</option>
+                        @foreach($services as $service)
+                            <option value="{{ $service }}">{{ $service }}</option>
+                        @endforeach
                     </select>
                 </div>
                 <div class="form-row half">
@@ -492,10 +589,9 @@ $activeRoute = 'admin.therapist';
                         <label class="form-label">Branch</label>
                         <select id="branch" class="form-select" required>
                             <option value="">Select Branch</option>
-                            <option value="Pampanga">Pampanga</option>
-                            <option value="La Union">La Union</option>
-                            <option value="Baliuag">Baliuag</option>
-                            <option value="Baguio City">Baguio City</option>
+                            @foreach($branches as $branch)
+                                <option value="{{ $branch }}">{{ $branch }}</option>
+                            @endforeach
                         </select>
                     </div>
                 </div>
@@ -556,223 +652,195 @@ $activeRoute = 'admin.therapist';
         </div>
     </div>
 </div>
-</main>
-</div>
 
 <script>
-    // Therapists data management
-    class TherapistManager {
-        constructor() {
-            this.therapists = this.loadTherapists();
-            this.currentEditId = null;
-            this.init();
-        }
+    // CSRF token for AJAX requests
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+    console.log('CSRF Token loaded:', csrfToken);
+    
+    let currentEditId = null;
 
-        init() {
-            this.seedInitialData();
-            this.populateFilters();
-            this.renderTable();
-            this.bindEvents();
-        }
+    // Initialize the page
+    document.addEventListener('DOMContentLoaded', function() {
+        bindEvents();
+        setupImagePreview();
+        loadTherapists(); // Load all therapists initially
+    });
 
-        seedInitialData() {
-            if (this.therapists.length === 0) {
-                this.therapists = [{
-                        id: 1,
-                        firstName: 'Juana',
-                        lastName: 'Dela Cruz',
-                        role: 'Senior Therapist',
-                        specialties: ['Deep Tissue', 'Hot Stone', 'Aromatherapy'],
-                        experience: 6,
-                        branch: 'Pampanga',
-                        status: 'Available'
-                    },
-                    {
-                        id: 2,
-                        firstName: 'Rico',
-                        lastName: 'Mendoza',
-                        role: 'Massage Therapist',
-                        specialties: ['Swedish', 'Deep Tissue', 'Combination'],
-                        experience: 5,
-                        branch: 'La Union',
-                        status: 'In Session'
-                    },
-                    {
-                        id: 3,
-                        firstName: 'Maria',
-                        lastName: 'Torres',
-                        role: 'Massage Therapist',
-                        specialties: ['Swedish', 'Aromatherapy', 'Hot Stone'],
-                        experience: 3,
-                        branch: 'Baliuag',
-                        status: 'Available'
-                    },
-                    {
-                        id: 4,
-                        firstName: 'Paolo',
-                        lastName: 'Lim',
-                        role: 'Junior Therapist',
-                        specialties: ['Swedish', 'Combination'],
-                        experience: 1,
-                        branch: 'Baguio City',
-                        status: 'Off Duty'
-                    }
-                ];
-                this.saveTherapists();
+    // Bind all event listeners
+    function bindEvents() {
+        // Filter events - these work with dynamic API data
+        document.getElementById('specialtyFilter').addEventListener('change', loadTherapists);
+        document.getElementById('branchFilter').addEventListener('change', loadTherapists);
+
+        // Add button
+        document.getElementById('addTherapistBtn').addEventListener('click', window.addTherapist);
+
+        // Form submission
+        document.getElementById('therapistForm').addEventListener('submit', window.handleFormSubmit);
+
+        // Delete confirmation
+        document.getElementById('confirmDeleteBtn').addEventListener('click', window.deleteTherapist);
+    }
+
+    // Load therapists based on filters
+    function loadTherapists() {
+        const branch = document.getElementById('branchFilter').value;
+        const specialty = document.getElementById('specialtyFilter').value;
+        
+        // Show loading state
+        const container = document.getElementById('therapistsTableBody');
+        container.innerHTML = '<tr><td colspan="6" class="text-center py-8"><i class="fas fa-spinner fa-spin text-2xl text-blue-500"></i><p class="mt-2 text-gray-600">Loading therapists...</p></td></tr>';
+        
+        // Build query parameters
+        const params = new URLSearchParams();
+        if (branch && branch !== 'all') params.append('branch', branch);
+        if (specialty && specialty !== 'all') params.append('specialty', specialty);
+        
+        // Fetch filtered therapists
+        fetch(`/admin/api/therapists/filtered?${params.toString()}`, {
+            method: 'GET',
+            headers: {
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                'Accept': 'application/json',
+                'Content-Type': 'application/json'
             }
-        }
-
-        loadTherapists() {
-            const stored = localStorage.getItem('therapists');
-            return stored ? JSON.parse(stored) : [];
-        }
-
-        saveTherapists() {
-            localStorage.setItem('therapists', JSON.stringify(this.therapists));
-        }
-
-        getFilteredTherapists() {
-            const specialtyFilter = document.getElementById('specialtyFilter').value;
-            const branchFilter = document.getElementById('branchFilter').value;
-
-            return this.therapists.filter(therapist => {
-                const matchesSpecialty = !specialtyFilter || therapist.specialties.includes(specialtyFilter);
-                const matchesBranch = !branchFilter || therapist.branch === branchFilter;
-                return matchesSpecialty && matchesBranch;
-            });
-        }
-
-        populateFilters() {
-            const specialtyFilter = document.getElementById('specialtyFilter');
-            const branchFilter = document.getElementById('branchFilter');
-
-            // Get unique specialties and branches
-            const allSpecialties = [...new Set(this.therapists.flatMap(t => t.specialties))];
-            const allBranches = [...new Set(this.therapists.map(t => t.branch))];
-
-            // Populate specialty filter
-            specialtyFilter.innerHTML = '<option value="">All Specialties</option>';
-            allSpecialties.forEach(specialty => {
-                specialtyFilter.innerHTML += `<option value="${specialty}">${specialty}</option>`;
-            });
-
-            // Populate branch filter
-            branchFilter.innerHTML = '<option value="">All Branches</option>';
-            allBranches.forEach(branch => {
-                branchFilter.innerHTML += `<option value="${branch}">${branch}</option>`;
-            });
-        }
-
-        renderTable() {
-            const tbody = document.getElementById('therapistsTableBody');
-            const filteredTherapists = this.getFilteredTherapists();
-
-            tbody.innerHTML = filteredTherapists.map(therapist => `
-                    <tr>
-                        <td>
-                            <div class="therapist-info">
-                                <div class="therapist-avatar">${this.getInitials(therapist.firstName, therapist.lastName)}</div>
-                                <div class="therapist-details">
-                                    <h4>${therapist.firstName} ${therapist.lastName}</h4>
-                                    <div class="therapist-role">${therapist.role}</div>
-                                </div>
-                            </div>
-                        </td>
-                        <td>
-                            <div class="specialty-chips">
-                                ${therapist.specialties.map(s => `<span class="specialty-chip">${s}</span>`).join('')}
-                            </div>
-                        </td>
-                        <td>${therapist.experience} year${therapist.experience !== 1 ? 's' : ''}</td>
-                        <td>${therapist.branch}</td>
-                        <td>
-                            <span class="status-badge ${this.getStatusClass(therapist.status)}">${therapist.status}</span>
-                        </td>
-                        <td>
-                            <div class="actions-buttons">
-                                <button class="action-btn view" onclick="therapistManager.viewTherapist(${therapist.id})" title="View">View</button>
-                                <button class="action-btn edit" onclick="therapistManager.editTherapist(${therapist.id})" title="Edit">Edit</button>
-                                <button class="action-btn remove" onclick="therapistManager.confirmDelete(${therapist.id})" title="Remove">Remove</button>
-                            </div>
-                        </td>
-                    </tr>
-                `).join('');
-        }
-
-        getInitials(firstName, lastName) {
-            return (firstName.charAt(0) + lastName.charAt(0)).toUpperCase();
-        }
-
-
-        getStatusClass(status) {
-            switch (status) {
-                case 'Available':
-                    return 'status-available';
-                case 'In Session':
-                    return 'status-session';
-                case 'Off Duty':
-                    return 'status-off';
-                default:
-                    return '';
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                renderTherapists(data.therapists);
+            } else {
+                container.innerHTML = '<tr><td colspan="6" class="text-center py-8 text-red-600">Error loading therapists</td></tr>';
             }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            container.innerHTML = '<tr><td colspan="6" class="text-center py-8 text-red-600">Error loading therapists</td></tr>';
+        });
+    }
+
+    // Render therapists in the table
+    function renderTherapists(therapists) {
+        const container = document.getElementById('therapistsTableBody');
+        
+        if (therapists.length === 0) {
+            container.innerHTML = '<tr><td colspan="6" class="text-center py-8 text-gray-500">No therapists found matching the selected filters</td></tr>';
+            return;
         }
+        
+        container.innerHTML = therapists.map(therapist => `
+            <tr class="hover:bg-gray-50">
+                <td class="px-6 py-4 whitespace-nowrap">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0 h-10 w-10">
+                            <div class="h-10 w-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-semibold">
+                                ${therapist.first_name.charAt(0).toUpperCase()}${therapist.last_name.charAt(0).toUpperCase()}
+                            </div>
+                        </div>
+                        <div class="ml-4">
+                            <div class="text-sm font-medium text-gray-900">${therapist.first_name} ${therapist.last_name}</div>
+                            <div class="text-sm text-gray-500">${therapist.role}</div>
+                        </div>
+                    </div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                    <div class="flex flex-wrap gap-1">
+                        ${therapist.specialties.map(specialty => 
+                            `<span class="specialty-chip inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">${specialty}</span>`
+                        ).join('')}
+                    </div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${therapist.experience} years</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${therapist.branch}</td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${therapist.status === 'Available' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+                        ${therapist.status}
+                    </span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                    <button onclick="window.editTherapist(${therapist.id})" class="text-indigo-600 hover:text-indigo-900 mr-3">Edit</button>
+                    <button onclick="window.toggleTherapist(${therapist.id})" class="text-blue-600 hover:text-blue-900 mr-3">
+                        ${therapist.status === 'Available' ? 'Deactivate' : 'Activate'}
+                    </button>
+                    <button onclick="window.confirmDelete(${therapist.id})" class="text-red-600 hover:text-red-900">Delete</button>
+                </td>
+            </tr>
+        `).join('');
+    }
 
-        bindEvents() {
-            // Filter events
-            document.getElementById('specialtyFilter').addEventListener('change', () => this.renderTable());
-            document.getElementById('branchFilter').addEventListener('change', () => this.renderTable());
+    // Setup image preview functionality (removed)
+    function setupImagePreview() {
+        // Image preview functionality removed
+    }
 
-            // Add button
-            document.getElementById('addTherapistBtn').addEventListener('click', () => this.addTherapist());
+    // Add new therapist
+    window.addTherapist = function() {
+        currentEditId = null;
+        document.getElementById('modalTitle').textContent = 'Add New Therapist';
+        document.getElementById('saveBtn').textContent = 'Save Therapist';
+        resetForm();
+        openModal('therapistModal');
+    }
 
-            // Form submission
-            document.getElementById('therapistForm').addEventListener('submit', (e) => this.handleFormSubmit(e));
+    // Edit existing therapist
+    window.editTherapist = function(id) {
+        fetch(`/admin/therapists/${id}`, {
+            method: 'GET',
+            headers: {
+                'X-CSRF-TOKEN': csrfToken,
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const therapist = data.therapist;
+                currentEditId = id;
+                document.getElementById('modalTitle').textContent = 'Edit Therapist';
+                document.getElementById('saveBtn').textContent = 'Update Therapist';
 
-            // Delete confirmation
-            document.getElementById('confirmDeleteBtn').addEventListener('click', () => this.deleteTherapist());
-        }
+                // Populate form
+                document.getElementById('firstName').value = therapist.first_name;
+                document.getElementById('lastName').value = therapist.last_name;
+                document.getElementById('title').value = therapist.title || 'Ms';
+                document.getElementById('role').value = therapist.role;
+                document.getElementById('experience').value = therapist.experience;
+                document.getElementById('branch').value = therapist.branch;
+                document.getElementById('status').value = therapist.status;
 
-        addTherapist() {
-            this.currentEditId = null;
-            document.getElementById('modalTitle').textContent = 'Add New Therapist';
-            document.getElementById('saveBtn').textContent = 'Save Therapist';
-            this.resetForm();
-            this.openModal('therapistModal');
-        }
+                // Handle multiple select for specialties
+                const specialtiesSelect = document.getElementById('specialties');
+                Array.from(specialtiesSelect.options).forEach(option => {
+                    option.selected = therapist.specialties.includes(option.value);
+                });
 
-        editTherapist(id) {
-            const therapist = this.therapists.find(t => t.id === id);
-            if (!therapist) return;
+                openModal('therapistModal');
+            }
+        })
+        .catch(error => {
+            console.error('Error loading therapist:', error);
+            showNotification('Error loading therapist details', 'error');
+        });
+    }
 
-            this.currentEditId = id;
-            document.getElementById('modalTitle').textContent = 'Edit Therapist';
-            document.getElementById('saveBtn').textContent = 'Update Therapist';
-
-            // Populate form
-            document.getElementById('firstName').value = therapist.firstName;
-            document.getElementById('lastName').value = therapist.lastName;
-            document.getElementById('role').value = therapist.role;
-            document.getElementById('experience').value = therapist.experience;
-            document.getElementById('branch').value = therapist.branch;
-            document.getElementById('status').value = therapist.status;
-
-            // Handle multiple select for specialties
-            const specialtiesSelect = document.getElementById('specialties');
-            Array.from(specialtiesSelect.options).forEach(option => {
-                option.selected = therapist.specialties.includes(option.value);
-            });
-
-            this.openModal('therapistModal');
-        }
-
-        viewTherapist(id) {
-            const therapist = this.therapists.find(t => t.id === id);
-            if (!therapist) return;
-
-            const viewContent = document.getElementById('viewContent');
-            viewContent.innerHTML = `
+    // View therapist details
+    window.viewTherapist = function(id) {
+        fetch(`/admin/therapists/${id}`, {
+            method: 'GET',
+            headers: {
+                'X-CSRF-TOKEN': csrfToken,
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const therapist = data.therapist;
+                const viewContent = document.getElementById('viewContent');
+                viewContent.innerHTML = `
                     <div class="form-row">
-                        <strong>Name:</strong> ${therapist.firstName} ${therapist.lastName}
+                        <strong>Name:</strong> ${therapist.first_name} ${therapist.last_name}
                     </div>
                     <div class="form-row">
                         <strong>Role:</strong> ${therapist.role}
@@ -788,97 +856,249 @@ $activeRoute = 'admin.therapist';
                     </div>
                     <div class="form-row">
                         <strong>Status:</strong> 
-                        <span class="status-badge ${this.getStatusClass(therapist.status)}">${therapist.status}</span>
+                        <span class="status-badge status-${therapist.status.toLowerCase().replace(' ', '-')}">${therapist.status}</span>
                     </div>
+                    ${therapist.phone ? `<div class="form-row"><strong>Phone:</strong> ${therapist.phone}</div>` : ''}
+                    ${therapist.email ? `<div class="form-row"><strong>Email:</strong> ${therapist.email}</div>` : ''}
+                    ${therapist.bio ? `<div class="form-row"><strong>Bio:</strong> ${therapist.bio}</div>` : ''}
                 `;
-            this.openModal('viewModal');
-        }
-
-        confirmDelete(id) {
-            const therapist = this.therapists.find(t => t.id === id);
-            if (!therapist) return;
-
-            this.currentEditId = id;
-            document.getElementById('deleteTherapistName').textContent = `${therapist.firstName} ${therapist.lastName}`;
-            this.openModal('deleteModal');
-        }
-
-        deleteTherapist() {
-            if (this.currentEditId) {
-                this.therapists = this.therapists.filter(t => t.id !== this.currentEditId);
-                this.saveTherapists();
-                this.populateFilters();
-                this.renderTable();
-                this.closeModal('deleteModal');
-                this.currentEditId = null;
+                openModal('viewModal');
             }
+        })
+        .catch(error => {
+            console.error('Error loading therapist:', error);
+            showNotification('Error loading therapist details', 'error');
+        });
+    }
+
+    // Toggle therapist active status
+    window.toggleTherapist = function(id) {
+        console.log('Toggle therapist called for ID:', id);
+        console.log('CSRF Token:', csrfToken);
+        
+        if (!csrfToken) {
+            console.error('CSRF token not found');
+            showNotification('CSRF token missing', 'error');
+            return;
         }
-
-        handleFormSubmit(e) {
-            e.preventDefault();
-
-            const formData = {
-                firstName: document.getElementById('firstName').value.trim(),
-                lastName: document.getElementById('lastName').value.trim(),
-                role: document.getElementById('role').value,
-                specialties: Array.from(document.getElementById('specialties').selectedOptions).map(o => o.value),
-                experience: parseInt(document.getElementById('experience').value),
-                branch: document.getElementById('branch').value,
-                status: document.getElementById('status').value
-            };
-
-            if (this.currentEditId) {
-                // Update existing therapist
-                const index = this.therapists.findIndex(t => t.id === this.currentEditId);
-                if (index !== -1) {
-                    this.therapists[index] = {
-                        ...this.therapists[index],
-                        ...formData
-                    };
-                }
-            } else {
-                // Add new therapist
-                const newId = Math.max(...this.therapists.map(t => t.id), 0) + 1;
-                this.therapists.unshift({
-                    id: newId,
-                    ...formData
+        
+        fetch(`/admin/therapists/${id}/toggle`, {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': csrfToken,
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            }
+        })
+        .then(response => {
+            console.log('Response status:', response.status);
+            console.log('Response headers:', response.headers);
+            
+            // Check if response is JSON
+            const contentType = response.headers.get('content-type');
+            console.log('Content-Type:', contentType);
+            
+            if (!response.ok) {
+                return response.text().then(text => {
+                    console.error('Error response body:', text);
+                    throw new Error(`HTTP ${response.status}: ${text}`);
                 });
             }
-
-            this.saveTherapists();
-            this.populateFilters();
-            this.renderTable();
-            this.closeModal('therapistModal');
-            this.resetForm();
-        }
-
-        resetForm() {
-            document.getElementById('therapistForm').reset();
-            Array.from(document.getElementById('specialties').options).forEach(option => {
-                option.selected = false;
-            });
-        }
-
-        openModal(modalId) {
-            document.getElementById(modalId).style.display = 'block';
-        }
-
-        closeModal(modalId) {
-            document.getElementById(modalId).style.display = 'none';
-            if (modalId === 'therapistModal') {
-                this.resetForm();
-                this.currentEditId = null;
+            
+            if (!contentType || !contentType.includes('application/json')) {
+                return response.text().then(text => {
+                    console.error('Non-JSON response:', text);
+                    throw new Error('Server returned non-JSON response');
+                });
             }
+            
+            return response.json();
+        })
+        .then(data => {
+            console.log('Response data:', data);
+            if (data.success) {
+                showNotification(data.message, 'success');
+                loadTherapists(); // Refresh the filtered therapist list
+            } else {
+                console.error('Server returned error:', data);
+                showNotification(data.message || 'Error toggling therapist status', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error toggling therapist:', error);
+            console.error('Error details:', error.message);
+            showNotification(`Error toggling therapist status: ${error.message}`, 'error');
+        });
+    };
+
+    // Confirm delete therapist
+    window.confirmDelete = function(id) {
+        // First fetch therapist details to get the name
+        fetch(`/admin/therapists/${id}`, {
+            method: 'GET',
+            headers: {
+                'X-CSRF-TOKEN': csrfToken,
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                currentEditId = id;
+                const therapistName = `${data.therapist.first_name} ${data.therapist.last_name}`;
+                document.getElementById('deleteTherapistName').textContent = therapistName;
+                openModal('deleteModal');
+            } else {
+                showNotification('Error loading therapist details', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error loading therapist:', error);
+            showNotification('Error loading therapist details', 'error');
+        });
+    }
+
+    // Delete therapist
+    window.deleteTherapist = function() {
+        if (!currentEditId) return;
+
+        fetch(`/admin/therapists/${currentEditId}`, {
+            method: 'DELETE',
+            headers: {
+                'X-CSRF-TOKEN': csrfToken,
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showNotification(data.message, 'success');
+                closeModal('deleteModal');
+                loadTherapists(); // Refresh the filtered therapist list
+            } else {
+                showNotification('Error deleting therapist', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error deleting therapist:', error);
+            showNotification('Error deleting therapist', 'error');
+        });
+    }
+
+    // Handle form submission
+    window.handleFormSubmit = function(e) {
+        e.preventDefault();
+
+        const formData = new FormData();
+        formData.append('first_name', document.getElementById('firstName').value.trim());
+        formData.append('last_name', document.getElementById('lastName').value.trim());
+        formData.append('title', document.getElementById('title').value);
+        formData.append('role', document.getElementById('role').value);
+        formData.append('experience', document.getElementById('experience').value);
+        formData.append('branch', document.getElementById('branch').value);
+        formData.append('status', document.getElementById('status').value);
+        
+        // Handle specialties array
+        const specialties = Array.from(document.getElementById('specialties').selectedOptions).map(o => o.value);
+        specialties.forEach(specialty => {
+            formData.append('specialties[]', specialty);
+        });
+
+
+        const url = currentEditId ? `/admin/therapists/${currentEditId}` : '/admin/therapists';
+        const method = currentEditId ? 'PUT' : 'POST';
+
+        // For PUT requests, we need to add _method field
+        if (currentEditId) {
+            formData.append('_method', 'PUT');
+        }
+
+        fetch(url, {
+            method: 'POST', // Always POST for FormData with files
+            headers: {
+                'X-CSRF-TOKEN': csrfToken
+            },
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showNotification(data.message, 'success');
+                closeModal('therapistModal');
+                loadTherapists(); // Refresh the filtered therapist list
+            } else {
+                if (data.errors) {
+                    const errorMessages = Object.values(data.errors).flat().join('\n');
+                    showNotification(errorMessages, 'error');
+                } else {
+                    showNotification('Error saving therapist', 'error');
+                }
+            }
+        })
+        .catch(error => {
+            console.error('Error saving therapist:', error);
+            showNotification('Error saving therapist', 'error');
+        });
+    }
+
+    // Reset form
+    window.resetForm = function() {
+        document.getElementById('therapistForm').reset();
+        Array.from(document.getElementById('specialties').options).forEach(option => {
+            option.selected = false;
+        });
+        // Image preview reset removed
+    }
+
+    // Modal management
+    window.openModal = function(modalId) {
+        document.getElementById(modalId).style.display = 'flex';
+    }
+
+    window.closeModal = function(modalId) {
+        document.getElementById(modalId).style.display = 'none';
+        if (modalId === 'therapistModal') {
+            resetForm();
+            currentEditId = null;
         }
     }
 
-    // Global functions for modal management
-    function closeModal(modalId) {
-        therapistManager.closeModal(modalId);
-    }
+    // Show notification
+    window.showNotification = function(message, type = 'info') {
+        // Create notification element
+        const notification = document.createElement('div');
+        notification.className = `notification notification-${type}`;
+        notification.textContent = message;
+        notification.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            z-index: 10000;
+            max-width: 300px;
+            word-wrap: break-word;
+        `;
+        
+        if (type === 'success') {
+            notification.style.backgroundColor = '#10b981';
+        } else if (type === 'error') {
+            notification.style.backgroundColor = '#ef4444';
+        } else {
+            notification.style.backgroundColor = '#3b82f6';
+        }
 
-    // Initialize the application
-    const therapistManager = new TherapistManager();
+        document.body.appendChild(notification);
+
+        // Remove after 5 seconds
+        setTimeout(() => {
+            if (notification.parentNode) {
+                notification.parentNode.removeChild(notification);
+            }
+        }, 5000);
+    }
 
     // Close modals when clicking outside
     document.addEventListener('click', (e) => {
@@ -890,7 +1110,7 @@ $activeRoute = 'admin.therapist';
     // Close modals with Escape key
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
-            const openModals = document.querySelectorAll('.modal[style*="block"]');
+            const openModals = document.querySelectorAll('.modal[style*="flex"]');
             openModals.forEach(modal => modal.style.display = 'none');
         }
     });

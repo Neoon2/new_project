@@ -150,6 +150,14 @@
                 setTimeout(() => {
                     if (backdrop.parentNode) backdrop.remove();
                     if (alertBox.parentNode) alertBox.remove();
+                    
+                    // If this was an error message, reopen the login modal
+                    if (messageData.type === 'error') {
+                        const loginModal = document.getElementById('loginModal');
+                        if (loginModal) {
+                            loginModal.classList.add('active');
+                        }
+                    }
                 }, 200);
             }
 

@@ -13,31 +13,29 @@
         @import url('https://fonts.googleapis.com/css2?family=Playwrite+AU+SA:wght@100..400&display=swap');
     </style>
     <!-- Add this after your main CSS -->
-    <link rel="stylesheet" href="{{ asset('css/login.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/appointment.css') }}">
 </head>
 
 <body>
     @include('partials.session-message')
     <!-- Navigation -->
-    <nav class="navbar" style="background: rgba(26, 25, 25, 0.1); backdrop-filter: blur(6px);">
+    <nav class="navbar" style="background: rgba(128, 128, 128, 0.75);">
         <div class="container">
             <div class="logo">
-                <a href="user-homepage"><img src="{{ asset('images/icon-logo/j4winn.png') }}" alt="J4WIN MASSAGE" class="logo-img" style="width: 250px; height: auto;"></a>
+                <a href="user-homepage"><img src="{{ asset('images/icon-logo/J4winn.png') }}" alt="J4WIN MASSAGE" class="logo-img" style="width: 250px; height: auto;"></a>
             </div>
             <button class="mobile-menu-btn" aria-label="Toggle menu"><i class="fas fa-bars"></i></button>
             <div class="nav-container">
-                <ul class="nav-links">
-                    <li><a href="user-homepage">Home</a></li>
+                <ul class="nav-links" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8);">
+                    <li><a href="user-homepage" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">Home</a></li>
                     <li class="dropdown">
-                        <a href="#" class="dropdown-toggle">About Us<i class="fas fa-chevron-down"></i></a>
-                        <ul class="dropdown-menu">
-                            <li><a href="user-aboutus">About Us</a></li>
-                            <li><a href="user-whyus">Why Us</a></li>
+                        <a href="#" class="dropdown-toggle" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">About Us<i class="fas fa-chevron-down"></i></a>
+                        <ul class="dropdown-menu" style="background: rgba(128, 128, 128, 0.75);">
+                            <li><a href="user-aboutus" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">About Us</a></li>
+                            <li><a href="user-whyus" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">Why Us</a></li>
                         </ul>
                     </li>
-                    <li><a href="user-services">Services</a></li>
-                    <li><a href="user-branches">Branches</a></li>
+                    <li><a href="user-services" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">Services</a></li>
+                    <li><a href="user-branches" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">Branches</a></li>
                 </ul>
                 <a href="user-profile" class="login-icon" id="userBtn"><i class="fas fa-user"></i></a>
             </div>
@@ -83,7 +81,7 @@
           top: 45%;
           transform: translateY(-50%);
           background: #d8d6d6ff;
-          padding: 15px;
+          padding: 8px;
           border-radius: 18px;
           box-shadow: 0 8px 32px rgba(0,0,0,0.12);
           width: 355px;
@@ -105,7 +103,7 @@
                     <div class="form-group" style="margin-bottom: 8px;">
                         <label style="font-size: 12px;">Date & Time <span style="font-size: 11px; color: #666;">(8:00 AM - 3:00 AM)</span></label>
                         <div style="display: flex; gap: 5px;">
-                            <input type="date" name="date" required onchange="validateHeroDateTime(this, 'home')" style="flex:1; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+                            <input type="date" name="date" required min="{{ date('Y-m-d') }}" onchange="validateHeroDateTime(this, 'home')" style="flex:1; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
                             <input type="time" name="time" required onchange="validateHeroDateTime(this, 'home')" style="flex:1; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
                         </div>
                         <div id="heroHomeDateTimeError" class="datetime-error-notice" style="display: none; color: #e74c3c; font-size: 11px; margin-top: 2px; font-weight: 500;"></div>
@@ -116,8 +114,9 @@
                             <input type="tel" name="contact_number" placeholder="+63" required style="width: 100%; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
                         </div>
                         <div class="form-group" style="flex:1;">
-                            <label style="font-size: 12px;">Pax</label>
-                            <input type="number" name="pax" min="1" required style="width: 100%; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+                            <label style="font-size: 12px;">Pax <span style="color: #7f8c8d; font-size: 11px;">(1-3 people only)</span></label>
+                            <input type="number" name="pax" min="1" max="3" required onchange="validateHeroPax(this, 'home')" oninput="validateHeroPax(this, 'home')" style="width: 100%; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+                            <div id="heroHomePaxError" class="pax-error-notice" style="display: none; color: #e74c3c; font-size: 11px; margin-top: 2px; font-weight: 500;">⚠️ Booking is limited to 1-3 people only</div>
                         </div>
                     </div>
                     <div class="form-group" style="margin-bottom: 8px;">
@@ -147,20 +146,14 @@
                     <div class="form-row" style="display: flex; gap: 6px; margin-bottom: 8px;">
                         <div class="form-group" style="flex:1;">
                             <label style="font-size: 12px;">Branch</label>
-                            <select name="branch" style="width: 100%; padding: 6px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+                            <select name="branch" id="userHomeBranchSelect" onchange="loadUserTherapistsByBranch('userHome')" style="width: 100%; padding: 6px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
                                 <option value="">Select Branch</option>
-                                <option value="Pampanga">Pampanga</option>
-                                <option value="Baliuag">Baliuag</option>
-                                <option value="La Union">La Union</option>
                             </select>
                         </div>
                         <div class="form-group" style="flex:1;">
                             <label style="font-size: 12px;">Therapist</label>
-                            <select name="therapist" style="width: 100%; padding: 6px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+                            <select name="therapist" id="userHomeTherapistSelect" style="width: 100%; padding: 6px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
                                 <option value="">Select Therapist</option>
-                                <option value="Snow">Snow</option>
-                                <option value="Hanna">Hanna</option>
-                                <option value="Sky">Sky</option>
                             </select>
                         </div>
                     </div>
@@ -173,7 +166,7 @@
                     <div class="form-group" style="margin-bottom: 8px;">
                         <label style="font-size: 12px;">Date & Time <span style="font-size: 11px; color: #666;">(8:00 AM - 3:00 AM)</span></label>
                         <div style="display: flex; gap: 5px;">
-                            <input type="date" name="date" required onchange="validateHeroDateTime(this, 'hotel')" style="flex:1; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+                            <input type="date" name="date" required min="{{ date('Y-m-d') }}" onchange="validateHeroDateTime(this, 'hotel')" style="flex:1; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
                             <input type="time" name="time" required onchange="validateHeroDateTime(this, 'hotel')" style="flex:1; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
                         </div>
                         <div id="heroHotelDateTimeError" class="datetime-error-notice" style="display: none; color: #e74c3c; font-size: 11px; margin-top: 2px; font-weight: 500;"></div>
@@ -184,8 +177,9 @@
                             <input type="tel" name="contact_number" placeholder="+63" required style="width: 100%; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
                         </div>
                         <div class="form-group" style="flex:1;">
-                            <label style="font-size: 12px;">Pax</label>
-                            <input type="number" name="pax" min="1" required style="width: 100%; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+                            <label style="font-size: 12px;">Pax <span style="color: #7f8c8d; font-size: 11px;">(1-3 people only)</span></label>
+                            <input type="number" name="pax" min="1" max="3" required onchange="validateHeroPax(this, 'hotel')" oninput="validateHeroPax(this, 'hotel')" style="width: 100%; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+                            <div id="heroHotelPaxError" class="pax-error-notice" style="display: none; color: #e74c3c; font-size: 11px; margin-top: 2px; font-weight: 500;">⚠️ Booking is limited to 1-3 people only</div>
                         </div>
                     </div>
                     <div class="form-group" style="margin-bottom: 8px;">
@@ -215,20 +209,14 @@
                     <div class="form-row" style="display: flex; gap: 6px; margin-bottom: 8px;">
                         <div class="form-group" style="flex:1;">
                             <label style="font-size: 12px;">Branch</label>
-                            <select name="branch" style="width: 100%; padding: 6px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+                            <select name="branch" id="userHotelBranchSelect" onchange="loadUserTherapistsByBranch('userHotel')" style="width: 100%; padding: 6px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
                                 <option value="">Select Branch</option>
-                                <option value="Pampanga">Pampanga</option>
-                                <option value="Baliuag">Baliuag</option>
-                                <option value="La Union">La Union</option>
                             </select>
                         </div>
                         <div class="form-group" style="flex:1;">
                             <label style="font-size: 12px;">Therapist</label>
-                            <select name="therapist" style="width: 100%; padding: 6px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+                            <select name="therapist" id="userHotelTherapistSelect" style="width: 100%; padding: 6px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
                                 <option value="">Select Therapist</option>
-                                <option value="Snow">Snow</option>
-                                <option value="Hanna">Hanna</option>
-                                <option value="Sky">Sky</option>
                             </select>
                         </div>
                     </div>
@@ -530,8 +518,8 @@
                 </div>
             </div>
         </div>
-        <div style="border-top: 1px solid #fff; margin-top: 38px; padding: 18px 0 0 0; text-align: center; font-size: 1rem;">
-            Copyright 2025. All rights reserved.
+        <div style="border-top: 1px solid #fff; margin-top: 38px; padding: 10px 0; text-align: center; font-size: 1rem; display: flex; justify-content: center; align-items: center;">
+            <span style="font-weight: 500;">Copyright 2025. All rights reserved.</span>
         </div>
     </footer>
 
@@ -779,6 +767,135 @@
     </div>
 
     <script src="{{ url('js/chatbot.js') }}"></script>
+    
+    <script>
+    // Hero Pax Validation Function
+    function validateHeroPax(input, formType) {
+      const pax = parseInt(input.value);
+      const errorDiv = document.getElementById('hero' + (formType === 'home' ? 'Home' : 'Hotel') + 'PaxError');
+      const submitBtn = input.closest('form').querySelector('button[type="submit"]');
+      
+      if (pax < 1 || pax > 3) {
+        // Show error notice
+        errorDiv.style.display = 'block';
+        input.style.borderColor = '#e74c3c';
+        input.style.backgroundColor = '#fdf2f2';
+        
+        // Disable submit button
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.style.opacity = '0.5';
+          submitBtn.style.cursor = 'not-allowed';
+        }
+        
+        // Reset to valid range after a brief moment
+        setTimeout(() => {
+          if (pax < 1) {
+            input.value = 1;
+          } else if (pax > 3) {
+            input.value = 3;
+          }
+          errorDiv.style.display = 'none';
+          input.style.borderColor = '';
+          input.style.backgroundColor = '';
+          
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.style.opacity = '1';
+            submitBtn.style.cursor = 'pointer';
+          }
+        }, 2000); // Show notice for 2 seconds
+      } else {
+        // Valid range - hide error and enable submit
+        errorDiv.style.display = 'none';
+        input.style.borderColor = '';
+        input.style.backgroundColor = '';
+        
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.style.opacity = '1';
+          submitBtn.style.cursor = 'pointer';
+        }
+      }
+    }
+
+    // Load all available branches for user pages
+    async function loadUserBranches() {
+      try {
+        const response = await fetch('/api/branches');
+        const data = await response.json();
+        
+        if (data.success) {
+          const userHomeBranchSelect = document.getElementById('userHomeBranchSelect');
+          const userHotelBranchSelect = document.getElementById('userHotelBranchSelect');
+          
+          // Clear existing options (keep default)
+          if (userHomeBranchSelect) {
+            userHomeBranchSelect.innerHTML = '<option value="">Select Branch</option>';
+            data.branches.forEach(branch => {
+              const option = new Option(branch.label, branch.value);
+              userHomeBranchSelect.appendChild(option);
+            });
+          }
+          
+          if (userHotelBranchSelect) {
+            userHotelBranchSelect.innerHTML = '<option value="">Select Branch</option>';
+            data.branches.forEach(branch => {
+              const option = new Option(branch.label, branch.value);
+              userHotelBranchSelect.appendChild(option);
+            });
+          }
+        }
+      } catch (error) {
+        console.error('Error loading branches:', error);
+      }
+    }
+
+    // Load therapists based on selected branch for user pages
+    async function loadUserTherapistsByBranch(formType) {
+      const branchSelect = document.getElementById(formType + 'BranchSelect');
+      const therapistSelect = document.getElementById(formType + 'TherapistSelect');
+      const selectedBranch = branchSelect.value;
+      
+      // Clear therapist options
+      therapistSelect.innerHTML = '<option value="">Select Therapist</option>';
+      
+      if (!selectedBranch) {
+        return;
+      }
+      
+      try {
+        const response = await fetch(`/api/therapists/branch/${selectedBranch}`);
+        const data = await response.json();
+        
+        if (data.success) {
+          // Add therapist options (only active therapists)
+          data.therapists.forEach(therapist => {
+            if (therapist.is_active && therapist.status === 'Available') {
+              const option = new Option(therapist.name, therapist.id);
+              therapistSelect.appendChild(option);
+            }
+          });
+          
+          if (data.therapists.length === 0) {
+            const option = new Option('No therapists available', '');
+            option.disabled = true;
+            therapistSelect.appendChild(option);
+          }
+        }
+      } catch (error) {
+        console.error('Error loading therapists:', error);
+        const option = new Option('Error loading therapists', '');
+        option.disabled = true;
+        therapistSelect.appendChild(option);
+      }
+    }
+
+    // Initialize user page functionality
+    document.addEventListener('DOMContentLoaded', function() {
+      loadUserBranches();
+    });
+    </script>
 
     <!-- Include Appointment Modal -->
     @include('partials.appointment-modal')

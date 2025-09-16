@@ -18,7 +18,7 @@
     .therapist-container {
       max-width: 1300px;
       margin: 0 auto;
-      padding: 18px;
+      padding: 60px;
       margin-top: 4rem;
     }
 
@@ -30,7 +30,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 5rem;
+      margin-bottom: 1rem;
       font-weight: 600;
     }
 
@@ -48,18 +48,38 @@
       gap: 20px;
     }
 
-    .therapist-card {
-      background: white;
-      border-radius: 10px;
-      padding: 16px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+                .therapist-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #f4811e, #e67300);
     }
 
-    .therapist-name {
-      font-size: 18px;
-      font-weight: 600;
+    .therapist-card {
+      background: white;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+      border: 2px solid transparent;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 320px;
+    }
+
+        .therapist-name {
+      font-size: 22px;
+      font-weight: 700;
       text-align: center;
-      margin-bottom: 10px;
+      margin-bottom: 16px;
+      color: #2c3e50;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
     }
 
 
@@ -70,43 +90,64 @@
       margin-bottom: 15px;
     }
 
-    .tag {
-      background: #FFF3E0;
+        .tag {
+      background: linear-gradient(135deg, #FFF3E0 0%, #FFE0B2 100%);
       color: #f4811e;
-      padding: 4px 12px;
+      padding: 6px 14px;
       border-radius: 20px;
       font-size: 12px;
+      font-weight: 500;
+      border: 1px solid rgba(244, 129, 30, 0.2);
     }
 
-    .info-group {
+        .info-group {
       display: flex;
       justify-content: space-between;
-      margin-bottom: 8px;
+      margin-bottom: 12px;
       font-size: 14px;
-      color: #666;
+      color: #2c3e50;
+    }
+    
+    .info-group span:first-child {
+      font-weight: 500;
+      color: #2c3e50;
+    }
+    
+    .info-group span:last-child {
+      font-weight: 500;
+      color: #f4811e;
     }
 
-    .book-btn {
+            .book-btn {
       display: block;
-      margin: 0 auto;
-      width: 50%;
-      background: #f4811e;
+      margin-top: auto;
+      margin-left: auto;
+      margin-right: auto;
+      width: 80%;
+      background: linear-gradient(135deg, #f4811e 0%, #e67300 100%);
       color: white;
       border: none;
-      padding: 12px;
-      border-radius: 10px;
-      font-weight: 200;
+      padding: 14px 20px;
+      border-radius: 25px;
+      font-weight: 600;
       cursor: pointer;
-      transition: background 0.2s;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-size: 13px;
+      box-shadow: 0 4px 15px rgba(244, 129, 30, 0.3);
     }
 
-    .book-btn:hover {
-      background: #e67300;
+        .book-btn:hover {
+      background: linear-gradient(135deg, #e67300 0%, #d66300 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(244, 129, 30, 0.4);
     }
 
-    .therapist-card:hover {
-      transform: translateY(-5px);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        .therapist-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
+      border-color: rgba(244, 129, 30, 0.2);
     }
 
     .therapist-card h3 {
@@ -119,25 +160,58 @@
       margin-bottom: 15px;
     }
 
-    .therapist-card .tag {
-      font-size: 14px;
-      padding: 6px 12px;
-    }
-
-    .therapist-card .info-group {
-      font-size: 14px;
-      margin-bottom: 10px;
-    }
-
-    .therapist-card .book-btn {
+    .therapist-card     .tag {
+      background: linear-gradient(135deg, #FFF3E0 0%, #FFE0B2 100%);
+      color: #f4811e;
+      padding: 6px 14px;
+      border-radius: 20px;
       font-size: 12px;
-      padding: 14px;
-      font-weight: 600;
+      font-weight: 500;
+      border: 1px solid rgba(244, 129, 30, 0.2);
     }
 
-    .therapist-card .book-btn:hover {
-      background: #e67300;
-      transform: scale(1.05);
+    .therapist-card     .info-group {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-size: 14px;
+      color: #2c3e50;
+    }
+    
+    .info-group span:first-child {
+      font-weight: 500;
+      color: #2c3e50;
+    }
+    
+    .info-group span:last-child {
+      font-weight: 500;
+      color: #f4811e;
+    }
+
+    .therapist-card         .book-btn {
+      display: block;
+      margin-top: auto;
+      margin-left: auto;
+      margin-right: auto;
+      width: 80%;
+      background: linear-gradient(135deg, #f4811e 0%, #e67300 100%);
+      color: white;
+      border: none;
+      padding: 14px 20px;
+      border-radius: 25px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-size: 13px;
+      box-shadow: 0 4px 15px rgba(244, 129, 30, 0.3);
+    }
+
+    .therapist-card     .book-btn:hover {
+      background: linear-gradient(135deg, #e67300 0%, #d66300 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(244, 129, 30, 0.4);
     }
 
     .therapist-card .book-btn:active {
@@ -222,26 +296,30 @@
 
 <body>
   <!-- Navigation -->
-  <nav class="navbar" style="background: rgba(26, 25, 25, 0.1); backdrop-filter: blur(6px);">
+  <nav class="navbar" style="background: rgba(128, 128, 128, 0.75);">
     <div class="container">
       <div class="logo">
         <a href="/"><img src="{{ asset('images/icon-logo/j4winn.png') }}" alt="J4WIN MASSAGE" class="logo-img" style="width: 250px; height: auto;"></a>
       </div>
       <button class="mobile-menu-btn" aria-label="Toggle menu"><i class="fas fa-bars"></i></button>
       <div class="nav-container">
-        <ul class="nav-links">
-          <li><a href="/">Home</a></li>
+        <ul class="nav-links" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8);">
+          <li><a href="/" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">Home</a></li>
           <li class="dropdown">
-            <a href="#" class="dropdown-toggle">About Us<i class="fas fa-chevron-down"></i></a>
-            <ul class="dropdown-menu">
-              <li><a href="aboutus">About Us</a></li>
-              <li><a href="whyus">Why Us</a></li>
+            <a href="#" class="dropdown-toggle" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">About Us<i class="fas fa-chevron-down"></i></a>
+            <ul class="dropdown-menu" style="background: rgba(128, 128, 128, 0.75);">
+              <li><a href="aboutus" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">About Us</a></li>
+              <li><a href="whyus" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">Why Us</a></li>
             </ul>
           </li>
-          <li><a href="service">Services</a></li>
-          <li><a href="branches">Branches</a></li>
+          <li><a href="service" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">Services</a></li>
+          <li><a href="branches" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">Branches</a></li>
         </ul>
-        <a href="#login" class="login-icon" id="loginBtn"><i class="fas fa-user"></i></a>
+        <div style="margin-left: 20px;">
+          <button href="#login" class="login-signup-btn" id="loginBtn" style="background: #178a4c; color: #fff; border: none; border-radius: 8px; padding: 8px 16px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.3s ease;">
+            Log in / Sign up
+          </button>
+        </div>
       </div>
     </div>
   </nav>
@@ -305,7 +383,7 @@
         </div>
       </div>
     </div>
-    <div style="border-top: 1px solid #fff; margin-top: 38px; padding: 18px 0 0 0; text-align: center; font-size: 1rem;">
+    <div style="border-top: 1px solid #fff; margin-top: 38px; padding: 10px; text-align: center; font-size: 1rem;">
       Copyright &copy; 2025. All rights reserved.
     </div>
   </footer>

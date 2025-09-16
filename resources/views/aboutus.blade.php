@@ -21,24 +21,24 @@
 <body>
     @include('partials.session-message')
     <!-- Navigation -->
-    <nav class="navbar" style="background: rgba(26, 25, 25, 0.1); backdrop-filter: blur(6px);">
+    <nav class="navbar" style="background: rgba(128, 128, 128, 0.75);">
       <div class="container">
         <div class="logo">
           <a href="/"><img src="{{ asset('images/icon-logo/j4winn.png') }}" alt="J4WIN MASSAGE" class="logo-img" style="width: 250px; height: auto;"></a>
         </div>
         <button class="mobile-menu-btn" aria-label="Toggle menu"><i class="fas fa-bars"></i></button>
         <div class="nav-container">
-          <ul class="nav-links">
-            <li><a href="/">Home</a></li>
+          <ul class="nav-links" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8);">
+            <li><a href="/" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">Home</a></li>
             <li class="dropdown">
-              <a href="#" class="dropdown-toggle">About Us<i class="fas fa-chevron-down"></i></a>
-              <ul class="dropdown-menu">
-                <li><a href="aboutus">About Us</a></li>
-                <li><a href="whyus">Why Us</a></li>
+              <a href="#" class="dropdown-toggle" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">About Us<i class="fas fa-chevron-down"></i></a>
+              <ul class="dropdown-menu" style="background: rgba(128, 128, 128, 0.75);">
+                <li><a href="aboutus" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">About Us</a></li>
+                <li><a href="whyus" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">Why Us</a></li>
               </ul>
             </li>
-            <li><a href="service">Services</a></li>
-            <li><a href="branches">Branches</a></li>
+            <li><a href="service" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">Services</a></li>
+            <li><a href="branches" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">Branches</a></li>
           </ul>
           <div style="margin-left: 20px;">
             <button href="#login" class="login-signup-btn" id="loginBtn" style="background: #178a4c; color: #fff; border: none; border-radius: 8px; padding: 8px 16px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.3s ease;">

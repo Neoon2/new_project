@@ -18,7 +18,7 @@
     .therapist-container {
       max-width: 1300px;
       margin: 0 auto;
-      padding: 18px;
+      padding: 60px;
       margin-top: 4rem;
     }
 
@@ -30,7 +30,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 5rem;
+      margin-bottom: 1rem;
       font-weight: 600;
     }
 
@@ -222,26 +222,30 @@
 
 <body>
   <!-- Navigation -->
-  <nav class="navbar" style="background: rgba(26, 25, 25, 0.1); backdrop-filter: blur(6px);">
+  <nav class="navbar" style="background: rgba(128, 128, 128, 0.75);">
     <div class="container">
       <div class="logo">
         <a href="/"><img src="{{ asset('images/icon-logo/j4winn.png') }}" alt="J4WIN MASSAGE" class="logo-img" style="width: 250px; height: auto;"></a>
       </div>
       <button class="mobile-menu-btn" aria-label="Toggle menu"><i class="fas fa-bars"></i></button>
       <div class="nav-container">
-        <ul class="nav-links">
-          <li><a href="/">Home</a></li>
+        <ul class="nav-links" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8);">
+          <li><a href="/" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">Home</a></li>
           <li class="dropdown">
-            <a href="#" class="dropdown-toggle">About Us<i class="fas fa-chevron-down"></i></a>
-            <ul class="dropdown-menu">
-              <li><a href="aboutus">About Us</a></li>
-              <li><a href="whyus">Why Us</a></li>
+            <a href="#" class="dropdown-toggle" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">About Us<i class="fas fa-chevron-down"></i></a>
+            <ul class="dropdown-menu" style="background: rgba(128, 128, 128, 0.75);">
+              <li><a href="aboutus" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">About Us</a></li>
+              <li><a href="whyus" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">Why Us</a></li>
             </ul>
           </li>
-          <li><a href="service">Services</a></li>
-          <li><a href="branches">Branches</a></li>
+          <li><a href="service" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">Services</a></li>
+          <li><a href="branches" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">Branches</a></li>
         </ul>
-        <a href="#login" class="login-icon" id="loginBtn"><i class="fas fa-user"></i></a>
+        <div style="margin-left: 20px;">
+          <button href="#login" class="login-signup-btn" id="loginBtn" style="background: #178a4c; color: #fff; border: none; border-radius: 8px; padding: 8px 16px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.3s ease;">
+            Log in / Sign up
+          </button>
+        </div>
       </div>
     </div>
   </nav>
@@ -314,7 +318,7 @@
         </div>
       </div>
     </div>
-    <div style="border-top: 1px solid #fff; margin-top: 38px; padding: 18px 0 0 0; text-align: center; font-size: 1rem;">
+    <div style="border-top: 1px solid #fff; margin-top: 38px; padding: 10px; text-align: center; font-size: 1rem;">
       Copyright &copy; 2025. All rights reserved.
     </div>
   </footer>
@@ -363,114 +367,56 @@
   @include('partials.session-message')
   <script src="{{ asset('js/login.js') }}"></script>
   <script>
-    const therapistData = {
-      'san-fernando': [{
-          name: 'MS. MAE',
-          specialties: ['Swedish Massage', 'Ventosa', 'J4win Signature Massage'],
-          experience: '4 YRS',
-          branch: 'SN FRND, PAMPANGA'
-        },
-        {
-          name: 'MS. IVY',
-          specialties: ['Shiatsu Massage', 'Aromatherapy', 'Body Scrub'],
-          experience: '3 YRS',
-          branch: 'SN FRND, PAMPANGA'
-        },
-        {
-          name: 'MS. KAYCEE',
-          specialties: ['Swedish Massage', 'Deep Tissue', 'Aromatherapy'],
-          experience: '3 YRS',
-          branch: 'SN FRND, PAMPANGA'
-        },
-        {
-          name: 'MS. SNOW',
-          specialties: ['Swedish Massage', 'Deep Tissue', 'Aromatherapy', ],
-          experience: '3 YRS',
-          branch: 'SN FRND, PAMPANGA'
-        },
-        {
-          name: 'MS. ZOEY',
-          specialties: ['Swedish Massage', 'Deep Tissue', 'Aromatherapy', ],
-          experience: '3 YRS',
-          branch: 'SN FRND, PAMPANGA'
-        },
-        {
-          name: 'MS. KIM',
-          specialties: ['Swedish Massage', 'Deep Tissue', 'Aromatherapy', ],
-          experience: '3 YRS',
-          branch: 'SN FRND, PAMPANGA'
-        },
-        {
-          name: 'MR. RICO',
-          specialties: ['Swedish Massage', 'Deep Tissue', 'Aromatherapy', ],
-          experience: '3 YRS',
-          branch: 'SN FRND, PAMPANGA'
-        },
-        {
-          name: 'MR. JM',
-          specialties: ['Swedish Massage', 'Deep Tissue', 'Aromatherapy', ],
-          experience: '3 YRS',
-          branch: 'SN FRND, PAMPANGA'
-        },
-        {
-          name: 'MR. DRAKE',
-          specialties: ['Swedish Massage', 'Deep Tissue', 'Aromatherapy', ],
-          experience: '3 YRS',
-          branch: 'SN FRND, PAMPANGA'
-        },
-        // Add more therapists as needed
-      ],
-      'angeles': [{
-          id: 3,
-          name: 'MS. THEA',
-          specialties: ['Swedish Massage', 'Deep Tissue', 'Aromatherapy'],
-          experience: '3 YRS',
-          branch: 'ANGELES, PAMPANGA'
-        },
-        {
-          id: 4,
-          name: 'MS. JAM',
-          specialties: ['Swedish Massage', 'Deep Tissue', 'Aromatherapy', 'Body Scrub'],
-          experience: '3 YRS',
-          branch: 'ANGELES, PAMPANGA'
-        },
-        {
-          id: 5,
-          name: 'MS. STEP',
-          specialties: ['Swedish Massage', 'Deep Tissue', 'Aromatherapy', 'Ventosa'],
-          experience: '4 YRS',
-          branch: 'ANGELES, PAMPANGA'
-        },
-        {
-          id: 6,
-          name: 'MS. SAM',
-          specialties: ['Swedish Massage', 'Deep Tissue', 'Aromatherapy', 'Body Scrub'],
-          experience: '3 YRS',
-          branch: 'ANGELES, PAMPANGA'
-        },
-        {
-          id: 7,
-          name: 'MS. ZHAIRA',
-          specialties: ['Swedish Massage', 'Deep Tissue', 'Ventosa', 'Shiatsu Massage'],
-          experience: '4 YRS',
-          branch: 'ANGELES, PAMPANGA'
-        },
-        {
-          id: 8,
-          name: 'MS. JANE',
-          specialties: ['Swedish Massage', 'Deep Tissue', 'Ventosa', 'Shiatsu Massage'],
-          experience: '4 YRS',
-          branch: 'ANGELES, PAMPANGA'
-        },
-        {
-          id: 9,
-          name: 'MS. NESSA',
-          specialties: ['Swedish Massage', 'Deep Tissue', 'Ventosa', 'Shiatsu Massage'],
-          experience: '4 YRS',
-          branch: 'ANGELES, PAMPANGA'
-        }
-      ]
+    let therapistData = {
+      'pampanga': []
     };
+
+    // Load therapists dynamically from API
+    async function loadTherapists() {
+      console.log('Loading therapists for PAMPANGA AREA...');
+      const grid = document.getElementById('therapistGrid');
+      
+      // Show loading spinner
+      if (grid) {
+        grid.innerHTML = '<div class="loading-spinner"><div class="spinner"></div>Loading therapists...</div>';
+      }
+      
+      try {
+        const response = await fetch('/api/therapists/branch/pampanga');
+        const data = await response.json();
+        
+        console.log('API Response:', data);
+        
+        if (data.success && data.therapists && data.therapists.length > 0) {
+          therapistData['pampanga'] = data.therapists;
+          console.log('Therapist data loaded:', data.therapists.length, 'therapists');
+          updateTherapistList('pampanga');
+        } else {
+          console.log('No therapists found');
+          if (grid) {
+            grid.innerHTML = `
+              <div class="no-therapists">
+                <i class="fas fa-user-md" style="font-size: 48px; margin-bottom: 16px; color: #dee2e6;"></i>
+                <h3 style="margin-bottom: 8px; color: #6c757d;">No Therapists Available</h3>
+                <p style="margin: 0; color: #adb5bd;">Currently no therapists are assigned to the Pampanga area.</p>
+              </div>
+            `;
+          }
+        }
+      } catch (error) {
+        console.error('Error loading therapists:', error);
+        if (grid) {
+          grid.innerHTML = `
+            <div class="error-message">
+              <i class="fas fa-exclamation-triangle" style="font-size: 48px; margin-bottom: 16px;"></i>
+              <h3 style="margin-bottom: 8px;">Connection Error</h3>
+              <p style="margin: 0;">Unable to load therapists. Please check your connection and try again.</p>
+              <button onclick="loadTherapists()" style="margin-top: 16px; padding: 8px 16px; background: #e53e3e; color: white; border: none; border-radius: 6px; cursor: pointer;">Retry</button>
+            </div>
+          `;
+        }
+      }
+    }
 
     function createTherapistCard(therapist) {
       const specialtiesTags = therapist.specialties
@@ -478,85 +424,68 @@
         .join('');
 
       return `
-                <div class="therapist-card" data-id="${therapist.id}">
-                    <h3 class="therapist-name">${therapist.name}</h3>
-                    <div class="specialty-tags">
-                        ${specialtiesTags}
-                    </div>
-                    <div class="info-group">
-                        <span>Experience</span>
-                        <span>${therapist.experience}</span>
-                    </div>
-                    <div class="info-group">
-                        <span>Branches</span>
-                        <span>${therapist.branch}</span>
-                    </div>
-                    <button class="book-btn" onclick="handleBooking(${therapist.id})">
-                        BOOK NOW
-                    </button>
-                </div>
-            `;
+          <div class="therapist-card" data-id="${therapist.id}">
+            <h3 class="therapist-name">${therapist.name}</h3>
+            <div class="specialty-tags">
+              ${specialtiesTags}
+            </div>
+            <div class="info-group">
+              <span>Experience</span>
+              <span>${therapist.experience}</span>
+            </div>
+            <div class="info-group">
+              <span>Branches</span>
+              <span>${therapist.branch}</span>
+            </div>
+            <button class="book-btn" onclick="handleBooking(${therapist.id})">
+              BOOK NOW
+            </button>
+          </div>
+        `;
     }
 
-    function handleBooking(therapistName) {
-      // Add your booking logic here
-      console.log(`Booking appointment with ${therapistName}`);
+    function handleBooking(therapistId) {
+      // Check if user is logged in
+      @auth
+        // User is logged in, proceed with booking
+        console.log('User is logged in, proceeding with booking for therapist ID:', therapistId);
+        // Add your booking logic here
+      @else
+        // User is not logged in, show login modal
+        console.log('User not logged in, showing login modal');
+        const loginModal = document.getElementById('loginModal');
+        if (loginModal) {
+          loginModal.style.display = 'flex';
+          document.body.style.overflow = 'hidden';
+        }
+      @endauth
     }
 
     function updateTherapistList(area) {
       const grid = document.getElementById('therapistGrid');
       const therapists = therapistData[area] || [];
-      grid.innerHTML = therapists.map(createTherapistCard).join('');
+      
+      if (therapists.length === 0) {
+        grid.innerHTML = `
+          <div class="no-therapists">
+            <i class="fas fa-user-md" style="font-size: 48px; margin-bottom: 16px; color: #dee2e6;"></i>
+            <h3 style="margin-bottom: 8px; color: #6c757d;">No Therapists Available</h3>
+            <p style="margin: 0; color: #adb5bd;">Currently no therapists are assigned to this area.</p>
+          </div>
+        `;
+      } else {
+        grid.innerHTML = therapists.map(createTherapistCard).join('');
+      }
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      const areaButton = document.getElementById('areaButton');
-      const areaDropdown = document.getElementById('areaDropdown');
-      const selectedArea = document.getElementById('selectedArea');
-
-      // Toggle dropdown
-      areaButton.addEventListener('click', () => {
-        areaDropdown.classList.toggle('show');
-      });
-
-      // Handle dropdown item selection
-      areaDropdown.addEventListener('click', (e) => {
-        if (e.target.tagName === 'A') {
-          const value = e.target.getAttribute('data-value');
-          const text = e.target.textContent;
-
-          selectedArea.textContent = text;
-          areaDropdown.classList.remove('show');
-          updateTherapistList(value);
-        }
-      });
-
-      // Close dropdown when clicking outside
-      window.addEventListener('click', (e) => {
-        if (!e.target.matches('.area-select-btn') && !e.target.matches('.area-select-btn *')) {
-          areaDropdown.classList.remove('show');
-        }
-      });
-
-      // Initialize with default area
-      updateTherapistList('san-fernando');
+      // Load therapists on page load
+      loadTherapists();
     });
+  </script>
+</body>
 
-    // Dropdown functionality
-    const areaSelectBtn = document.getElementById('areaSelectBtn');
-    const areaDropdown = document.getElementById('areaDropdown');
-
-    areaSelectBtn.addEventListener('click', () => {
-      areaDropdown.classList.toggle('show');
-    });
-
-    areaDropdown.addEventListener('click', (e) => {
-      if (e.target.tagName === 'A') {
-        const area = e.target.getAttribute('data-area');
-        updateTherapistList(area);
-        areaSelectBtn.innerHTML = `${e.target.innerHTML} <i class="fas fa-chevron-down"></i>`;
-        areaDropdown.classList.remove('show');
-      }
+</html>
     });
 
     window.addEventListener('click', (e) => {

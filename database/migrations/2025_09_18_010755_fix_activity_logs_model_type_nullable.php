@@ -11,9 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('otp_codes_table_fixed', function (Blueprint $table) {
-            $table->id();
-            $table->timestamps();
+        Schema::table('activity_logs', function (Blueprint $table) {
+            $table->string('model_type')->nullable()->change();
         });
     }
 
@@ -22,6 +21,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('otp_codes_table_fixed');
+        Schema::table('activity_logs', function (Blueprint $table) {
+            $table->string('model_type')->nullable(false)->change();
+        });
     }
 };

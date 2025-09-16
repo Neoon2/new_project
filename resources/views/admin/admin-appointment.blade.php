@@ -534,15 +534,15 @@ const appointmentsByStatus = @json($appointmentsByStatus);
 
 // Tab switching functionality
 function switchTab(tabName) {
+    // Hide all tab contents
+    const tabContents = document.querySelectorAll('.tab-content');
+    tabContents.forEach(content => content.classList.add('hidden'));
+    
     // Remove active class from all tabs
-    document.querySelectorAll('.appointment-tab').forEach(tab => {
+    const tabs = document.querySelectorAll('.appointment-tab');
+    tabs.forEach(tab => {
         tab.classList.remove('border-blue-500', 'text-blue-600');
         tab.classList.add('border-transparent', 'text-gray-500');
-    });
-    
-    // Hide all tab content
-    document.querySelectorAll('.tab-content').forEach(content => {
-        content.classList.add('hidden');
     });
     
     // Activate selected tab
@@ -552,11 +552,15 @@ function switchTab(tabName) {
     
     // Show selected content
     document.getElementById(`content-${tabName}`).classList.remove('hidden');
+    
+    // Save current tab to localStorage
+    localStorage.setItem('adminAppointmentActiveTab', tabName);
 }
 
-// Initialize with upcoming tab active
+// Initialize with saved tab or default to confirmed
 document.addEventListener('DOMContentLoaded', function() {
-    switchTab('upcoming');
+    const savedTab = localStorage.getItem('adminAppointmentActiveTab') || 'confirmed';
+    switchTab(savedTab);
     initializeScrollEffects();
 });
 
@@ -710,19 +714,17 @@ function viewAppointment(appointmentId) {
     };
     const statusName = statusNames[appointment.status.toLowerCase()] || appointment.status;
     
-    // Calculate pricing
+    // Calculate pricing - Match customer booking summary logic
     const hours = parseInt(appointment.hours) || 0;
     const pax = parseInt(appointment.pax) || 1;
     
-    // Pricing logic: ₱500 per hour + ₱1000 per pax for 2 hours
-    const durationCost = hours * 500;
+    // Pricing logic: ₱1000 base service + ₱500 surcharge if exceeding 2 hours
+    let totalCost = 1000; // Base service cost
     
-    // Pax cost: ₱1000 per pax for 2 hours (minimum)
-    const basePaxHours = 2;
-    const paxCostPerHour = 1000 / basePaxHours; // ₱500 per pax per hour
-    const paxCost = pax * paxCostPerHour * Math.max(hours, basePaxHours);
-    
-    const totalCost = durationCost + paxCost;
+    // Add ₱500 surcharge if booking exceeds 2 hours
+    if (hours > 2) {
+        totalCost += 500;
+    }
     
     // Format currency
     const formatCurrency = (amount) => `₱${amount.toLocaleString('en-PH')}`;
@@ -749,8 +751,8 @@ function viewAppointment(appointmentId) {
                 
                 <div class="bg-gray-100 p-3 rounded-lg">
                     <h4 class="font-semibold text-gray-700 mb-2">Payment Details</h4>
-                    <p><span class="font-medium">Hours:</span> ${hours}h × ₱500 = ${formatCurrency(durationCost)}</p>
-                    <p><span class="font-medium">Pax:</span> ${pax} × ${Math.max(hours, basePaxHours)}h × ₱500 = ${formatCurrency(paxCost)}</p>
+                    <p><span class="font-medium">Base Service:</span> ₱1,000</p>
+                    ${hours > 2 ? `<p><span class="font-medium">Duration (${hours}h):</span> ₱500</p>` : ''}
                     <p class="border-t pt-2 mt-2"><span class="font-bold text-lg">Total Amount:</span> <span class="font-bold text-lg text-green-600">${formatCurrency(totalCost)}</span></p>
                 </div>
             </div>

@@ -337,7 +337,7 @@
       background: linear-gradient(120deg, #f8fffa 0%, #e6fff7 100%);
       border-radius: 12px;
       box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
-      padding: 24px 20px 18px 20px;
+      padding: 10px 20px 18px 20px;
       display: flex;
       flex-direction: column;
       min-height: 220px;
@@ -427,24 +427,24 @@
 
   <body>
     <!-- Navigation -->
-    <nav class="navbar" style="background: rgba(26, 25, 25, 0.1); backdrop-filter: blur(6px);">
+    <nav class="navbar" style="background: rgba(128, 128, 128, 0.75);">
       <div class="container">
         <div class="logo">
-          <a href="user-homepage"><img src="{{ asset('images/icon-logo/j4winn.png') }}" alt="J4WIN MASSAGE" class="logo-img" style="width: 250px; height: auto;"></a>
+          <a href="user-homepage"><img src="{{ asset('images/icon-logo/J4winn.png') }}" alt="J4WIN MASSAGE" class="logo-img" style="width: 250px; height: auto;"></a>
         </div>
         <button class="mobile-menu-btn" aria-label="Toggle menu"><i class="fas fa-bars"></i></button>
         <div class="nav-container">
-          <ul class="nav-links">
-            <li><a href="user-homepage">Home</a></li>
+          <ul class="nav-links" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8);">
+            <li><a href="user-homepage" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">Home</a></li>
             <li class="dropdown">
-              <a href="#" class="dropdown-toggle">About Us<i class="fas fa-chevron-down"></i></a>
-              <ul class="dropdown-menu">
-                <li><a href="user-aboutus">About Us</a></li>
-                <li><a href="user-whyus">Why Us</a></li>
+              <a href="#" class="dropdown-toggle" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">About Us<i class="fas fa-chevron-down"></i></a>
+              <ul class="dropdown-menu" style="background: rgba(128, 128, 128, 0.75);">
+                <li><a href="user-aboutus" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">About Us</a></li>
+                <li><a href="user-whyus" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">Why Us</a></li>
               </ul>
             </li>
-            <li><a href="user-services">Services</a></li>
-            <li><a href="user-branches">Branches</a></li>
+            <li><a href="user-services" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">Services</a></li>
+            <li><a href="user-branches" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">Branches</a></li>
           </ul>
           <a href="user-profile" class="login-icon" id="userBtn"><i class="fas fa-user"></i></a>
         </div>
@@ -709,8 +709,8 @@
                 </div>
             </div>
         </div>
-        <div style="border-top: 1px solid #fff; margin-top: 38px; padding: 18px 0 0 0; text-align: center; font-size: 1rem;">
-            Copyright 2025. All rights reserved.
+        <div style="border-top: 1px solid #fff; margin-top: 38px; padding: 10px 0; text-align: center; font-size: 1rem; display: flex; justify-content: center; align-items: center;">
+            <span style="font-weight: 500;">Copyright 2025. All rights reserved.</span>
         </div>
     </footer>
 @include('partials.appointment-modal')

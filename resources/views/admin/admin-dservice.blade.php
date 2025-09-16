@@ -1,7 +1,7 @@
 @extends('admin.layouts.app')
 
 @php
-$activeRoute = 'admin.service';
+$activeRoute = 'admin.services';
 @endphp
 
 @section('content')
@@ -58,6 +58,22 @@ $activeRoute = 'admin.service';
         box-shadow: 0 6px 20px rgba(255, 140, 66, 0.4);
     }
 
+    .char-counter {
+        display: block;
+        font-size: 12px;
+        color: #666;
+        margin-top: 4px;
+        text-align: right;
+    }
+
+    .char-counter.warning {
+        color: #ff8c42;
+    }
+
+    .char-counter.danger {
+        color: #dc3545;
+    }
+
     .services-grid {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
@@ -72,20 +88,59 @@ $activeRoute = 'admin.service';
     .service-card {
         background: white;
         border-radius: 12px;
-        padding: 16px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-        transition: all 0.3s ease;
-        border: 1px solid #e1e8ed;
-        min-height: 280px;
-        display: flex;
-        flex-direction: column;
-        width: 100%;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        transition: transform 0.2s, box-shadow 0.2s;
+        position: relative;
+        border: 1px solid #e9ecef;
+        min-height: 320px;
         max-width: 100%;
+        display: flex !important;
+        flex-direction: column;
+        padding: 16px;
+        margin-bottom: 16px;
+        visibility: visible !important;
+        opacity: 1 !important;
+    }
+
+    .service-image {
+        width: 100%;
+        height: 120px;
+        margin-bottom: 12px;
+        border-radius: 8px;
+        overflow: hidden;
+        background: #f8f9fa;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .service-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 8px;
+        transition: transform 0.2s ease;
+    }
+
+    .service-img:hover {
+        transform: scale(1.05);
+    }
+
+    .service-card:not(:has(.service-image)) {
+        min-height: 280px;
     }
 
     .service-card:hover {
         transform: translateY(-4px);
         box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    .service-card.inactive-service {
+        opacity: 0.6;
+        background: #f5f5f5;
+        display: flex !important;
+        visibility: visible !important;
     }
 
     .card-header {
@@ -156,6 +211,12 @@ $activeRoute = 'admin.service';
         color: #f57c00;
     }
 
+    .service-content {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
     .service-content h3 {
         font-size: 1.2rem;
         font-weight: 600;
@@ -168,6 +229,13 @@ $activeRoute = 'admin.service';
         font-size: 14px;
         line-height: 1.5;
         margin-bottom: 20px;
+        word-wrap: break-word;
+        word-break: break-word;
+        overflow-wrap: break-word;
+        hyphens: auto;
+        white-space: pre-wrap;
+        max-width: 100%;
+        text-align: justify;
     }
 
     .service-details {
@@ -195,6 +263,7 @@ $activeRoute = 'admin.service';
         gap: 10px;
         border-top: 1px solid #e9ecef;
         padding-top: 15px;
+        margin-top: auto;
     }
 
     .unhide-btn,
@@ -703,33 +772,32 @@ $activeRoute = 'admin.service';
         }
     }
 
-    /* Hidden service state - blurred instead of vanished */
+    /* Hidden service state - visible but marked as hidden */
     .service-card.hidden {
-        filter: blur(2px);
-        opacity: 0.5;
+        opacity: 0.7;
         background-color: #f8f9fa;
-        pointer-events: none;
+        border: 2px dashed #dc3545;
         position: relative;
+        display: flex !important;
+        visibility: visible !important;
     }
 
     .service-card.hidden::before {
-        content: "HIDDEN";
+        content: "HIDDEN FROM USERS";
         position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
+        top: 8px;
+        right: 8px;
         background: rgba(220, 53, 69, 0.9);
         color: white;
-        padding: 8px 16px;
-        border-radius: 20px;
+        padding: 4px 8px;
+        border-radius: 12px;
         font-weight: bold;
-        font-size: 12px;
+        font-size: 10px;
         z-index: 10;
-        letter-spacing: 1px;
+        letter-spacing: 0.5px;
     }
 
     .service-card.hidden .service-content h3 {
-        text-decoration: line-through;
         color: #6c757d;
     }
 
@@ -748,269 +816,68 @@ $activeRoute = 'admin.service';
         </div>
 
         <div class="services-grid">
-            <!-- Deep Tissue Massage -->
-            <div class="service-card" data-service-id="1">
+            @forelse($services as $service)
+            <div class="service-card {{ !$service->is_active ? 'hidden' : '' }}" data-service-id="{{ $service->id }}" style="display: flex !important;">
                 <div class="card-header">
                     <div class="card-actions">
-                        <button class="edit-btn" onclick="editService(1)">
+                        <button class="edit-btn" onclick="editService({{ $service->id }})">
                             <i class="fas fa-edit"></i>
                         </button>
-                        <button class="delete-btn" onclick="deleteService(1)">
+                        <button class="delete-btn" onclick="deleteService({{ $service->id }})">
                             <i class="fas fa-trash"></i>
                         </button>
                     </div>
-                    <span class="difficulty-badge high">High</span>
+                    <span class="difficulty-badge {{ $service->difficulty }}">{{ ucfirst($service->difficulty) }}</span>
                 </div>
 
+                @if($service->image_url)
+                <div class="service-image">
+                    <img src="{{ asset('storage/app/public/' . $service->image_url) }}" alt="{{ $service->name }}" class="service-img">
+                </div>
+                @endif
+
                 <div class="service-content">
-                    <h3>J4win Massage</h3>
-                    <p>Therapeutic massage targeting deep muscle tissue</p>
+                    <h3>{{ $service->name }}</h3>
+                    <p>{{ $service->description }}</p>
 
                     <div class="service-details">
                         <div class="detail-item">
                             <i class="fas fa-clock"></i>
-                            <span>90 min</span>
+                            <span>{{ $service->duration }} min</span>
                         </div>
                         <div class="detail-item">
                             <i class="fas fa-peso-sign"></i>
-                            <span>₱1000</span>
+                            <span>{{ $service->formatted_price }}</span>
                         </div>
                         <div class="detail-item">
-                            <i class="fas fa-users"></i>
-                            <span>156 bookings</span>
+                            <i class="fas fa-chart-line"></i>
+                            <span>{{ $service->booking_count }} bookings</span>
                         </div>
+                        @if($service->image_url)
                         <div class="detail-item">
-                            <i class="fas fa-star"></i>
-                            <span>4.8 rating</span>
+                            <i class="fas fa-image"></i>
+                            <span>Custom Image</span>
                         </div>
+                        @else
+                        <div class="detail-item">
+                            <i class="fas fa-image text-gray-400"></i>
+                            <span class="text-gray-400">No Image</span>
+                        </div>
+                        @endif
                     </div>
                 </div>
 
                 <div class="card-footer">
-                    <button class="unhide-btn" onclick="toggleVisibility(1, true)">Unhide</button>
-                    <button class="hide-btn" onclick="toggleVisibility(1, false)">Hide</button>
+                    <button class="unhide-btn" onclick="toggleVisibility({{ $service->id }}, true)" {{ $service->is_active ? 'style=display:none' : '' }}>Unhide</button>
+                    <button class="hide-btn" onclick="toggleVisibility({{ $service->id }}, false)" {{ !$service->is_active ? 'style=display:none' : '' }}>Hide</button>
                 </div>
             </div>
-
-            <!-- Combination Massage -->
-            <div class="service-card" data-service-id="2">
-                <div class="card-header">
-                    <div class="card-actions">
-                        <button class="edit-btn" onclick="editService(2)">
-                            <i class="fas fa-edit"></i>
-                        </button>
-                        <button class="delete-btn" onclick="deleteService(2)">
-                            <i class="fas fa-trash"></i>
-                        </button>
-                    </div>
-                    <span class="difficulty-badge high">High</span>
-                </div>
-
-                <div class="service-content">
-                    <h3>Combination Massage</h3>
-                    <p>Mainly deep tissue massage, combining stretching and pressure techniques to relieve tension and improve flexibility.</p>
-
-                    <div class="service-details">
-                        <div class="detail-item">
-                            <i class="fas fa-clock"></i>
-                            <span>90 min</span>
-                        </div>
-                        <div class="detail-item">
-                            <i class="fas fa-peso-sign"></i>
-                            <span>₱1000</span>
-                        </div>
-                        <div class="detail-item">
-                            <i class="fas fa-users"></i>
-                            <span>124 bookings</span>
-                        </div>
-                        <div class="detail-item">
-                            <i class="fas fa-star"></i>
-                            <span>4.7 rating</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="card-footer">
-                    <button class="unhide-btn" onclick="toggleVisibility(2, true)">Unhide</button>
-                    <button class="hide-btn" onclick="toggleVisibility(2, false)">Hide</button>
-                </div>
+            @empty
+            <div class="col-span-full text-center py-8">
+                <i class="fas fa-spa text-4xl text-gray-400 mb-4"></i>
+                <p class="text-gray-600">No services found. Click "Add New Service" to get started.</p>
             </div>
-
-            <!-- Swedish Massage -->
-            <div class="service-card" data-service-id="3">
-                <div class="card-header">
-                    <div class="card-actions">
-                        <button class="edit-btn" onclick="editService(3)">
-                            <i class="fas fa-edit"></i>
-                        </button>
-                        <button class="delete-btn" onclick="deleteService(3)">
-                            <i class="fas fa-trash"></i>
-                        </button>
-                    </div>
-                    <span class="difficulty-badge medium">Medium</span>
-                </div>
-
-                <div class="service-content">
-                    <h3>Swedish Massage</h3>
-                    <p>Classic relaxation massage with gentle strokes</p>
-
-                    <div class="service-details">
-                        <div class="detail-item">
-                            <i class="fas fa-clock"></i>
-                            <span>90 min</span>
-                        </div>
-                        <div class="detail-item">
-                            <i class="fas fa-peso-sign"></i>
-                            <span>₱1000</span>
-                        </div>
-                        <div class="detail-item">
-                            <i class="fas fa-users"></i>
-                            <span>124 bookings</span>
-                        </div>
-                        <div class="detail-item">
-                            <i class="fas fa-star"></i>
-                            <span>4.7 rating</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="card-footer">
-                    <button class="unhide-btn" onclick="toggleVisibility(3, true)">Unhide</button>
-                    <button class="hide-btn" onclick="toggleVisibility(3, false)">Hide</button>
-                </div>
-            </div>
-
-            <!-- Shiatsu Massage -->
-            <div class="service-card" data-service-id="4">
-                <div class="card-header">
-                    <div class="card-actions">
-                        <button class="edit-btn" onclick="editService(4)">
-                            <i class="fas fa-edit"></i>
-                        </button>
-                        <button class="delete-btn" onclick="deleteService(4)">
-                            <i class="fas fa-trash"></i>
-                        </button>
-                    </div>
-                    <span class="difficulty-badge medium">Medium</span>
-                </div>
-
-                <div class="service-content">
-                    <h3>Shiatsu Massage</h3>
-                    <p>Shiatsu massage uses gentle pressure to balance energy without using oil.</p>
-
-                    <div class="service-details">
-                        <div class="detail-item">
-                            <i class="fas fa-clock"></i>
-                            <span>90 min</span>
-                        </div>
-                        <div class="detail-item">
-                            <i class="fas fa-peso-sign"></i>
-                            <span>₱1000</span>
-                        </div>
-                        <div class="detail-item">
-                            <i class="fas fa-users"></i>
-                            <span>98 bookings</span>
-                        </div>
-                        <div class="detail-item">
-                            <i class="fas fa-star"></i>
-                            <span>4.8 rating</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="card-footer">
-                    <button class="unhide-btn" onclick="toggleVisibility(4, true)">Unhide</button>
-                    <button class="hide-btn" onclick="toggleVisibility(4, false)">Hide</button>
-                </div>
-            </div>
-
-            <!-- Thai Massage -->
-            <div class="service-card" data-service-id="5">
-                <div class="card-header">
-                    <div class="card-actions">
-                        <button class="edit-btn" onclick="editService(5)">
-                            <i class="fas fa-edit"></i>
-                        </button>
-                        <button class="delete-btn" onclick="deleteService(5)">
-                            <i class="fas fa-trash"></i>
-                        </button>
-                    </div>
-                    <span class="difficulty-badge medium">Medium</span>
-                </div>
-
-                <div class="service-content">
-                    <h3>Thai Massage</h3>
-                    <p>Combines acupressure, assisted yoga poses</p>
-
-                    <div class="service-details">
-                        <div class="detail-item">
-                            <i class="fas fa-clock"></i>
-                            <span>90 min</span>
-                        </div>
-                        <div class="detail-item">
-                            <i class="fas fa-peso-sign"></i>
-                            <span>₱1000</span>
-                        </div>
-                        <div class="detail-item">
-                            <i class="fas fa-users"></i>
-                            <span>98 bookings</span>
-                        </div>
-                        <div class="detail-item">
-                            <i class="fas fa-star"></i>
-                            <span>4.9 rating</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="card-footer">
-                    <button class="unhide-btn" onclick="toggleVisibility(5, true)">Unhide</button>
-                    <button class="hide-btn" onclick="toggleVisibility(5, false)">Hide</button>
-                </div>
-            </div>
-
-            <!-- Aromatherapy Massage -->
-            <div class="service-card" data-service-id="6">
-                <div class="card-header">
-                    <div class="card-actions">
-                        <button class="edit-btn" onclick="editService(6)">
-                            <i class="fas fa-edit"></i>
-                        </button>
-                        <button class="delete-btn" onclick="deleteService(6)">
-                            <i class="fas fa-trash"></i>
-                        </button>
-                    </div>
-                    <span class="difficulty-badge low">Low</span>
-                </div>
-
-                <div class="service-content">
-                    <h3>Aromatherapy Massage</h3>
-                    <p>Massage with essential oils for relaxation</p>
-
-                    <div class="service-details">
-                        <div class="detail-item">
-                            <i class="fas fa-clock"></i>
-                            <span>90 min</span>
-                        </div>
-                        <div class="detail-item">
-                            <i class="fas fa-peso-sign"></i>
-                            <span>₱1000</span>
-                        </div>
-                        <div class="detail-item">
-                            <i class="fas fa-users"></i>
-                            <span>67 bookings</span>
-                        </div>
-                        <div class="detail-item">
-                            <i class="fas fa-star"></i>
-                            <span>4.6 rating</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="card-footer">
-                    <button class="unhide-btn" onclick="toggleVisibility(6, true)">Unhide</button>
-                    <button class="hide-btn" onclick="toggleVisibility(6, false)">Hide</button>
-                </div>
-            </div>
+            @endforelse
         </div>
     </div>
     </main>
@@ -1023,30 +890,51 @@ $activeRoute = 'admin.service';
             <h2 id="modalTitle">Add New Service</h2>
             <span class="close" onclick="closeModal()">&times;</span>
         </div>
-        <form id="serviceForm">
+        <form id="serviceForm" enctype="multipart/form-data">
+            @csrf
+            <input type="hidden" id="serviceId" name="service_id">
             <div class="form-group">
                 <label for="serviceName">Service Name:</label>
-                <input type="text" id="serviceName" required>
+                <input type="text" id="serviceName" name="name" required>
             </div>
             <div class="form-group">
                 <label for="serviceDescription">Description:</label>
-                <textarea id="serviceDescription" required></textarea>
+                <textarea id="serviceDescription" name="description" maxlength="255" required 
+                    style="word-wrap: break-word; word-break: break-word; white-space: pre-wrap; overflow-wrap: break-word; hyphens: auto; resize: vertical; min-height: 80px; line-height: 1.5;"
+                    placeholder="Enter service description."
+                    oninput="updateCharCounter(this); autoBreakText(this)"
+                    onpaste="setTimeout(() => autoBreakText(this), 10)"></textarea>
+                <small class="char-counter">0/255 characters</small>
+                <small class="text-helper" style="display: block; color: #6b7280; font-size: 12px; margin-top: 4px;"></small>
             </div>
             <div class="form-group">
                 <label for="serviceDuration">Duration (minutes):</label>
-                <input type="number" id="serviceDuration" required>
+                <select id="serviceDuration" name="duration" required>
+                    <option value="60">60 minutes (1 hour)</option>
+                    <option value="120" selected>120 minutes (2 hours)</option>
+                </select>
             </div>
             <div class="form-group">
                 <label for="servicePrice">Price (₱):</label>
-                <input type="number" id="servicePrice" required>
+                <input type="number" id="servicePrice" name="price" min="500" max="1000" step="1" required>
+                <small style="display: block; color: #6c757d; font-size: 12px; margin-top: 4px;">Price range: ₱500 - ₱1,000</small>
             </div>
             <div class="form-group">
                 <label for="serviceDifficulty">Difficulty:</label>
-                <select id="serviceDifficulty" required>
+                <select id="serviceDifficulty" name="difficulty" required>
                     <option value="low">Low</option>
                     <option value="medium">Medium</option>
                     <option value="high">High</option>
                 </select>
+            </div>
+            <div class="form-group">
+                <label for="serviceImage">Service Image (optional):</label>
+                <input type="file" id="serviceImage" name="image" accept="image/*" onchange="previewImage(this)">
+                <small class="text-gray-600">Max size: 2MB. Formats: JPEG, PNG, JPG, GIF</small>
+                <div id="imagePreview" class="image-preview" style="display: none;">
+                    <img id="previewImg" src="" alt="Preview" style="max-width: 200px; max-height: 150px; margin-top: 10px; border-radius: 8px; border: 1px solid #ddd;">
+                    <button type="button" onclick="removeImagePreview()" style="display: block; margin-top: 5px; padding: 4px 8px; background: #dc3545; color: white; border: none; border-radius: 4px; font-size: 12px; cursor: pointer;">Remove Image</button>
+                </div>
             </div>
             <div class="form-actions">
                 <button type="button" onclick="closeModal()">Cancel</button>
@@ -1081,99 +969,137 @@ $activeRoute = 'admin.service';
 </div>
 
 <script>
-    // Services data storage with localStorage persistence
-    const defaultServices = [{
-            id: 1,
-            name: "Couple Massage",
-            description: "Therapeutic massage targeting deep muscle tissue",
-            duration: 120,
-            price: 1000,
-            bookings: 156,
-            rating: 4.8,
-            difficulty: "high",
-            visible: true
-        },
-        {
-            id: 2,
-            name: "Combination Massage",
-            description: "Mainly deep tissue massage, combining stretching and pressure techniques to relieve tension and improve flexibility.",
-            duration: 120,
-            price: 1000,
-            bookings: 15,
-            rating: 4.7,
-            difficulty: "high",
-            visible: true
-        },
-        {
-            id: 3,
-            name: "Swedish Massage",
-            description: "Classic relaxation massage with gentle strokes",
-            duration: 120,
-            price: 1000,
-            bookings: 24,
-            rating: 4.7,
-            difficulty: "medium",
-            visible: true
-        },
-        {
-            id: 4,
-            name: "Shiatsu Massage",
-            description: "Shiatsu massage uses gentle pressure to balance energy without using oil.",
-            duration: 120,
-            price: 1000,
-            bookings: 19,
-            rating: 4.8,
-            difficulty: "medium",
-            visible: true
-        },
-        {
-            id: 5,
-            name: "Thai Massage",
-            description: "Combines acupressure, assisted yoga poses",
-            duration: 120,
-            price: 1000,
-            bookings: 21,
-            rating: 4.9,
-            difficulty: "medium",
-            visible: true
-        },
-        {
-            id: 6,
-            name: " J4win Signatured Massage",
-            description: "Massage with essential oils for relaxation",
-            duration: 120,
-            price: 1000,
-            bookings: 23,
-            rating: 4.6,
-            difficulty: "low",
-            visible: true
-        }
-    ];
-
-    // Load services from localStorage or use defaults
-    let services = loadServicesFromStorage();
-
     let currentEditingId = null;
 
-    // Storage functions
-    function saveServicesToStorage() {
-        try {
-            localStorage.setItem('mamamo_services', JSON.stringify(services));
-        } catch (error) {
-            console.error('Error saving services to localStorage:', error);
+    // CSRF token for AJAX requests
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 
+                     document.querySelector('input[name="_token"]')?.value;
+
+    // Notification system
+    function showNotification(message, type = 'info') {
+        // Remove existing notifications
+        const existingNotifications = document.querySelectorAll('.notification');
+        existingNotifications.forEach(n => n.remove());
+
+        // Create notification element
+        const notification = document.createElement('div');
+        notification.className = `notification notification-${type}`;
+        notification.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            z-index: 10000;
+            max-width: 400px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            animation: slideIn 0.3s ease-out;
+        `;
+
+        // Set background color based on type
+        const colors = {
+            success: '#10b981',
+            error: '#ef4444',
+            info: '#3b82f6',
+            warning: '#f59e0b'
+        };
+        notification.style.backgroundColor = colors[type] || colors.info;
+
+        notification.textContent = message;
+        document.body.appendChild(notification);
+
+        // Auto remove after 3 seconds
+        setTimeout(() => {
+            notification.style.animation = 'slideOut 0.3s ease-in';
+            setTimeout(() => notification.remove(), 300);
+        }, 3000);
+    }
+
+    // Add CSS for notification animations and character counter styling
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes slideOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+        .char-counter.warning {
+            color: #f59e0b !important;
+            font-weight: 600;
+        }
+        .char-counter.danger {
+            color: #ef4444 !important;
+            font-weight: 600;
+        }
+        .text-helper {
+            font-style: italic;
+        }
+    `;
+    document.head.appendChild(style);
+
+    // Auto text breaking function
+    function autoBreakText(textarea) {
+        if (!textarea) return;
+        
+        let text = textarea.value;
+        const maxLineLength = 50; // Approximate characters per line
+        
+        // Split text into words
+        const words = text.split(' ');
+        let processedText = '';
+        let currentLine = '';
+        
+        words.forEach((word, index) => {
+            // Check if adding this word would exceed line length
+            if (currentLine.length + word.length + 1 > maxLineLength && currentLine.length > 0) {
+                processedText += currentLine.trim() + '\n';
+                currentLine = word + ' ';
+            } else {
+                currentLine += word + ' ';
+            }
+            
+            // If it's the last word, add the remaining line
+            if (index === words.length - 1) {
+                processedText += currentLine.trim();
+            }
+        });
+        
+        // Only update if the text has changed to avoid cursor jumping
+        if (textarea.value !== processedText) {
+            const cursorPosition = textarea.selectionStart;
+            textarea.value = processedText;
+            
+            // Restore cursor position (approximately)
+            const newCursorPosition = Math.min(cursorPosition, processedText.length);
+            textarea.setSelectionRange(newCursorPosition, newCursorPosition);
         }
     }
 
-    function loadServicesFromStorage() {
-        try {
-            const stored = localStorage.getItem('mamamo_services');
-            if (stored) {
-                return JSON.parse(stored);
-            }
-        } catch (error) {
-            console.error('Error loading services from localStorage:', error);
+    // Character counter function
+    function updateCharCounter(textarea) {
+        if (!textarea) return;
+        
+        const charCounter = document.querySelector('.char-counter');
+        if (!charCounter) return;
+        
+        const currentLength = textarea.value.length;
+        const maxLength = 255;
+        
+        charCounter.textContent = `${currentLength}/${maxLength} characters`;
+        
+        // Add warning/danger classes based on character count
+        charCounter.classList.remove('warning', 'danger');
+        if (currentLength > maxLength * 0.8) {
+            charCounter.classList.add('warning');
         }
-        return [...defaultServices];
+        if (currentLength >= maxLength) {
+            charCounter.classList.add('danger');
+        }
     }
 
     // Add New Service functionality
@@ -1181,30 +1107,50 @@ $activeRoute = 'admin.service';
         currentEditingId = null;
         document.getElementById('modalTitle').textContent = 'Add New Service';
         document.getElementById('serviceForm').reset();
+        removeImagePreview();
         document.getElementById('serviceModal').style.display = 'block';
     }
 
     // Edit Service functionality
     function editService(serviceId) {
         currentEditingId = serviceId;
-        const service = services.find(s => s.id === serviceId);
+        
+        // Find service data from the DOM
+        const serviceCard = document.querySelector(`[data-service-id="${serviceId}"]`);
+        if (serviceCard) {
+            const name = serviceCard.querySelector('h3').textContent;
+            const description = serviceCard.querySelector('p').textContent;
+            const duration = serviceCard.querySelector('.detail-item:nth-child(1) span').textContent.replace(' min', '');
+            const price = serviceCard.querySelector('.detail-item:nth-child(2) span').textContent.replace('₱', '').replace(',', '');
+            const difficulty = serviceCard.querySelector('.difficulty-badge').textContent.toLowerCase();
+            const existingImage = serviceCard.querySelector('.service-img');
 
-        if (service) {
             document.getElementById('modalTitle').textContent = 'Edit Service';
-            document.getElementById('serviceName').value = service.name;
-            document.getElementById('serviceDescription').value = service.description;
-            document.getElementById('serviceDuration').value = service.duration;
-            document.getElementById('servicePrice').value = service.price;
-            document.getElementById('serviceDifficulty').value = service.difficulty;
+            document.getElementById('serviceId').value = serviceId;
+            document.getElementById('serviceName').value = name;
+            document.getElementById('serviceDescription').value = description;
+            document.getElementById('serviceDuration').value = duration;
+            document.getElementById('servicePrice').value = price;
+            document.getElementById('serviceDifficulty').value = difficulty;
+            
+            // Show existing image if available
+            if (existingImage) {
+                document.getElementById('previewImg').src = existingImage.src;
+                document.getElementById('imagePreview').style.display = 'block';
+            } else {
+                removeImagePreview();
+            }
+            
             document.getElementById('serviceModal').style.display = 'block';
         }
     }
 
     // Delete Service functionality
     function deleteService(serviceId) {
-        const service = services.find(s => s.id === serviceId);
-        if (service) {
-            showDeleteConfirmation(serviceId, service.name);
+        const serviceCard = document.querySelector(`[data-service-id="${serviceId}"]`);
+        if (serviceCard) {
+            const serviceName = serviceCard.querySelector('h3').textContent;
+            showDeleteConfirmation(serviceId, serviceName);
         }
     }
 
@@ -1231,11 +1177,31 @@ $activeRoute = 'admin.service';
 
     // Perform actual service deletion
     function performServiceDeletion(serviceId) {
-        services = services.filter(s => s.id !== serviceId);
-        saveServicesToStorage();
-        renderServices();
-        showNotification('Service deleted successfully!', 'success');
-        closeDeleteConfirmation();
+        fetch(`/admin/services/${serviceId}`, {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': csrfToken
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Remove the service card from DOM
+                const serviceCard = document.querySelector(`[data-service-id="${serviceId}"]`);
+                if (serviceCard) {
+                    serviceCard.remove();
+                }
+                showNotification(data.message, 'success');
+                closeDeleteConfirmation();
+            } else {
+                showNotification(data.message || 'Failed to delete service', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showNotification('An error occurred while deleting the service', 'error');
+        });
     }
 
     // Close delete confirmation popup
@@ -1246,61 +1212,152 @@ $activeRoute = 'admin.service';
         deleteModal.style.display = 'none';
     }
 
-    // Toggle Visibility functionality
-    function toggleVisibility(serviceId, visible) {
-        const service = services.find(s => s.id === serviceId);
-        if (service) {
-            service.visible = visible;
-            saveServicesToStorage();
-            updateServiceCard(serviceId);
-            const action = visible ? 'unhidden' : 'hidden';
-            showNotification(`Service ${action} successfully!`, 'info');
+    // Toggle service visibility
+    function toggleVisibility(serviceId, makeVisible) {
+        fetch(`/admin/services/${serviceId}/toggle`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': csrfToken
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Update the toggle buttons
+                const serviceCard = document.querySelector(`[data-service-id="${serviceId}"]`);
+                const hideBtn = serviceCard.querySelector('.hide-btn');
+                const unhideBtn = serviceCard.querySelector('.unhide-btn');
+                
+                if (data.is_active) {
+                    hideBtn.style.display = 'inline-block';
+                    unhideBtn.style.display = 'none';
+                    serviceCard.classList.remove('hidden');
+                    serviceCard.style.display = 'flex';
+                } else {
+                    hideBtn.style.display = 'none';
+                    unhideBtn.style.display = 'inline-block';
+                    serviceCard.classList.add('hidden');
+                    serviceCard.style.display = 'flex'; // Keep visible but marked as hidden
+                }
+                
+                const action = data.is_active ? 'shown' : 'hidden';
+                showNotification(`Service ${action} successfully!`, 'success');
+            } else {
+                showNotification(data.message || 'Failed to toggle service visibility', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showNotification('An error occurred while toggling service visibility', 'error');
+        });
+    }
+
+
+    // Image preview functionality
+    function previewImage(input) {
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('previewImg').src = e.target.result;
+                document.getElementById('imagePreview').style.display = 'block';
+            };
+            reader.readAsDataURL(input.files[0]);
         }
+    }
+
+    function removeImagePreview() {
+        document.getElementById('imagePreview').style.display = 'none';
+        document.getElementById('previewImg').src = '';
+        document.getElementById('serviceImage').value = '';
     }
 
     // Close Modal
     function closeModal() {
         document.getElementById('serviceModal').style.display = 'none';
+        removeImagePreview();
         currentEditingId = null;
+    }
+
+    // Save Service functionality
+    function saveService() {
+        const form = document.getElementById('serviceForm');
+        const formData = new FormData(form);
+        
+        const name = formData.get('name').trim();
+        const description = formData.get('description').trim();
+        const duration = parseInt(formData.get('duration'));
+        const price = parseFloat(formData.get('price'));
+        const difficulty = formData.get('difficulty');
+
+        // Validation
+        if (!name || !description || !duration || !price || !difficulty) {
+            showNotification('Please fill in all fields', 'error');
+            return;
+        }
+
+        if (duration <= 0 || duration > 300) {
+            showNotification('Duration must be between 1 and 300 minutes', 'error');
+            return;
+        }
+
+        if (price <= 0) {
+            showNotification('Price must be greater than 0', 'error');
+            return;
+        }
+
+        // Prepare form data for submission
+        const submitFormData = new FormData();
+        submitFormData.append('name', name);
+        submitFormData.append('description', description);
+        submitFormData.append('duration', duration);
+        submitFormData.append('price', price);
+        submitFormData.append('difficulty', difficulty);
+        submitFormData.append('_token', csrfToken);
+        
+        // Add image if selected
+        const imageFile = formData.get('image');
+        if (imageFile && imageFile.size > 0) {
+            submitFormData.append('image', imageFile);
+        }
+
+        let url = '/admin/services';
+        let method = 'POST';
+        
+        if (currentEditingId) {
+            url = `/admin/services/${currentEditingId}`;
+            method = 'POST';
+            submitFormData.append('_method', 'PUT');
+        }
+
+        fetch(url, {
+            method: method,
+            headers: {
+                'X-CSRF-TOKEN': csrfToken
+            },
+            body: submitFormData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showNotification(data.message, 'success');
+                closeModal();
+                // Reload the page to show updated services
+                window.location.reload();
+            } else {
+                showNotification(data.message || 'Failed to save service', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showNotification('An error occurred while saving the service', 'error');
+        });
     }
 
     // Handle form submission
     document.getElementById('serviceForm').addEventListener('submit', function(e) {
         e.preventDefault();
-
-        const formData = {
-            name: document.getElementById('serviceName').value,
-            description: document.getElementById('serviceDescription').value,
-            duration: parseInt(document.getElementById('serviceDuration').value),
-            price: parseInt(document.getElementById('servicePrice').value),
-            difficulty: document.getElementById('serviceDifficulty').value
-        };
-
-        if (currentEditingId) {
-            // Edit existing service
-            const service = services.find(s => s.id === currentEditingId);
-            if (service) {
-                Object.assign(service, formData);
-                saveServicesToStorage();
-                updateServiceCard(currentEditingId);
-                showNotification('Service updated successfully!', 'success');
-            }
-        } else {
-            // Add new service
-            const newService = {
-                id: Math.max(...services.map(s => s.id)) + 1,
-                ...formData,
-                bookings: 0,
-                rating: 0,
-                visible: true
-            };
-            services.unshift(newService);
-            saveServicesToStorage();
-            renderServices();
-            showNotification('Service added successfully!', 'success');
-        }
-
-        closeModal();
+        saveService();
     });
 
     // Update individual service card
@@ -1325,66 +1382,19 @@ $activeRoute = 'admin.service';
             // Update visibility state
             if (service.visible) {
                 card.classList.remove('hidden');
-                card.style.display = 'block';
+                card.style.display = 'flex';
             } else {
                 card.classList.add('hidden');
-                card.style.display = 'block'; // Keep visible but blurred
+                card.style.display = 'flex'; // Keep visible but marked as hidden
             }
         }
     }
 
-    // Render all services (for adding new services)
+    // This function is no longer needed as we use server-side rendering
     function renderServices() {
-        const grid = document.querySelector('.services-grid');
-        grid.innerHTML = '';
-
-        services.forEach(service => {
-            const cardHTML = `
-            <div class="service-card ${!service.visible ? 'hidden' : ''}" data-service-id="${service.id}" style="display: block;">
-                <div class="card-header">
-                    <div class="card-actions">
-                        <button class="edit-btn" onclick="editService(${service.id})">
-                            <i class="fas fa-edit"></i>
-                        </button>
-                        <button class="delete-btn" onclick="deleteService(${service.id})">
-                            <i class="fas fa-trash"></i>
-                        </button>
-                    </div>
-                    <span class="difficulty-badge ${service.difficulty}">${service.difficulty.charAt(0).toUpperCase() + service.difficulty.slice(1)}</span>
-                </div>
-                
-                <div class="service-content">
-                    <h3>${service.name}</h3>
-                    <p>${service.description}</p>
-                    
-                    <div class="service-details">
-                        <div class="detail-item">
-                            <i class="fas fa-clock"></i>
-                            <span>${service.duration} min</span>
-                        </div>
-                        <div class="detail-item">
-                            <i class="fas fa-peso-sign"></i>
-                            <span>₱${service.price}</span>
-                        </div>
-                        <div class="detail-item">
-                            <i class="fas fa-users"></i>
-                            <span>${service.bookings} bookings</span>
-                        </div>
-                        <div class="detail-item">
-                            <i class="fas fa-star"></i>
-                            <span>${service.rating} rating</span>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="card-footer">
-                    <button class="unhide-btn" onclick="toggleVisibility(${service.id}, true)">Unhide</button>
-                    <button class="hide-btn" onclick="toggleVisibility(${service.id}, false)">Hide</button>
-                </div>
-            </div>
-        `;
-            grid.innerHTML += cardHTML;
-        });
+        // Services are now rendered server-side via Blade template
+        // This function is kept for compatibility but does nothing
+        console.log('Services rendered via server-side Blade template');
     }
 
     // Show notification
@@ -1533,7 +1543,7 @@ $activeRoute = 'admin.service';
             const serviceDescription = card.querySelector('p').textContent.toLowerCase();
 
             if (serviceName.includes(searchTerm) || serviceDescription.includes(searchTerm)) {
-                card.style.display = 'block';
+                card.style.display = 'flex';
             } else {
                 card.style.display = 'none';
             }
@@ -1569,8 +1579,12 @@ $activeRoute = 'admin.service';
 
     // Initialize the page
     document.addEventListener('DOMContentLoaded', function() {
-        // Load and render services from storage
-        renderServices();
+        // Ensure all service cards are visible
+        const serviceCards = document.querySelectorAll('.service-card');
+        serviceCards.forEach(card => {
+            card.style.display = 'flex';
+            card.style.visibility = 'visible';
+        });
 
         // Add mobile menu functionality
         const mobileMenuBtn = document.getElementById('mobileMenuBtn');
@@ -1588,8 +1602,21 @@ $activeRoute = 'admin.service';
                 closeMobileSidebar();
             }
         });
-
-       
+        
+        // Add character counter functionality for description textarea
+        const descriptionTextarea = document.getElementById('serviceDescription');
+        const charCounter = document.querySelector('.char-counter');
+        
+        if (descriptionTextarea && charCounter) {
+            // Update counter on input
+            descriptionTextarea.addEventListener('input', function() {
+                updateCharCounter(this);
+                autoBreakText(this);
+            });
+            
+            // Initialize counter
+            updateCharCounter(descriptionTextarea);
+        }
     });
 
     // Export/Import functionality (bonus feature)

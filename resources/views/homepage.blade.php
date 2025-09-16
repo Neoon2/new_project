@@ -93,24 +93,24 @@
 
 <body>
   <!-- Navigation -->
-  <nav class="navbar" style="background: rgba(26, 25, 25, 0.1); backdrop-filter: blur(6px);">
+  <nav class="navbar" style="background: rgba(128, 128, 128, 0.75);">
     <div class="container">
       <div class="logo">
         <a href="/"><img src="{{ asset('images/icon-logo/j4winn.png') }}" alt="J4WIN MASSAGE" class="logo-img" style="width: 250px; height: auto;"></a>
       </div>
       <button class="mobile-menu-btn" aria-label="Toggle menu"><i class="fas fa-bars"></i></button>
       <div class="nav-container">
-        <ul class="nav-links">
-          <li><a href="/">Home</a></li>
+        <ul class="nav-links" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8);">
+          <li><a href="/" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">Home</a></li>
           <li class="dropdown">
-            <a href="#" class="dropdown-toggle">About Us<i class="fas fa-chevron-down"></i></a>
-            <ul class="dropdown-menu">
-              <li><a href="aboutus">About Us</a></li>
-              <li><a href="whyus">Why Us</a></li>
+            <a href="#" class="dropdown-toggle" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">About Us<i class="fas fa-chevron-down"></i></a>
+            <ul class="dropdown-menu" style="background: rgba(128, 128, 128, 0.75);">
+              <li><a href="aboutus" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">About Us</a></li>
+              <li><a href="whyus" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">Why Us</a></li>
             </ul>
           </li>
-          <li><a href="service">Services</a></li>
-          <li><a href="branches">Branches</a></li>
+          <li><a href="service" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">Services</a></li>
+          <li><a href="branches" style="text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.8); font-weight: bold;">Branches</a></li>
         </ul>
         <div style="margin-left: 20px;">
           <button href="#login" class="login-signup-btn" id="loginBtn" style="background: #178a4c; color: #fff; border: none; border-radius: 8px; padding: 8px 16px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.3s ease;">
@@ -182,7 +182,7 @@
           <div class="form-group" style="margin-bottom: 8px;">
             <label style="font-size: 12px;">Date & Time</label>
             <div style="display: flex; gap: 5px;">
-              <input type="date" name="date" required style="flex:1; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+              <input type="date" name="date" required min="{{ date('Y-m-d') }}" style="flex:1; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
               <input type="time" name="time" required style="flex:1; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
             </div>
           </div>
@@ -192,8 +192,9 @@
               <input type="tel" name="contact_number" placeholder="+63" required style="width: 100%; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
             </div>
             <div class="form-group" style="flex:1;">
-              <label style="font-size: 12px;">Pax</label>
-              <input type="number" name="pax" min="1" required style="width: 100%; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+              <label style="font-size: 12px;">Pax <span style="color: #7f8c8d; font-size: 11px;">(1-3 people only)</span></label>
+              <input type="number" name="pax" min="1" max="3" required onchange="validateHeroPax(this, 'home')" oninput="validateHeroPax(this, 'home')" style="width: 100%; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+              <div id="heroHomePaxError" class="pax-error-notice" style="display: none; color: #e74c3c; font-size: 11px; margin-top: 2px; font-weight: 500;">⚠️ Booking is limited to 1-3 people only</div>
             </div>
           </div>
           <div class="form-group" style="margin-bottom: 8px;">
@@ -207,11 +208,8 @@
           <div class="form-row" style="display: flex; gap: 6px; margin-bottom: 8px;">
             <div class="form-group" style="flex:1;">
               <label style="font-size: 12px;">Service Offer</label>
-              <select name="service" style="width: 100%; padding: 6px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+              <select name="service" id="homeServiceSelect" style="width: 100%; padding: 6px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
                 <option value="">Select Service</option>
-                <option value="Pampanga">Swedish Massage</option>
-                <option value="Baliuag">Thai Massage</option>
-                <option value="La Union">Combination Massage</option>
               </select>
             </div>
             <div class="form-group" style="flex:1;">
@@ -222,20 +220,14 @@
           <div class="form-row" style="display: flex; gap: 6px; margin-bottom: 8px;">
             <div class="form-group" style="flex:1;">
               <label style="font-size: 12px;">Branch</label>
-              <select name="branch" style="width: 100%; padding: 6px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+              <select name="branch" id="homeBranchSelect" onchange="loadTherapistsByBranch('home')" style="width: 100%; padding: 6px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
                 <option value="">Select Branch</option>
-                <option value="Pampanga">Pampanga</option>
-                <option value="Baliuag">Baliuag</option>
-                <option value="La Union">La Union</option>
               </select>
             </div>
             <div class="form-group" style="flex:1;">
               <label style="font-size: 12px;">Therapist</label>
-              <select name="therapist" style="width: 100%; padding: 6px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+              <select name="therapist" id="homeTherapistSelect" style="width: 100%; padding: 6px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
                 <option value="">Select Therapist</option>
-                <option value="Snow">Snow</option>
-                <option value="Hanna">Hanna</option>
-                <option value="Sky">Sky</option>
               </select>
             </div>
           </div>
@@ -248,7 +240,7 @@
           <div class="form-group" style="margin-bottom: 8px;">
             <label style="font-size: 12px;">Date & Time</label>
             <div style="display: flex; gap: 5px;">
-              <input type="date" name="date" required style="flex:1; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+              <input type="date" name="date" required min="{{ date('Y-m-d') }}" style="flex:1; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
               <input type="time" name="time" required style="flex:1; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
             </div>
           </div>
@@ -258,8 +250,9 @@
               <input type="tel" name="contact_number" placeholder="+63" required style="width: 100%; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
             </div>
             <div class="form-group" style="flex:1;">
-              <label style="font-size: 12px;">Pax</label>
-              <input type="number" name="pax" min="1" required style="width: 100%; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+              <label style="font-size: 12px;">Pax <span style="color: #7f8c8d; font-size: 11px;">(1-3 people only)</span></label>
+              <input type="number" name="pax" min="1" max="3" required onchange="validateHeroPax(this, 'hotel')" oninput="validateHeroPax(this, 'hotel')" style="width: 100%; padding: 4px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+              <div id="heroHotelPaxError" class="pax-error-notice" style="display: none; color: #e74c3c; font-size: 11px; margin-top: 2px; font-weight: 500;">⚠️ Booking is limited to 1-3 people only</div>
             </div>
           </div>
           <div class="form-group" style="margin-bottom: 8px;">
@@ -273,11 +266,8 @@
           <div class="form-row" style="display: flex; gap: 6px; margin-bottom: 8px;">
             <div class="form-group" style="flex:1;">
               <label style="font-size: 12px;">Service Offer</label>
-              <select name="service" style="width: 100%; padding: 6px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+              <select name="service" id="hotelServiceSelect" style="width: 100%; padding: 6px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
                 <option value="">Select Service</option>
-                <option value="Pampanga">Swedish Massage</option>
-                <option value="Baliuag">Thai Massage</option>
-                <option value="La Union">Combination Massage</option>
               </select>
             </div>
             <div class="form-group" style="flex:1;">
@@ -288,20 +278,14 @@
           <div class="form-row" style="display: flex; gap: 6px; margin-bottom: 8px;">
             <div class="form-group" style="flex:1;">
               <label style="font-size: 12px;">Branch</label>
-              <select name="branch" style="width: 100%; padding: 6px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+              <select name="branch" id="hotelBranchSelect" onchange="loadTherapistsByBranch('hotel')" style="width: 100%; padding: 6px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
                 <option value="">Select Branch</option>
-                <option value="Pampanga">Pampanga</option>
-                <option value="Baliuag">Baliuag</option>
-                <option value="La Union">La Union</option>
               </select>
             </div>
             <div class="form-group" style="flex:1;">
               <label style="font-size: 12px;">Therapist</label>
-              <select name="therapist" style="width: 100%; padding: 6px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
+              <select name="therapist" id="hotelTherapistSelect" style="width: 100%; padding: 6px; font-size: 13px; border-radius: 5px; border: 1px solid #ccc;">
                 <option value="">Select Therapist</option>
-                <option value="Snow">Snow</option>
-                <option value="Hanna">Hanna</option>
-                <option value="Sky">Sky</option>
               </select>
             </div>
           </div>
@@ -650,6 +634,59 @@
 </html>
 
   <script src="{{ url('js/chatbot.js') }}"></script>
+  
+  <script>
+  // Hero Pax Validation Function
+  function validateHeroPax(input, formType) {
+    const pax = parseInt(input.value);
+    const errorDiv = document.getElementById('hero' + (formType === 'home' ? 'Home' : 'Hotel') + 'PaxError');
+    const submitBtn = input.closest('form').querySelector('button[type="submit"]');
+    
+    if (pax < 1 || pax > 3) {
+      // Show error notice
+      errorDiv.style.display = 'block';
+      input.style.borderColor = '#e74c3c';
+      input.style.backgroundColor = '#fdf2f2';
+      
+      // Disable submit button
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.style.opacity = '0.5';
+        submitBtn.style.cursor = 'not-allowed';
+      }
+      
+      // Reset to valid range after a brief moment
+      setTimeout(() => {
+        if (pax < 1) {
+          input.value = 1;
+        } else if (pax > 3) {
+          input.value = 3;
+        }
+        errorDiv.style.display = 'none';
+        input.style.borderColor = '';
+        input.style.backgroundColor = '';
+        
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.style.opacity = '1';
+          submitBtn.style.cursor = 'pointer';
+        }
+      }, 2000); // Show notice for 2 seconds
+    } else {
+      // Valid range - hide error and enable submit
+      errorDiv.style.display = 'none';
+      input.style.borderColor = '';
+      input.style.backgroundColor = '';
+      
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.style.opacity = '1';
+        submitBtn.style.cursor = 'pointer';
+      }
+    }
+  }
+  </script>
+  
   <!-- Include Authentication Notice Modal -->
   @include('partials.auth-notice')
   @include('partials.login')
@@ -657,5 +694,122 @@
   @include('partials.registration-success')
 
   <script src="{{ url('js/script.js') }}"></script>
+  
+  <script>
+    // Auto-open login/register modal if redirected from Laravel auth routes
+    document.addEventListener('DOMContentLoaded', function() {
+      @if(session('show_login_modal'))
+        const loginModal = document.getElementById('loginModal');
+        if (loginModal) {
+          loginModal.classList.add('active');
+        }
+      @endif
+      
+      @if(session('show_register_modal'))
+        const registerModal = document.getElementById('registerModal');
+        if (registerModal) {
+          registerModal.classList.add('active');
+        }
+      @endif
+      
+      // Load branches and services and initialize appointment forms
+      loadBranches();
+      loadServices();
+    });
+
+    // Load all available branches
+    async function loadBranches() {
+      try {
+        const response = await fetch('/api/branches');
+        const data = await response.json();
+        
+        if (data.success) {
+          const homeBranchSelect = document.getElementById('homeBranchSelect');
+          const hotelBranchSelect = document.getElementById('hotelBranchSelect');
+          
+          // Clear existing options (keep default)
+          homeBranchSelect.innerHTML = '<option value="">Select Branch</option>';
+          hotelBranchSelect.innerHTML = '<option value="">Select Branch</option>';
+          
+          // Add branch options
+          data.branches.forEach(branch => {
+            const option1 = new Option(branch.label, branch.value);
+            const option2 = new Option(branch.label, branch.value);
+            homeBranchSelect.appendChild(option1);
+            hotelBranchSelect.appendChild(option2);
+          });
+        }
+      } catch (error) {
+        console.error('Error loading branches:', error);
+      }
+    }
+
+    // Load all available services
+    async function loadServices() {
+      try {
+        const response = await fetch('/api/services');
+        const data = await response.json();
+        
+        if (data.success) {
+          const homeServiceSelect = document.getElementById('homeServiceSelect');
+          const hotelServiceSelect = document.getElementById('hotelServiceSelect');
+          
+          // Clear existing options (keep default)
+          homeServiceSelect.innerHTML = '<option value="">Select Service</option>';
+          hotelServiceSelect.innerHTML = '<option value="">Select Service</option>';
+          
+          // Add service options
+          data.services.forEach(service => {
+            const option1 = new Option(service.name, service.id);
+            const option2 = new Option(service.name, service.id);
+            homeServiceSelect.appendChild(option1);
+            hotelServiceSelect.appendChild(option2);
+          });
+        }
+      } catch (error) {
+        console.error('Error loading services:', error);
+      }
+    }
+
+    // Load therapists based on selected branch
+    async function loadTherapistsByBranch(formType) {
+      const branchSelect = document.getElementById(formType + 'BranchSelect');
+      const therapistSelect = document.getElementById(formType + 'TherapistSelect');
+      const selectedBranch = branchSelect.value;
+      
+      // Clear therapist options
+      therapistSelect.innerHTML = '<option value="">Select Therapist</option>';
+      
+      if (!selectedBranch) {
+        return;
+      }
+      
+      try {
+        const response = await fetch(`/api/therapists/branch/${selectedBranch}`);
+        const data = await response.json();
+        
+        if (data.success) {
+          // Add therapist options (only active therapists)
+          data.therapists.forEach(therapist => {
+            if (therapist.is_active && therapist.status === 'Available') {
+              const option = new Option(therapist.name, therapist.id);
+              therapistSelect.appendChild(option);
+            }
+          });
+          
+          if (data.therapists.length === 0) {
+            const option = new Option('No therapists available', '');
+            option.disabled = true;
+            therapistSelect.appendChild(option);
+          }
+        }
+      } catch (error) {
+        console.error('Error loading therapists:', error);
+        const option = new Option('Error loading therapists', '');
+        option.disabled = true;
+        therapistSelect.appendChild(option);
+      }
+    }
+  </script>
 </body>
 </html>

@@ -12,21 +12,25 @@ use App\Http\Controllers\Auth\VerifyEmailController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
-    Route::get('register', [RegisteredUserController::class, 'create'])
-        ->name('register');
+    // Redirect register page to homepage with modal
+    Route::get('register', function () {
+        return redirect('/')->with('show_register_modal', true);
+    })->name('register');
 
     Route::post('register', [RegisteredUserController::class, 'store']);
 
-    Route::get('login', [AuthenticatedSessionController::class, 'create'])
-        ->name('login');
+    // OTP verification for registration
+    Route::post('register/otp/verify', [RegisteredUserController::class, 'verifyOtp'])
+        ->name('register.otp.verify');
+    Route::post('register/otp/resend', [RegisteredUserController::class, 'resendOtp'])
+        ->name('register.otp.resend');
+
+    // Redirect login page to homepage with modal
+    Route::get('login', function () {
+        return redirect('/')->with('show_login_modal', true);
+    })->name('login');
 
     Route::post('login', [AuthenticatedSessionController::class, 'store']);
-
-    // OTP verification for login (2FA via email)
-    Route::post('login/otp/verify', [AuthenticatedSessionController::class, 'verifyOtp'])
-        ->name('login.otp.verify');
-    Route::post('login/otp/resend', [AuthenticatedSessionController::class, 'resendOtp'])
-        ->name('login.otp.resend');
 
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
         ->name('password.request');

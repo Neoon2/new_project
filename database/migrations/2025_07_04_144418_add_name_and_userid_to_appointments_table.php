@@ -14,6 +14,7 @@ return new class extends Migration
        Schema::table('appointments', function (Blueprint $table) {
             $table->string('name')->nullable()->after('id');
             $table->unsignedBigInteger('user_id')->nullable()->after('name');
+            $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
         });
     }
 
@@ -23,7 +24,8 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('appointments', function (Blueprint $table) {
-            //
+            $table->dropForeign(['user_id']);
+            $table->dropColumn(['name', 'user_id']);
         });
     }
 };

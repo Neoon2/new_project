@@ -3,12 +3,23 @@
 namespace App\Http\Controllers;
 
 use App\Models\Faq;
+use App\Services\ActivityLogger;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
 
 class FaqController extends Controller
 {
+    /**
+     * Display the FAQ page
+     */
+    public function showFaqPage(): View
+    {
+        $faqs = Faq::active()->ordered()->get();
+        return view('faq', compact('faqs'));
+    }
+
     /**
      * Display a listing of the FAQs for API
      */
@@ -45,6 +56,9 @@ class FaqController extends Controller
             $validated['sort_order'] = $validated['sort_order'] ?? 0;
 
             $faq = Faq::create($validated);
+
+            // Log the activity
+            ActivityLogger::logCreate($faq, "Created new FAQ: {$faq->question}");
 
             return response()->json([
                 'success' => true,
@@ -87,7 +101,11 @@ class FaqController extends Controller
                 'sort_order' => 'integer|min:0',
             ]);
 
+            $oldValues = $faq->toArray();
             $faq->update($validated);
+
+            // Log the activity
+            ActivityLogger::logUpdate($faq, $oldValues, "Updated FAQ: {$faq->question}");
 
             return response()->json([
                 'success' => true,
@@ -115,6 +133,9 @@ class FaqController extends Controller
     public function destroy(Faq $faq): JsonResponse
     {
         try {
+            // Log the activity before deletion
+            ActivityLogger::logDelete($faq, "Deleted FAQ: {$faq->question}");
+            
             $faq->delete();
 
             return response()->json([
@@ -136,7 +157,15 @@ class FaqController extends Controller
     public function toggleStatus(Faq $faq): JsonResponse
     {
         try {
+            $oldStatus = $faq->is_active;
             $faq->update(['is_active' => !$faq->is_active]);
+
+            // Log the activity
+            if ($faq->is_active) {
+                ActivityLogger::logActivate($faq, "Activated FAQ: {$faq->question}");
+            } else {
+                ActivityLogger::logDeactivate($faq, "Deactivated FAQ: {$faq->question}");
+            }
 
             return response()->json([
                 'success' => true,

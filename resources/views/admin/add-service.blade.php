@@ -14,11 +14,12 @@
         </div>
         <div>
             <label for="price">Price:</label>
-            <input type="number" id="price" name="price" step="0.01" required>
+            <input type="number" id="price" name="price" min="0" max="1000" step="0.01" required>
         </div>
         <div>
             <label for="description">Description:</label>
-            <textarea id="description" name="description"></textarea>
+            <textarea id="description" name="description" maxlength="255"></textarea>
+            <small class="char-counter">0/255 characters</small>
         </div>
         <button type="submit">Add Service</button>
 </body>

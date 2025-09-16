@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Appointment;
 use App\Models\Service;
 use App\Models\User;
+use App\Services\ActivityLogger;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -103,11 +104,19 @@ class AdminController extends Controller
         ]);
 
         $oldStatus = $appointment->status;
+        $oldValues = ['status' => $oldStatus];
         
         $appointment->update([
             'status' => $request->status,
             'updated_at' => now() // Ensure updated_at is refreshed for notification system
         ]);
+
+        // Log the activity
+        ActivityLogger::logUpdate(
+            $appointment, 
+            $oldValues, 
+            "Updated appointment #{$appointment->id} status from {$oldStatus} to {$request->status}"
+        );
 
         // Set success message based on status
         $statusMessages = [
@@ -258,8 +267,8 @@ class AdminController extends Controller
 
     public function showAnalytics()
     {
-        // Calculate total revenue from accepted/confirmed bookings
-        $confirmedAppointments = Appointment::where('status', 'confirmed')->get();
+        // Calculate total revenue from completed bookings only
+        $confirmedAppointments = Appointment::where('status', 'completed')->get();
         
         // Debug: Log appointment details
         \Log::info('Confirmed appointments count: ' . $confirmedAppointments->count());
@@ -303,11 +312,11 @@ class AdminController extends Controller
                 return $calculatedRevenue;
             });
 
-        // Count only confirmed appointments for accurate metrics
-        $totalAppointments = Appointment::where('status', 'confirmed')->count();
+        // Count only completed appointments for accurate metrics
+        $totalAppointments = Appointment::where('status', 'completed')->count();
 
-        // Count new clients from confirmed appointments in last 6 months
-        $newClients = Appointment::where('status', 'confirmed')
+        // Count new clients from completed appointments in last 6 months
+        $newClients = Appointment::where('status', 'completed')
             ->where('created_at', '>=', Carbon::now()->subMonths(6))
             ->distinct('user_id')
             ->count('user_id');
@@ -326,11 +335,14 @@ class AdminController extends Controller
             'description' => 'nullable|string',
         ]);
 
-        Service::create([
+        $service = Service::create([
             'name' => $request->input('name'),
             'price' => $request->input('price'),
             'description' => $request->input('description'),
         ]);
+
+        // Log the activity
+        ActivityLogger::logCreate($service, "Created new service: {$service->name} (₱{$service->price})");
 
         return redirect()->back()->with('success', 'Service created successfully.');
     }
@@ -341,8 +353,9 @@ class AdminController extends Controller
         $endDate = Carbon::now();
         $startDate = $endDate->copy()->subDays($period);
 
-        // Get appointments within the period
+        // Get completed appointments within the period only
         $appointments = Appointment::whereBetween('created_at', [$startDate, $endDate])
+            ->where('status', 'completed')
             ->orderBy('created_at')
             ->get();
 
@@ -496,14 +509,16 @@ class AdminController extends Controller
         $totalRevenue = array_sum($revenueData);
         $totalAppointments = array_sum($appointmentData);
         
-        // Calculate new clients in this period
+        // Calculate new clients in this period (completed appointments only)
         $newClients = Appointment::whereBetween('created_at', [$startDate, $endDate])
+            ->where('status', 'completed')
             ->distinct('user_id')
             ->count('user_id');
 
-        // Calculate growth percentages (comparing with previous period)
+        // Calculate growth percentages (comparing with previous period, completed only)
         $previousStartDate = $startDate->copy()->subDays($period);
         $previousAppointments = Appointment::whereBetween('created_at', [$previousStartDate, $startDate])
+            ->where('status', 'completed')
             ->get();
         
         $previousRevenue = $previousAppointments->sum(function ($appointment) {
@@ -522,6 +537,7 @@ class AdminController extends Controller
         
         $previousAppointmentCount = $previousAppointments->count();
         $previousNewClients = Appointment::whereBetween('created_at', [$previousStartDate, $startDate])
+            ->where('status', 'completed')
             ->distinct('user_id')
             ->count('user_id');
 
