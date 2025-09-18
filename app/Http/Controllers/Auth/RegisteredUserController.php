@@ -143,13 +143,20 @@ class RegisteredUserController extends Controller
         $request->session()->forget(['otp_registration_user', 'otp_pending', 'debug_otp']);
 
         event(new Registered($user));
-        Auth::login($user, true); // Enable remember me by default for better persistence
-        
-        return redirect(route('user.homepage', absolute: false))->with('success', 'Registration completed successfully! Welcome to our platform.');
+
+        // Log in the user
+        Auth::login($user);
+
+        // Clear OTP session state
+        $request->session()->forget('otp_pending');
+        $request->session()->forget('otp_registration_user');
+        $request->session()->regenerate();
+
+        return redirect(route('user.homepage', absolute: false))->with('success', 'Registration successful! Welcome to our platform.');
     }
 
     /**
-     * Resend OTP for registration verification.
+     * Resend a new OTP code for registration.
      */
     public function resendOtp(Request $request): RedirectResponse
     {
@@ -163,11 +170,10 @@ class RegisteredUserController extends Controller
             return back()->with('error', 'User not found. Please register again.');
         }
 
-        // Generate new OTP
         $otp = (string) random_int(100000, 999999);
         $ttlMinutes = 5;
-
-        // Invalidate previous unconsumed registration OTPs for this user
+        
+        // Invalidate previous pending registration OTPs
         OtpCode::where('user_id', $user->id)
             ->where('purpose', 'registration')
             ->whereNull('consumed_at')
@@ -182,28 +188,25 @@ class RegisteredUserController extends Controller
             'attempts' => 0,
         ]);
 
-        // Send OTP email
         try {
             Mail::to($user->email)->send(new OtpRegistrationMail(
                 otp: $otp,
                 user: $user,
                 validMinutes: $ttlMinutes
             ));
-            
-            $status = 'A new 6-digit verification code has been sent to your email.';
         } catch (\Throwable $e) {
-            Log::error('Registration OTP resend mail failed', ['error' => $e->getMessage()]);
-            
-            // In local environment, show the OTP for debugging
+            Log::error('Registration OTP resend failed', ['error' => $e->getMessage()]);
             if (app()->environment('local')) {
                 $request->session()->put('debug_otp', $otp);
-                $status = 'Email sending failed, but here is your verification code for testing: ' . $otp;
             } else {
-                // In production, don't expose the OTP but still allow the user to proceed
-                $status = 'There was an issue sending the email, but you can still use the previously sent code if you received it.';
+                return back()->with('error', 'We could not resend the verification code. Please try again later.');
             }
         }
 
+        $status = 'A new verification code has been sent.';
+        if (app()->environment('local') && $request->session()->has('debug_otp')) {
+            $status .= ' (DEV: code ' . $request->session()->get('debug_otp') . ')';
+        }
         return back()->with('status', $status);
     }
 }
