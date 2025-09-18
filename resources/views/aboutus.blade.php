@@ -11,6 +11,127 @@
   <link rel="icon" type="image/png" href="{{ asset('images/icon-logo/icon-j4win.png') }}">
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Playwrite+AU+SA:wght@100..400&display=swap');
+    
+    /* Enhanced Responsive Styles */
+    @media (max-width: 768px) {
+      .hero-content h1 {
+        font-size: 2rem !important;
+        line-height: 1.2 !important;
+      }
+      
+      .hero-content p {
+        font-size: 1.1rem !important;
+        margin-bottom: 20px !important;
+      }
+      
+      .hero-buttons {
+        flex-direction: column !important;
+        gap: 10px !important;
+        width: 100% !important;
+      }
+      
+      .hero-buttons button {
+        width: 100% !important;
+        padding: 14px 20px !important;
+        font-size: 1rem !important;
+      }
+      
+      .services-cards-grid {
+        grid-template-columns: 1fr !important;
+        gap: 15px !important;
+        padding: 0 10px !important;
+      }
+      
+      .service-card {
+        padding: 20px 15px !important;
+      }
+      
+      .appointment-btn {
+        width: 100% !important;
+        padding: 12px !important;
+        font-size: 14px !important;
+      }
+      
+      /* Footer responsive fixes */
+      footer .container {
+        flex-direction: column !important;
+        text-align: center !important;
+        gap: 30px !important;
+      }
+      
+      footer .container > div {
+        min-width: 100% !important;
+      }
+      
+      /* Contact section responsive */
+      .relax-cta h2 {
+        font-size: 1.8rem !important;
+      }
+      
+      .relax-cta p {
+        font-size: 1rem !important;
+        padding: 0 20px !important;
+      }
+      
+      .relax-cta button {
+        padding: 12px 24px !important;
+        font-size: 1rem !important;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .hero-section {
+        padding: 20px 15px 0 15px !important;
+        min-height: 400px !important;
+      }
+      
+      .hero-content h1 {
+        font-size: 1.6rem !important;
+        margin-top: 1rem !important;
+      }
+      
+      .hero-content p {
+        font-size: 1rem !important;
+      }
+      
+      .about-feature-container {
+        padding: 20px 15px !important;
+      }
+      
+      .services-feature-container {
+        padding: 20px 15px !important;
+      }
+      
+      .navbar .logo img {
+        width: 180px !important;
+      }
+      
+      .login-signup-btn {
+        padding: 6px 12px !important;
+        font-size: 12px !important;
+      }
+    }
+    
+    @media (min-width: 769px) and (max-width: 1024px) {
+      .services-cards-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 20px !important;
+      }
+      
+      .hero-content h1 {
+        font-size: 2.3rem !important;
+      }
+      
+      .hero-content p {
+        font-size: 1.3rem !important;
+      }
+    }
+    
+    @media (min-width: 1025px) {
+      .services-cards-grid {
+        grid-template-columns: repeat(3, 1fr) !important;
+      }
+    }
   </style>
   <!-- Add this after your main CSS -->
   <link rel="stylesheet" href="{{ asset('css/login.css') }}">

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Appointment;
 use App\Models\Service;
 use App\Models\User;
+use App\Models\Therapist;
 use App\Services\ActivityLogger;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -55,6 +56,23 @@ class AdminController extends Controller
                 }
             }
             
+            // Handle therapist field - check if it's an ID or name
+            $therapistName = 'Not Assigned';
+            if (!empty($appointment->therapist)) {
+                if (is_numeric($appointment->therapist)) {
+                    // If it's an ID, fetch the therapist name from therapists table
+                    $therapist = \App\Models\Therapist::find($appointment->therapist);
+                    if ($therapist) {
+                        $therapistName = $therapist->first_name;
+                    } else {
+                        $therapistName = 'Therapist Not Found';
+                    }
+                } else {
+                    // If it's already a name string, use it directly
+                    $therapistName = $appointment->therapist;
+                }
+            }
+
             return [
                 'id' => $appointment->id,
                 'name' => $appointment->name,
@@ -63,7 +81,7 @@ class AdminController extends Controller
                 'service' => $serviceName,
                 'price' => $servicePrice,
                 'hours' => $appointment->hours,
-                'therapist' => $appointment->therapist,
+                'therapist' => $therapistName,
                 'time' => $appointment->time,
                 'date' => $appointment->date,
                 'status' => $appointment->status,
@@ -241,6 +259,9 @@ class AdminController extends Controller
 
         // Calculate today's therapist performance
         $todayTherapistData = $this->calculateTodayTherapistData();
+        
+        // Get all available branches for dropdown
+        $branches = Therapist::distinct()->pluck('branch')->filter()->sort()->values();
 
         return view('admin.admin-dashboard', compact(
             'dailyAppointments',
@@ -261,7 +282,8 @@ class AdminController extends Controller
             'thirdMostPopularService',
             'thirdMostPopularCount',
             'weeklyAppointmentData',
-            'todayTherapistData'
+            'todayTherapistData',
+            'branches'
         ));
     }
 
@@ -631,12 +653,129 @@ class AdminController extends Controller
         ]);
     }
 
+    public function getDashboardServicesData(Request $request)
+    {
+        $period = $request->get('period', 7); // Default to 7 days for dashboard
+        $endDate = Carbon::now();
+        $startDate = $endDate->copy()->subDays($period);
+
+        // Get confirmed appointments within the period
+        $appointments = Appointment::where('status', 'confirmed')
+            ->whereBetween('created_at', [$startDate, $endDate])
+            ->get();
+
+        // Service mapping and pricing
+        $serviceMap = [
+            'swedish' => 'Swedish Massage',
+            'thai' => 'Thai Massage', 
+            'shiatsu' => 'Shiatsu Massage',
+            'combination' => 'Combination Massage',
+            'signature' => 'J4WIN Signature Massage',
+            'couple' => 'Couple Massage',
+            'prenatal' => 'Pre-natal Massage'
+        ];
+
+        // Get service prices from database
+        $services = Service::all();
+        $servicePrices = [];
+        foreach ($services as $service) {
+            $servicePrices[$service->name] = $service->price;
+        }
+
+        // Count services
+        $serviceCounts = [];
+        
+        foreach ($appointments as $appointment) {
+            $serviceName = 'Unknown Service';
+            
+            // Handle service field - could be ID or name
+            if (is_numeric($appointment->service)) {
+                $service = Service::find($appointment->service);
+                if ($service) {
+                    $serviceName = $service->name;
+                }
+            } else {
+                // Try direct match first
+                $service = Service::where('name', 'LIKE', '%' . $appointment->service . '%')->first();
+                if ($service) {
+                    $serviceName = $service->name;
+                } else {
+                    // Use service mapping
+                    $lowerService = strtolower($appointment->service);
+                    if (isset($serviceMap[$lowerService])) {
+                        $serviceName = $serviceMap[$lowerService];
+                    } else {
+                        $serviceName = ucfirst($appointment->service) . ' Massage';
+                    }
+                }
+            }
+            
+            if (!isset($serviceCounts[$serviceName])) {
+                $serviceCounts[$serviceName] = 0;
+            }
+            $serviceCounts[$serviceName]++;
+        }
+
+        // Sort by popularity and get top 3 services
+        arsort($serviceCounts);
+        $topServices = array_slice($serviceCounts, 0, 3, true);
+        $serviceNames = array_keys($topServices);
+        $serviceCounts_values = array_values($topServices);
+
+        // Prepare response data
+        $mostPopularService = !empty($serviceNames[0]) ? $serviceNames[0] : 'Swedish Massage';
+        $mostPopularCount = !empty($serviceCounts_values[0]) ? $serviceCounts_values[0] : 0;
+        $mostPopularPrice = !empty($servicePrices[$mostPopularService]) ? $servicePrices[$mostPopularService] : 1000;
+
+        $secondMostPopularService = !empty($serviceNames[1]) ? $serviceNames[1] : 'Thai Massage';
+        $secondMostPopularCount = !empty($serviceCounts_values[1]) ? $serviceCounts_values[1] : 0;
+
+        $thirdMostPopularService = !empty($serviceNames[2]) ? $serviceNames[2] : 'Combination Massage';
+        $thirdMostPopularCount = !empty($serviceCounts_values[2]) ? $serviceCounts_values[2] : 0;
+
+        return response()->json([
+            'mostPopular' => [
+                'name' => $mostPopularService,
+                'count' => $mostPopularCount,
+                'price' => $mostPopularPrice
+            ],
+            'secondMostPopular' => [
+                'name' => $secondMostPopularService,
+                'count' => $secondMostPopularCount
+            ],
+            'thirdMostPopular' => [
+                'name' => $thirdMostPopularService,
+                'count' => $thirdMostPopularCount
+            ]
+        ]);
+    }
+
     /**
      * Calculate weekly appointment data for dashboard chart
      */
-    private function calculateWeeklyAppointmentData()
+    private function calculateWeeklyAppointmentData($period = 'current')
     {
-        $startOfWeek = Carbon::now()->startOfWeek();
+        // Calculate start date based on period
+        switch ($period) {
+            case 'last':
+                $startOfWeek = Carbon::now()->subWeek()->startOfWeek();
+                break;
+            case '2weeks':
+                $startOfWeek = Carbon::now()->subWeeks(2)->startOfWeek();
+                break;
+            case '3weeks':
+                $startOfWeek = Carbon::now()->subWeeks(3)->startOfWeek();
+                break;
+            case 'month':
+                $startOfWeek = Carbon::now()->startOfMonth();
+                $daysInMonth = Carbon::now()->daysInMonth;
+                return $this->calculateMonthlyAppointmentData($startOfWeek, $daysInMonth);
+            case 'current':
+            default:
+                $startOfWeek = Carbon::now()->startOfWeek();
+                break;
+        }
+        
         $weeklyData = [];
         
         // Get data for each day of the week
@@ -644,8 +783,8 @@ class AdminController extends Controller
             $currentDay = $startOfWeek->copy()->addDays($i);
             $dayName = $currentDay->format('D'); // Mon, Tue, Wed, etc.
             
-            // Count confirmed appointments for this day
-            $appointmentCount = Appointment::where('status', 'confirmed')
+            // Count completed appointments for this day
+            $appointmentCount = Appointment::where('status', 'completed')
                 ->whereDate('date', $currentDay->format('Y-m-d'))
                 ->count();
                 
@@ -659,12 +798,37 @@ class AdminController extends Controller
         return $weeklyData;
     }
 
+    private function calculateMonthlyAppointmentData($startOfMonth, $daysInMonth)
+    {
+        $monthlyData = [];
+        
+        // Group days into weeks for monthly view
+        for ($week = 0; $week < 4; $week++) {
+            $weekStart = $startOfMonth->copy()->addWeeks($week);
+            $weekEnd = $weekStart->copy()->addDays(6);
+            
+            // Count appointments for this week
+            $appointmentCount = Appointment::where('status', 'completed')
+                ->whereBetween('date', [$weekStart->format('Y-m-d'), $weekEnd->format('Y-m-d')])
+                ->count();
+                
+            $monthlyData[] = [
+                'day' => 'Week ' . ($week + 1),
+                'count' => $appointmentCount,
+                'date' => $weekStart->format('Y-m-d')
+            ];
+        }
+        
+        return $monthlyData;
+    }
+
     /**
      * API endpoint for weekly appointment data
      */
-    public function getWeeklyAppointmentData()
+    public function getWeeklyAppointmentData(Request $request)
     {
-        $weeklyData = $this->calculateWeeklyAppointmentData();
+        $period = $request->get('period', 'current');
+        $weeklyData = $this->calculateWeeklyAppointmentData($period);
         
         return response()->json([
             'labels' => array_column($weeklyData, 'day'),
@@ -674,32 +838,33 @@ class AdminController extends Controller
     }
 
     /**
-     * Calculate today's therapist performance data
+     * Calculate today's therapist performance data by branch based on completed appointments
      */
-    private function calculateTodayTherapistData()
+    private function calculateTodayTherapistData($branch = null)
     {
         $today = Carbon::today();
         
-        // Get all unique therapists from appointments
-        $allTherapists = Appointment::whereNotNull('therapist')
-            ->distinct()
-            ->pluck('therapist')
-            ->filter()
-            ->toArray();
-        
-        // Default therapists if none found in database
-        $defaultTherapists = ['Ms. Aya', 'Ms. Snow', 'Mr. Howard', 'Mr. Nathan'];
-        $therapists = !empty($allTherapists) ? $allTherapists : $defaultTherapists;
+        // Get therapists from the database, filtered by branch if specified
+        $therapistsQuery = Therapist::active();
+        if ($branch) {
+            $therapistsQuery->where('branch', $branch);
+        }
+        $dbTherapists = $therapistsQuery->get();
         
         $therapistData = [];
         $totalHours = 0;
         $totalAmount = 0;
         $totalBooked = 0;
         
-        foreach ($therapists as $therapist) {
-            // Get today's confirmed appointments for this therapist
-            $todayAppointments = Appointment::where('therapist', $therapist)
-                ->where('status', 'confirmed')
+        foreach ($dbTherapists as $therapist) {
+            // Get today's completed appointments for this therapist
+            $todayAppointments = Appointment::where(function($query) use ($therapist) {
+                    $query->where('therapist', $therapist->first_name)
+                          ->orWhere('therapist', $therapist->id)
+                          ->orWhere('therapist', 'Ms. ' . $therapist->first_name)
+                          ->orWhere('therapist', 'Mr. ' . $therapist->first_name);
+                })
+                ->where('status', 'completed')
                 ->whereDate('date', $today)
                 ->get();
             
@@ -736,7 +901,9 @@ class AdminController extends Controller
             }
             
             $therapistData[] = [
-                'name' => $therapist,
+                'id' => $therapist->id,
+                'name' => $therapist->first_name,
+                'branch' => $therapist->branch,
                 'hours' => $hours,
                 'amount' => $amount,
                 'booked' => $booked
@@ -753,7 +920,23 @@ class AdminController extends Controller
                 'hours' => $totalHours,
                 'amount' => $totalAmount,
                 'booked' => $totalBooked
-            ]
+            ],
+            'branch' => $branch
         ];
+    }
+
+    /**
+     * API endpoint for today's therapist quota data (completed appointments)
+     */
+    public function getTodayTherapistQuota(Request $request)
+    {
+        $branch = $request->get('branch');
+        $quotaData = $this->calculateTodayTherapistData($branch);
+        
+        return response()->json([
+            'success' => true,
+            'data' => $quotaData,
+            'message' => 'Today\'s completed appointment quota retrieved successfully'
+        ]);
     }
 }

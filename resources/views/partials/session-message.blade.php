@@ -1,4 +1,4 @@
-@if(session('success') || session('error') || $errors->any())
+@if(session('success') || session('error') || session('warning') || $errors->any())
 <script>
     window.onload = function() {
         let messages = [];
@@ -14,6 +14,12 @@
             messages.push({
                 type: 'error',
                 message: "{{ session('error') }}"
+            });
+            isSuccess = false;
+        } else if ("{{ session('warning') }}") {
+            messages.push({
+                type: 'warning',
+                message: "{{ session('warning') }}"
             });
             isSuccess = false;
         }
@@ -51,7 +57,8 @@
             alertBox.style.maxWidth = '90vw';
             alertBox.style.padding = '20px';
             alertBox.style.zIndex = '10000';
-            alertBox.style.border = messageData.type === 'success' ? '3px solid #4CAF50' : '3px solid #f44336';
+            alertBox.style.border = messageData.type === 'success' ? '3px solid #4CAF50' : 
+                                      messageData.type === 'warning' ? '3px solid #ff9800' : '3px solid #f44336';
             alertBox.style.backgroundColor = 'white';
             alertBox.style.boxShadow = '0 8px 32px rgba(0,0,0,0.3)';
             alertBox.style.borderRadius = '12px';
@@ -69,13 +76,16 @@
             iconDiv.style.width = '50px';
             iconDiv.style.height = '50px';
             iconDiv.style.borderRadius = '50%';
-            iconDiv.style.backgroundColor = messageData.type === 'success' ? 'rgba(76, 175, 80, 0.15)' : 'rgba(244, 67, 54, 0.15)';
+            iconDiv.style.backgroundColor = messageData.type === 'success' ? 'rgba(76, 175, 80, 0.15)' : 
+                                              messageData.type === 'warning' ? 'rgba(255, 152, 0, 0.15)' : 'rgba(244, 67, 54, 0.15)';
             iconDiv.style.flexShrink = '0';
 
             // Icon
             let icon = document.createElement('span');
-            icon.textContent = messageData.type === 'success' ? '✓' : '✕';
-            icon.style.color = messageData.type === 'success' ? '#4CAF50' : '#f44336';
+            icon.textContent = messageData.type === 'success' ? '✓' : 
+                               messageData.type === 'warning' ? '⚠' : '✕';
+            icon.style.color = messageData.type === 'success' ? '#4CAF50' : 
+                               messageData.type === 'warning' ? '#ff9800' : '#f44336';
             icon.style.fontSize = '24px';
             icon.style.fontWeight = 'bold';
 
@@ -89,7 +99,8 @@
 
             // Title
             let title = document.createElement('span');
-            title.textContent = messageData.type === 'success' ? 'Success!' : 'Error!';
+            title.textContent = messageData.type === 'success' ? 'Success!' : 
+                                messageData.type === 'warning' ? 'Warning!' : 'Error!';
             title.style.color = '#333';
             title.style.fontWeight = 'bold';
             title.style.fontSize = '18px';
@@ -151,8 +162,8 @@
                     if (backdrop.parentNode) backdrop.remove();
                     if (alertBox.parentNode) alertBox.remove();
                     
-                    // If this was an error message, reopen the login modal
-                    if (messageData.type === 'error') {
+                    // If this was an error or warning message, reopen the login modal
+                    if (messageData.type === 'error' || messageData.type === 'warning') {
                         const loginModal = document.getElementById('loginModal');
                         if (loginModal) {
                             loginModal.classList.add('active');

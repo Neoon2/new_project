@@ -228,6 +228,7 @@ $activeRoute = 'admin.therapist';
         align-items: flex-start;
         justify-content: center;
         overflow-y: auto;
+        pointer-events: auto;
     }
 
     .modal-dialog {
@@ -241,6 +242,8 @@ $activeRoute = 'admin.therapist';
         max-height: calc(100vh - 40px);
         display: flex;
         flex-direction: column;
+        position: relative;
+        z-index: 1001;
     }
 
     .modal-header {
@@ -303,6 +306,11 @@ $activeRoute = 'admin.therapist';
         font-size: 14px;
         color: var(--text);
         background: white;
+        pointer-events: auto;
+        user-select: auto;
+        -webkit-user-select: auto;
+        -moz-user-select: auto;
+        -ms-user-select: auto;
     }
 
     .form-input:focus,
@@ -332,9 +340,12 @@ $activeRoute = 'admin.therapist';
         border-radius: 8px;
         font-weight: 600;
         cursor: pointer;
+        border: 2px solid transparent;
         font-size: 14px;
-        border: 2px solid #d1d5db;
         transition: all 0.2s ease;
+        pointer-events: auto;
+        z-index: 1002;
+        position: relative;
     }
 
     .btn:focus {
@@ -539,19 +550,12 @@ $activeRoute = 'admin.therapist';
     <div class="modal-dialog">
         <div class="modal-header">
             <h3 class="modal-title" id="modalTitle">Add New Therapist</h3>
-            <button class="modal-close" onclick="closeModal('therapistModal')">&times;</button>
         </div>
         <div class="modal-body">
             <form id="therapistForm" class="form-grid">
-                <div class="form-row half">
-                    <div>
-                        <label class="form-label">First Name</label>
-                        <input type="text" id="firstName" class="form-input" required>
-                    </div>
-                    <div>
-                        <label class="form-label">Last Name</label>
-                        <input type="text" id="lastName" class="form-input" required>
-                    </div>
+                <div class="form-row">
+                    <label class="form-label">Name</label>
+                    <input type="text" id="firstName" class="form-input" required>
                 </div>
                 <div class="form-row half">
                     <div>
@@ -583,7 +587,7 @@ $activeRoute = 'admin.therapist';
                 <div class="form-row half">
                     <div>
                         <label class="form-label">Experience (years)</label>
-                        <input type="number" id="experience" class="form-input" min="0" max="50" required>
+                        <input type="number" id="experience" class="form-input" min="0" max="5" required>
                     </div>
                     <div>
                         <label class="form-label">Branch</label>
@@ -595,24 +599,20 @@ $activeRoute = 'admin.therapist';
                         </select>
                     </div>
                 </div>
-                <div class="form-row half">
-                    <div>
-                    </div>
-                    <div>
-                        <label class="form-label">Status</label>
-                        <select id="status" class="form-select" required>
-                            <option value="">Select Status</option>
-                            <option value="Available">Available</option>
-                            <option value="In Session">In Session</option>
-                            <option value="Off Duty">Off Duty</option>
-                        </select>
-                    </div>
+                <div class="form-row">
+                    <label class="form-label">Status</label>
+                    <select id="status" class="form-select" required>
+                        <option value="">Select Status</option>
+                        <option value="Available">Available</option>
+                        <option value="In Session">In Session</option>
+                        <option value="Off Duty">Off Duty</option>
+                    </select>
                 </div>
             </form>
         </div>
         <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" onclick="closeModal('therapistModal')">Cancel</button>
-            <button type="submit" form="therapistForm" class="btn btn-primary" id="saveBtn">Save Therapist</button>
+            <button type="button" class="btn btn-secondary" onclick="window.closeModal('therapistModal')">Cancel</button>
+            <button type="button" class="btn btn-primary" id="saveBtn" onclick="document.getElementById('therapistForm').dispatchEvent(new Event('submit'))">Save Therapist</button>
         </div>
     </div>
 </div>
@@ -662,25 +662,92 @@ $activeRoute = 'admin.therapist';
 
     // Initialize the page
     document.addEventListener('DOMContentLoaded', function() {
+        console.log('DOM loaded, initializing therapist page...');
         bindEvents();
         setupImagePreview();
         loadTherapists(); // Load all therapists initially
+        
+        // Debug: Check if elements exist
+        console.log('Add button:', document.getElementById('addTherapistBtn'));
+        console.log('Therapist form:', document.getElementById('therapistForm'));
+        console.log('Modal:', document.getElementById('therapistModal'));
     });
 
     // Bind all event listeners
     function bindEvents() {
+        console.log('Binding events...');
+        
         // Filter events - these work with dynamic API data
-        document.getElementById('specialtyFilter').addEventListener('change', loadTherapists);
-        document.getElementById('branchFilter').addEventListener('change', loadTherapists);
+        const specialtyFilter = document.getElementById('specialtyFilter');
+        const branchFilter = document.getElementById('branchFilter');
+        const addBtn = document.getElementById('addTherapistBtn');
+        const form = document.getElementById('therapistForm');
+        const deleteBtn = document.getElementById('confirmDeleteBtn');
+        
+        if (specialtyFilter) {
+            specialtyFilter.addEventListener('change', loadTherapists);
+            console.log('Specialty filter bound');
+        }
+        
+        if (branchFilter) {
+            branchFilter.addEventListener('change', loadTherapists);
+            console.log('Branch filter bound');
+        }
 
         // Add button
-        document.getElementById('addTherapistBtn').addEventListener('click', window.addTherapist);
+        if (addBtn) {
+            addBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                console.log('Add button clicked');
+                window.addTherapist();
+            });
+            console.log('Add button bound');
+        }
 
         // Form submission
-        document.getElementById('therapistForm').addEventListener('submit', window.handleFormSubmit);
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                console.log('Form submitted');
+                window.handleFormSubmit(e);
+            });
+            console.log('Form submission bound');
+        }
+        
+        // Save button click handler
+        const saveBtn = document.getElementById('saveBtn');
+        if (saveBtn) {
+            saveBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                console.log('Save button clicked');
+                const formEvent = new Event('submit', { bubbles: true, cancelable: true });
+                document.getElementById('therapistForm').dispatchEvent(formEvent);
+            });
+            console.log('Save button bound');
+        }
 
         // Delete confirmation
-        document.getElementById('confirmDeleteBtn').addEventListener('click', window.deleteTherapist);
+        if (deleteBtn) {
+            deleteBtn.addEventListener('click', window.deleteTherapist);
+            console.log('Delete button bound');
+        }
+        
+    }
+    
+    // Handle image preview
+    function handleImagePreview(event) {
+        const file = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const imagePreview = document.getElementById('imagePreview');
+                const previewImg = document.getElementById('previewImg');
+                previewImg.src = e.target.result;
+                imagePreview.style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        } else {
+            document.getElementById('imagePreview').style.display = 'none';
+        }
     }
 
     // Load therapists based on filters
@@ -732,16 +799,9 @@ $activeRoute = 'admin.therapist';
         container.innerHTML = therapists.map(therapist => `
             <tr class="hover:bg-gray-50">
                 <td class="px-6 py-4 whitespace-nowrap">
-                    <div class="flex items-center">
-                        <div class="flex-shrink-0 h-10 w-10">
-                            <div class="h-10 w-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-semibold">
-                                ${therapist.first_name.charAt(0).toUpperCase()}${therapist.last_name.charAt(0).toUpperCase()}
-                            </div>
-                        </div>
-                        <div class="ml-4">
-                            <div class="text-sm font-medium text-gray-900">${therapist.first_name} ${therapist.last_name}</div>
-                            <div class="text-sm text-gray-500">${therapist.role}</div>
-                        </div>
+                    <div>
+                        <div class="text-sm font-medium text-gray-900">${therapist.first_name}</div>
+                        <div class="text-sm text-gray-500">${therapist.role}</div>
                     </div>
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
@@ -769,18 +829,20 @@ $activeRoute = 'admin.therapist';
         `).join('');
     }
 
-    // Setup image preview functionality (removed)
+    // Setup image preview functionality
     function setupImagePreview() {
-        // Image preview functionality removed
+        // Image preview functionality is now handled in bindEvents
     }
 
     // Add new therapist
     window.addTherapist = function() {
+        console.log('addTherapist function called');
         currentEditId = null;
         document.getElementById('modalTitle').textContent = 'Add New Therapist';
         document.getElementById('saveBtn').textContent = 'Save Therapist';
         resetForm();
         openModal('therapistModal');
+        console.log('Modal should be open now');
     }
 
     // Edit existing therapist
@@ -800,14 +862,26 @@ $activeRoute = 'admin.therapist';
                 document.getElementById('modalTitle').textContent = 'Edit Therapist';
                 document.getElementById('saveBtn').textContent = 'Update Therapist';
 
-                // Populate form
-                document.getElementById('firstName').value = therapist.first_name;
-                document.getElementById('lastName').value = therapist.last_name;
-                document.getElementById('title').value = therapist.title || 'Ms';
+                // Populate form - parse combined title and name
+                let nameOnly = therapist.first_name;
+                let titleValue = therapist.title || 'Ms';
+                
+                // If the first_name contains a title prefix, extract it
+                if (therapist.first_name && therapist.first_name.includes('.')) {
+                    const parts = therapist.first_name.split('.');
+                    if (parts.length >= 2) {
+                        titleValue = parts[0].trim();
+                        nameOnly = parts.slice(1).join('.').trim();
+                    }
+                }
+                
+                document.getElementById('firstName').value = nameOnly;
+                document.getElementById('title').value = titleValue;
                 document.getElementById('role').value = therapist.role;
                 document.getElementById('experience').value = therapist.experience;
                 document.getElementById('branch').value = therapist.branch;
                 document.getElementById('status').value = therapist.status;
+                
 
                 // Handle multiple select for specialties
                 const specialtiesSelect = document.getElementById('specialties');
@@ -989,17 +1063,54 @@ $activeRoute = 'admin.therapist';
     window.handleFormSubmit = function(e) {
         e.preventDefault();
 
+        // Validate required fields
+        const firstName = document.getElementById('firstName').value.trim();
+        const title = document.getElementById('title').value;
+        const role = document.getElementById('role').value;
+        const experience = document.getElementById('experience').value;
+        const branch = document.getElementById('branch').value;
+        const status = document.getElementById('status').value;
+        const specialties = Array.from(document.getElementById('specialties').selectedOptions).map(o => o.value);
+
+        if (!firstName) {
+            showNotification('Name is required', 'error');
+            return;
+        }
+        if (!title) {
+            showNotification('Title/Prefix is required', 'error');
+            return;
+        }
+        if (!role) {
+            showNotification('Role is required', 'error');
+            return;
+        }
+        if (!experience) {
+            showNotification('Experience is required', 'error');
+            return;
+        }
+        if (!branch) {
+            showNotification('Branch is required', 'error');
+            return;
+        }
+        if (!status) {
+            showNotification('Status is required', 'error');
+            return;
+        }
+        if (specialties.length === 0) {
+            showNotification('At least one specialty is required', 'error');
+            return;
+        }
+
         const formData = new FormData();
-        formData.append('first_name', document.getElementById('firstName').value.trim());
-        formData.append('last_name', document.getElementById('lastName').value.trim());
-        formData.append('title', document.getElementById('title').value);
-        formData.append('role', document.getElementById('role').value);
-        formData.append('experience', document.getElementById('experience').value);
-        formData.append('branch', document.getElementById('branch').value);
-        formData.append('status', document.getElementById('status').value);
+        formData.append('first_name', firstName);
+        formData.append('title', title);
+        formData.append('role', role);
+        formData.append('experience', experience);
+        formData.append('branch', branch);
+        formData.append('status', status);
+        
         
         // Handle specialties array
-        const specialties = Array.from(document.getElementById('specialties').selectedOptions).map(o => o.value);
         specialties.forEach(specialty => {
             formData.append('specialties[]', specialty);
         });
@@ -1047,16 +1158,29 @@ $activeRoute = 'admin.therapist';
         Array.from(document.getElementById('specialties').options).forEach(option => {
             option.selected = false;
         });
-        // Image preview reset removed
     }
 
     // Modal management
     window.openModal = function(modalId) {
-        document.getElementById(modalId).style.display = 'flex';
+        console.log('Opening modal:', modalId);
+        const modal = document.getElementById(modalId);
+        if (modal) {
+            modal.style.display = 'flex';
+            console.log('Modal display set to flex');
+            // Force focus on modal to ensure it's interactive
+            modal.focus();
+        } else {
+            console.error('Modal not found:', modalId);
+        }
     }
 
     window.closeModal = function(modalId) {
-        document.getElementById(modalId).style.display = 'none';
+        console.log('Closing modal:', modalId);
+        const modal = document.getElementById(modalId);
+        if (modal) {
+            modal.style.display = 'none';
+            console.log('Modal closed successfully');
+        }
         if (modalId === 'therapistModal') {
             resetForm();
             currentEditId = null;
@@ -1100,9 +1224,13 @@ $activeRoute = 'admin.therapist';
         }, 5000);
     }
 
-    // Close modals when clicking outside
+    // Close modals when clicking outside (disabled for therapist forms)
     document.addEventListener('click', (e) => {
         if (e.target.classList.contains('modal')) {
+            // Don't close therapist modal when clicking outside
+            if (e.target.id === 'therapistModal') {
+                return;
+            }
             e.target.style.display = 'none';
         }
     });

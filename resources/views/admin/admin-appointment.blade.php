@@ -250,9 +250,9 @@ $activeRoute = 'admin.appointment';
                                     <td class="px-2 sm:px-3 lg:px-6 py-3 sm:py-4 whitespace-nowrap">
                                         <div class="text-xs sm:text-sm text-gray-900">{{ $appointment['service'] }}</div>
                                         <div class="text-xs text-gray-500">{{ $appointment['hours'] * 60 }} min</div>
-                                        <div class="text-xs text-gray-500 sm:hidden">Ms. {{ $appointment['therapist'] }}</div>
+                                        <div class="text-xs text-gray-500 sm:hidden">{{ $appointment['therapist'] }}</div>
                                     </td>
-                                    <td class="px-2 sm:px-3 lg:px-6 py-3 sm:py-4 whitespace-nowrap text-xs sm:text-sm text-gray-900 hidden sm:table-cell">{{ 'Ms. ' . $appointment['therapist'] }}</td>
+                                    <td class="px-2 sm:px-3 lg:px-6 py-3 sm:py-4 whitespace-nowrap text-xs sm:text-sm text-gray-900 hidden sm:table-cell">{{ $appointment['therapist'] }}</td>
                                     <td class="px-2 sm:px-3 lg:px-6 py-3 sm:py-4 whitespace-nowrap text-xs sm:text-sm text-gray-900">
                                         <div>{{ \Carbon\Carbon::parse($appointment['date'])->format('M d, Y') }}</div>
                                         <div class="text-xs text-gray-500">{{ \Carbon\Carbon::parse($appointment['time'])->format('g:i A') }}</div>
@@ -317,7 +317,7 @@ $activeRoute = 'admin.appointment';
                                     <div class="text-xs sm:text-sm text-gray-900">{{ $appointment['service'] }}</div>
                                     <div class="text-xs text-gray-500">{{ $appointment['hours'] * 60 }} min</div>
                                 </td>
-                                <td class="px-3 py-4 whitespace-nowrap text-xs sm:text-sm text-gray-900 sm:px-6">{{ 'Ms. ' . $appointment['therapist'] }}</td>
+                                <td class="px-3 py-4 whitespace-nowrap text-xs sm:text-sm text-gray-900 sm:px-6">{{ $appointment['therapist'] }}</td>
                                 <td class="px-3 py-4 whitespace-nowrap text-xs sm:text-sm text-gray-900 sm:px-6">
                                     <div>{{ \Carbon\Carbon::parse($appointment['date'])->format('M d, Y') }}</div>
                                     <div class="text-xs text-gray-500">{{ \Carbon\Carbon::parse($appointment['time'])->format('g:i A') }}</div>
@@ -380,7 +380,7 @@ $activeRoute = 'admin.appointment';
                                     <div class="text-xs sm:text-sm text-gray-900">{{ $appointment['service'] }}</div>
                                     <div class="text-xs text-gray-500">{{ $appointment['hours'] * 60 }} min</div>
                                 </td>
-                                <td class="px-3 py-4 whitespace-nowrap text-xs sm:text-sm text-gray-900 sm:px-6">{{ 'Ms. ' . $appointment['therapist'] }}</td>
+                                <td class="px-3 py-4 whitespace-nowrap text-xs sm:text-sm text-gray-900 sm:px-6">{{ $appointment['therapist'] }}</td>
                                 <td class="px-3 py-4 whitespace-nowrap text-xs sm:text-sm text-gray-900 sm:px-6">
                                     <div>{{ \Carbon\Carbon::parse($appointment['date'])->format('M d, Y') }}</div>
                                     <div class="text-xs text-gray-500">{{ \Carbon\Carbon::parse($appointment['time'])->format('g:i A') }}</div>
@@ -443,7 +443,7 @@ $activeRoute = 'admin.appointment';
                                     <div class="text-xs sm:text-sm text-gray-900">{{ $appointment['service'] }}</div>
                                     <div class="text-xs text-gray-500">{{ $appointment['hours'] * 60 }} min</div>
                                 </td>
-                                <td class="px-3 py-4 whitespace-nowrap text-xs sm:text-sm text-gray-900 sm:px-6">{{ 'Ms. ' . $appointment['therapist'] }}</td>
+                                <td class="px-3 py-4 whitespace-nowrap text-xs sm:text-sm text-gray-900 sm:px-6">{{ $appointment['therapist'] }}</td>
                                 <td class="px-3 py-4 whitespace-nowrap text-xs sm:text-sm text-gray-900 sm:px-6">
                                     <div>{{ \Carbon\Carbon::parse($appointment['date'])->format('M d, Y') }}</div>
                                     <div class="text-xs text-gray-500">{{ \Carbon\Carbon::parse($appointment['time'])->format('g:i A') }}</div>
@@ -746,14 +746,14 @@ function viewAppointment(appointmentId) {
                     <p><span class="font-medium">Service:</span> ${appointment.service}</p>
                     <p><span class="font-medium">Duration:</span> ${appointment.hours} hours</p>
                     <p><span class="font-medium">Pax:</span> ${appointment.pax || 1} person(s)</p>
-                    <p><span class="font-medium">Therapist:</span> Ms. ${appointment.therapist}</p>
+                    <p><span class="font-medium">Therapist:</span> ${appointment.therapist}</p>
                 </div>
                 
                 <div class="bg-gray-100 p-3 rounded-lg">
                     <h4 class="font-semibold text-gray-700 mb-2">Payment Details</h4>
                     <p><span class="font-medium">Base Service:</span> ₱1,000</p>
                     ${hours > 2 ? `<p><span class="font-medium">Duration (${hours}h):</span> ₱500</p>` : ''}
-                    <p class="border-t pt-2 mt-2"><span class="font-bold text-lg">Total Amount:</span> <span class="font-bold text-lg text-green-600">${formatCurrency(totalCost)}</span></p>
+                    <p class="border-t pt-2 mt-2"><span class="font-bold text-lg">Total Amount:</span> <span class="font-bold text-lg text-black">${formatCurrency(totalCost)}</span></p>
                 </div>
             </div>
             

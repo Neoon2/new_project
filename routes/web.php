@@ -84,6 +84,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::get('/reports/chart-data', [AdminController::class, 'getChartData'])->name('admin.reports.chart-data');
     Route::get('/reports/services-data', [AdminController::class, 'getServicesData'])->name('admin.reports.services-data');
     Route::get('/dashboard/weekly-appointments', [AdminController::class, 'getWeeklyAppointmentData'])->name('admin.dashboard.weekly-appointments');
+    Route::get('/dashboard/services-data', [AdminController::class, 'getDashboardServicesData'])->name('admin.dashboard.services-data');
+    Route::get('/admin/dashboard/therapist-quota', [AdminController::class, 'getTodayTherapistQuota'])->name('admin.dashboard.therapist-quota');
+    Route::get('/admin/dashboard/weekly-data', [AdminController::class, 'getWeeklyAppointmentData'])->name('admin.dashboard.weekly-data');
     
     // Appointment status update route
     Route::put('/appointments/{appointment}/status', [AdminController::class, 'updateAppointmentStatus'])->name('admin.appointments.update-status');

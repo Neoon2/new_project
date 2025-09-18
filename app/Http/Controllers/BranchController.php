@@ -13,7 +13,7 @@ class BranchController extends Controller
     {
         $branches = [
             ['value' => 'pampanga', 'label' => 'Pampanga'],
-            ['value' => 'sanrafael-baliuag', 'label' => 'San Rafael Baliuag'],
+            ['value' => 'sanrafael', 'label' => 'San Rafael - Bulacan'],
             ['value' => 'baguio', 'label' => 'Baguio'],
             ['value' => 'tagaytay', 'label' => 'Tagaytay'],
             ['value' => 'bataan', 'label' => 'Bataan'],

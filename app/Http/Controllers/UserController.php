@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Appointment;
 use App\Models\Service;
+use App\Models\Therapist;
 use Illuminate\Http\Request;
 
 class UserController extends Controller
@@ -19,17 +20,27 @@ class UserController extends Controller
         $Cancelled = Appointment::where('user_id', auth()->id())->where('status', 'cancelled')->count();
         $Completed = Appointment::where('user_id', auth()->id())->where('status', 'completed')->count();
         
-        // Get bookings organized by status with service names
+        // Get bookings organized by status with service and therapist names
         $PendingBookings = Appointment::where('user_id', auth()->id())
             ->where('status', 'pending')
             ->orderBy('date', 'desc')
             ->orderBy('time', 'desc')
             ->get()
             ->map(function ($booking) {
+                // Resolve service name
                 if (is_numeric($booking->service)) {
                     $service = \App\Models\Service::find($booking->service);
                     $booking->service = $service ? $service->name : 'Service ID: ' . $booking->service;
                 }
+                
+                // Resolve therapist name
+                if (is_numeric($booking->therapist)) {
+                    $therapist = Therapist::find($booking->therapist);
+                    $booking->therapist = $therapist ? $therapist->full_name : 'Not Assigned';
+                } elseif (empty($booking->therapist)) {
+                    $booking->therapist = 'Not Assigned';
+                }
+                
                 return $booking;
             });
             
@@ -39,10 +50,20 @@ class UserController extends Controller
             ->orderBy('time', 'desc')
             ->get()
             ->map(function ($booking) {
+                // Resolve service name
                 if (is_numeric($booking->service)) {
                     $service = \App\Models\Service::find($booking->service);
                     $booking->service = $service ? $service->name : 'Service ID: ' . $booking->service;
                 }
+                
+                // Resolve therapist name
+                if (is_numeric($booking->therapist)) {
+                    $therapist = Therapist::find($booking->therapist);
+                    $booking->therapist = $therapist ? $therapist->full_name : 'Not Assigned';
+                } elseif (empty($booking->therapist)) {
+                    $booking->therapist = 'Not Assigned';
+                }
+                
                 return $booking;
             });
             
@@ -52,10 +73,20 @@ class UserController extends Controller
             ->orderBy('time', 'desc')
             ->get()
             ->map(function ($booking) {
+                // Resolve service name
                 if (is_numeric($booking->service)) {
                     $service = \App\Models\Service::find($booking->service);
                     $booking->service = $service ? $service->name : 'Service ID: ' . $booking->service;
                 }
+                
+                // Resolve therapist name
+                if (is_numeric($booking->therapist)) {
+                    $therapist = Therapist::find($booking->therapist);
+                    $booking->therapist = $therapist ? $therapist->full_name : 'Not Assigned';
+                } elseif (empty($booking->therapist)) {
+                    $booking->therapist = 'Not Assigned';
+                }
+                
                 return $booking;
             });
             
@@ -65,10 +96,20 @@ class UserController extends Controller
             ->orderBy('time', 'desc')
             ->get()
             ->map(function ($booking) {
+                // Resolve service name
                 if (is_numeric($booking->service)) {
                     $service = \App\Models\Service::find($booking->service);
                     $booking->service = $service ? $service->name : 'Service ID: ' . $booking->service;
                 }
+                
+                // Resolve therapist name
+                if (is_numeric($booking->therapist)) {
+                    $therapist = Therapist::find($booking->therapist);
+                    $booking->therapist = $therapist ? $therapist->full_name : 'Not Assigned';
+                } elseif (empty($booking->therapist)) {
+                    $booking->therapist = 'Not Assigned';
+                }
+                
                 return $booking;
             });
 

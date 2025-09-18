@@ -1,7 +1,7 @@
 @extends('admin.layouts.app')
 
 @php
-$activeRoute = 'admin.backup';
+$activeRoute = 'admin.chatbot';
 @endphp
 
 @section('content')
@@ -121,6 +121,13 @@ $activeRoute = 'admin.backup';
         background: #b91c1c;
         transform: translateY(-1px);
         box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4);
+    }
+
+    /* CSS Variables */
+    :root {
+        --surface: #ffffff;
+        --border: #e5e7eb;
+        --muted: #6b7280;
     }
 
     /* Scoped styles for the Chatbot interface */
@@ -390,10 +397,11 @@ $activeRoute = 'admin.backup';
         position: fixed;
         inset: 0;
         display: none;
-        z-index: 50;
+        z-index: 9999;
         background: rgba(0, 0, 0, .28);
         padding: 20px;
         overflow-y: auto;
+        pointer-events: auto;
     }
 
     .modal-dialog {
@@ -405,6 +413,9 @@ $activeRoute = 'admin.backup';
         box-shadow: 0 12px 30px rgba(0, 0, 0, .12);
         overflow: hidden;
         width: 100%;
+        pointer-events: auto;
+        z-index: 10000;
+        position: relative;
     }
 
     .modal-header {
@@ -446,6 +457,18 @@ $activeRoute = 'admin.backup';
         font-family: inherit;
         font-size: 14px;
         box-sizing: border-box;
+        pointer-events: auto;
+        z-index: 1;
+        position: relative;
+        background: #fff;
+        cursor: text;
+    }
+    
+    .form-row input:focus,
+    .form-row textarea:focus {
+        outline: none;
+        border-color: #19c37d;
+        box-shadow: 0 0 0 2px rgba(25, 195, 125, 0.2);
     }
 
     .form-row textarea {
@@ -613,7 +636,7 @@ $activeRoute = 'admin.backup';
 <!-- Add FAQ Modal -->
 <div class="modal" id="faqModal" aria-hidden="true" role="dialog" aria-modal="true">
     <div class="modal-dialog" role="document">
-        <form id="faqForm">
+        <form id="faqForm" onsubmit="return false;">
             <div class="modal-header">
                 <div class="modal-title">Add FAQ</div>
                 <button type="button" class="close-x" data-close aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
@@ -747,7 +770,8 @@ $activeRoute = 'admin.backup';
                 const response = await fetch('/admin/faqs', {
                     headers: {
                         'Accept': 'application/json',
-                        'X-Requested-With': 'XMLHttpRequest'
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
                     }
                 });
                 
@@ -756,9 +780,11 @@ $activeRoute = 'admin.backup';
                 }
                 
                 const data = await response.json();
+                console.log('FAQs loaded successfully:', data);
                 return data;
             } catch (error) {
                 console.error('Error loading FAQs:', error);
+                showNotification('Failed to load FAQs. Please refresh the page.', 'error');
                 return [];
             }
         }
@@ -815,15 +841,23 @@ $activeRoute = 'admin.backup';
         }
 
         async function initializeFAQs() {
+            console.log('Initializing FAQs...');
             try {
+                // Show loading state
+                if (list) {
+                    list.innerHTML = '<li style="color: #666; text-align: center; padding: 20px;"><i class="fa-solid fa-spinner fa-spin"></i> Loading FAQs...</li>';
+                }
+                
                 faqs = await loadFAQs();
+                console.log('FAQs initialized:', faqs);
                 renderFAQs();
             } catch (error) {
                 console.error('Failed to initialize FAQs:', error);
                 // Show error message to user
                 if (list) {
-                    list.innerHTML = '<li style="color: red; text-align: center; padding: 20px;">Failed to load FAQs. Please refresh the page.</li>';
+                    list.innerHTML = '<li style="color: red; text-align: center; padding: 20px;"><i class="fa-solid fa-exclamation-triangle"></i> Failed to load FAQs. <button onclick="initializeFAQs()" style="color: blue; text-decoration: underline; border: none; background: none; cursor: pointer;">Click to retry</button></li>';
                 }
+                showNotification('Failed to initialize chatbot. Please check your connection.', 'error');
             }
         }
 
@@ -998,6 +1032,31 @@ $activeRoute = 'admin.backup';
             if (e.target === modal) closeModal();
         });
 
+        // Prevent modal content clicks from bubbling up
+        modal?.querySelector('.modal-dialog')?.addEventListener('click', (e) => {
+            e.stopPropagation();
+        });
+
+        // Ensure input fields are properly interactive
+        questionInput?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            questionInput.focus();
+        });
+
+        answerInput?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            answerInput.focus();
+        });
+
+        // Add focus handlers to ensure inputs work properly
+        questionInput?.addEventListener('focus', () => {
+            console.log('Question input focused');
+        });
+
+        answerInput?.addEventListener('focus', () => {
+            console.log('Answer input focused');
+        });
+
         // Close modal with Escape key
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape' && modal?.style.display === 'block') {
@@ -1016,20 +1075,50 @@ $activeRoute = 'admin.backup';
             }
         });
 
+        // Test function to manually test form submission
+        window.testFormSubmit = function() {
+            console.log('Testing form submission...');
+            const testEvent = new Event('submit', { bubbles: true, cancelable: true });
+            form?.dispatchEvent(testEvent);
+        };
+
+        // Test function to check input field functionality
+        window.testInputs = function() {
+            console.log('Testing input fields...');
+            console.log('Question input:', questionInput);
+            console.log('Answer input:', answerInput);
+            console.log('Modal display:', modal?.style.display);
+            
+            if (questionInput) {
+                questionInput.focus();
+                questionInput.value = 'Test Question';
+            }
+            if (answerInput) {
+                answerInput.focus();
+                answerInput.value = 'Test Answer';
+            }
+        };
+
         // Make functions globally accessible
         window.showFAQDeletePopup = showFAQDeletePopup;
         window.hideFAQDeletePopup = hideFAQDeletePopup;
+        window.initializeFAQs = initializeFAQs;
 
         // Handle form submission
         form?.addEventListener('submit', async (e) => {
             e.preventDefault();
+            e.stopPropagation();
+            console.log('Form submitted - preventDefault called');
 
             const question = questionInput?.value?.trim();
             const answer = answerInput?.value?.trim();
 
+            console.log('Form data:', { question, answer, editTarget });
+            
             if (!question || !answer) {
+                console.error('Validation failed - missing question or answer');
                 showNotification('Please fill in both question and answer fields.', 'error');
-                return;
+                return false;
             }
 
             const faqData = {
@@ -1040,23 +1129,29 @@ $activeRoute = 'admin.backup';
             };
 
             try {
+                console.log('Saving FAQ:', faqData);
+                
                 if (editTarget) {
                     // Update existing FAQ
                     const result = await saveFAQ(faqData, true, editTarget);
+                    console.log('Update result:', result);
                     
                     // Update local array
                     const faqIndex = faqs.findIndex(f => f.id === editTarget);
                     if (faqIndex !== -1) {
-                        faqs[faqIndex] = { ...faqs[faqIndex], ...faqData };
+                        faqs[faqIndex] = { ...faqs[faqIndex], ...faqData, id: editTarget };
                     }
                     
                     showNotification('FAQ updated successfully!', 'success');
                 } else {
                     // Add new FAQ
                     const result = await saveFAQ(faqData, false);
+                    console.log('Create result:', result);
                     
                     // Add to local array
-                    faqs.unshift(result.data);
+                    if (result && result.data) {
+                        faqs.unshift(result.data);
+                    }
                     
                     showNotification('FAQ created successfully!', 'success');
                 }
@@ -1068,6 +1163,7 @@ $activeRoute = 'admin.backup';
                 showInQuickChat(question, answer);
                 
             } catch (error) {
+                console.error('Error saving FAQ:', error);
                 showNotification('Failed to save FAQ. Please try again.', 'error');
             }
         });

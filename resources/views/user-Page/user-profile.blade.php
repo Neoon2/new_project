@@ -534,25 +534,44 @@
 
     // Action button functions
     function viewBooking(bookingId) {
+      console.log('viewBooking called with ID:', bookingId);
       currentBookingId = bookingId;
+      
+      // Add CSRF token to headers
+      const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+      
       // Fetch booking details via AJAX
-      fetch(`/booking/${bookingId}/details`)
-        .then(response => response.json())
+      fetch(`/booking/${bookingId}/details`, {
+        method: 'GET',
+        headers: {
+          'X-CSRF-TOKEN': csrfToken,
+          'Accept': 'application/json',
+          'Content-Type': 'application/json'
+        }
+      })
+        .then(response => {
+          console.log('Response status:', response.status);
+          return response.json();
+        })
         .then(data => {
+          console.log('Response data:', data);
           if (data.success) {
             displayBookingDetails(data.booking);
             document.getElementById('viewBookingModal').classList.remove('hidden');
           } else {
-            alert('Error loading booking details');
+            console.error('Server error:', data.message);
+            alert('Error loading booking details: ' + (data.message || 'Unknown error'));
           }
         })
         .catch(error => {
-          console.error('Error:', error);
-          alert('Error loading booking details');
+          console.error('Network error:', error);
+          alert('Error loading booking details: ' + error.message);
         });
     }
 
     function displayBookingDetails(booking) {
+      console.log('Displaying booking details:', booking);
+      
       // Calculate pricing - Match customer booking summary logic
       const hours = parseInt(booking.hours) || 0;
       const pax = parseInt(booking.pax) || 0;
@@ -568,45 +587,58 @@
       // Format currency
       const formatCurrency = (amount) => `₱${amount.toLocaleString('en-PH')}`;
       
+      // Handle address display
+      const address = booking.type === 'home' ? 
+        (booking.home_address || 'Not specified') : 
+        (booking.hotel_address || 'Not specified');
+      
       const detailsHtml = `
         <div class="space-y-4">
           <div class="grid grid-cols-2 gap-4">
             <div>
               <label class="block text-sm font-medium text-gray-700">Service</label>
-              <p class="text-gray-900">${booking.service}</p>
+              <p class="text-gray-900">${booking.service || 'Not specified'}</p>
             </div>
             <div>
               <label class="block text-sm font-medium text-gray-700">Therapist</label>
-              <p class="text-gray-900">${booking.therapist || 'Not Assigned'}</p>
+              <p class="text-gray-900">${booking.therapist_name || 'Not Assigned'}</p>
             </div>
             <div>
               <label class="block text-sm font-medium text-gray-700">Date</label>
-              <p class="text-gray-900">${new Date(booking.date).toLocaleDateString()}</p>
+              <p class="text-gray-900">${booking.date ? new Date(booking.date).toLocaleDateString() : 'Not specified'}</p>
             </div>
             <div>
               <label class="block text-sm font-medium text-gray-700">Time</label>
-              <p class="text-gray-900">${booking.time}</p>
+              <p class="text-gray-900">${booking.time || 'Not specified'}</p>
             </div>
             <div>
               <label class="block text-sm font-medium text-gray-700">Duration</label>
-              <p class="text-gray-900">${booking.hours} hours</p>
+              <p class="text-gray-900">${booking.hours || 0} hours</p>
             </div>
             <div>
               <label class="block text-sm font-medium text-gray-700">Pax</label>
-              <p class="text-gray-900">${booking.pax} person(s)</p>
+              <p class="text-gray-900">${booking.pax || 0} person(s)</p>
             </div>
             <div>
               <label class="block text-sm font-medium text-gray-700">Branch</label>
-              <p class="text-gray-900">${booking.branch}</p>
+              <p class="text-gray-900">${booking.branch || 'Not specified'}</p>
             </div>
             <div>
               <label class="block text-sm font-medium text-gray-700">Contact</label>
-              <p class="text-gray-900">${booking.contact_number}</p>
+              <p class="text-gray-900">${booking.contact_number || 'Not specified'}</p>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700">Status</label>
+              <p class="text-gray-900 capitalize">${booking.status || 'Unknown'}</p>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700">Type</label>
+              <p class="text-gray-900 capitalize">${booking.type || 'Not specified'}</p>
             </div>
           </div>
           <div>
             <label class="block text-sm font-medium text-gray-700">Address</label>
-            <p class="text-gray-900">${booking.type === 'home' ? booking.home_address : booking.hotel_address}</p>
+            <p class="text-gray-900">${address}</p>
           </div>
           ${booking.landmark ? `
           <div>
@@ -636,7 +668,14 @@
           </div>
         </div>
       `;
-      document.getElementById('bookingDetails').innerHTML = detailsHtml;
+      
+      const bookingDetailsElement = document.getElementById('bookingDetails');
+      if (bookingDetailsElement) {
+        bookingDetailsElement.innerHTML = detailsHtml;
+        console.log('Booking details HTML updated');
+      } else {
+        console.error('bookingDetails element not found');
+      }
     }
 
     function rescheduleBooking(bookingId) {

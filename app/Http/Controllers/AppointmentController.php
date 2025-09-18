@@ -22,9 +22,17 @@ class AppointmentController extends Controller
             'branch' => 'nullable|string|max:100',
             'therapist' => 'nullable|string|max:100',
         ]);
-        // Store the appointment data in the database
 
         $user = Auth::user();
+        
+        // Check for existing pending or ongoing appointments
+        $existingAppointment = Appointment::where('user_id', $user->id)
+            ->whereIn('status', ['pending', 'confirmed', 'ongoing'])
+            ->first();
+            
+        if ($existingAppointment) {
+            return redirect()->back()->with('warning', 'You already have a ' . $existingAppointment->status . ' appointment scheduled for ' . $existingAppointment->date . ' at ' . $existingAppointment->time . '. Please complete or cancel your current appointment before booking a new one.');
+        }
         
         // Get service name from service ID and increment booking count
         $serviceName = null;
@@ -75,8 +83,17 @@ class AppointmentController extends Controller
             'branch' => 'nullable|string|max:100',
             'therapist' => 'nullable|string|max:100',
         ]);
-        // Store the appointment data in the database
-       $user = Auth::user();
+
+        $user = Auth::user();
+        
+        // Check for existing pending or ongoing appointments
+        $existingAppointment = Appointment::where('user_id', $user->id)
+            ->whereIn('status', ['pending', 'confirmed', 'ongoing'])
+            ->first();
+            
+        if ($existingAppointment) {
+            return redirect()->back()->with('warning', 'You already have a ' . $existingAppointment->status . ' appointment scheduled for ' . $existingAppointment->date . ' at ' . $existingAppointment->time . '. Please complete or cancel your current appointment before booking a new one.');
+        }
         
         // Get service name from service ID and increment booking count
         $serviceName = null;
@@ -139,9 +156,30 @@ class AppointmentController extends Controller
             return response()->json(['success' => false, 'message' => 'Booking not found']);
         }
 
+        // Add therapist name to booking data
+        $bookingData = $booking->toArray();
+        
+        // Check if therapist field contains an ID (numeric) and fetch the actual name
+        if (!empty($booking->therapist)) {
+            if (is_numeric($booking->therapist)) {
+                // If it's an ID, fetch the therapist name from therapists table
+                $therapist = \App\Models\Therapist::find($booking->therapist);
+                if ($therapist) {
+                    $bookingData['therapist_name'] = $therapist->first_name;
+                } else {
+                    $bookingData['therapist_name'] = 'Therapist Not Found';
+                }
+            } else {
+                // If it's already a name string, use it directly
+                $bookingData['therapist_name'] = $booking->therapist;
+            }
+        } else {
+            $bookingData['therapist_name'] = 'Not Assigned';
+        }
+
         return response()->json([
             'success' => true,
-            'booking' => $booking
+            'booking' => $bookingData
         ]);
     }
 

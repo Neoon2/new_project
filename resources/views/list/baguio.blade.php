@@ -48,7 +48,7 @@
       gap: 20px;
     }
 
-                .therapist-card::before {
+    .therapist-card::before {
       content: '';
       position: absolute;
       top: 0;
@@ -367,17 +367,22 @@
   </nav>
   <div class="therapist-container">
     <div class="area-header">
-      <h2>BAGUIO AREA</h2>
+      <h2>BAGUIO</h2>
+    </div>
+    <div class="mx-7 mt-4 mb-2">
+      <a href="javascript:history.back()" class="px-4 py-2 rounded-full bg-orange-500 hover:bg-orange-600 text-white text-sm flex items-center space-x-2 shadow-md transition-all duration-200 w-fit">
+        <i class="fas fa-arrow-left"></i>
+        <span>Go Back</span>
+      </a>
+    </div>
+    <div class="therapist-grid" id="therapistGrid">
+      <div class="loading-spinner">
+        <i class="fas fa-spinner fa-spin"></i>
+        <span style="margin-left: 10px;">Loading therapists...</span>
+      </div>
     </div>
   </div>
-  <div class="mx-7 mt-4 mb-2">
-    <a href="javascript:history.back()" class="px-4 py-2 rounded-full bg-orange-500 hover:bg-orange-600 text-white text-sm flex items-center space-x-2 shadow-md transition-all duration-200 w-fit">
-      <i class="fas fa-arrow-left"></i>
-      <span>Go Back</span>
-    </a>
-  </div>
-  <div class="therapist-grid" id="therapistGrid"></div>
-  </div>
+  </main>
   <!-- Footer -->
   <footer style="background: #f4811e; color: #fff; padding: 48px 0 0 0; margin-top: 0;">
     <div class="container" style="max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between;">

@@ -40,4 +40,9 @@ class Appointment extends Model
     {
         return $this->belongsTo(User::class, 'user_id', 'id');
     }
+
+    public function therapist()
+    {
+        return $this->belongsTo(Therapist::class, 'therapist', 'id');
+    }
 }

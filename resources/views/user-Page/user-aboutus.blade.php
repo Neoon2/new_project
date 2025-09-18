@@ -472,7 +472,7 @@
             </a>
           </div>
           <div style="flex: 0 0 auto; text-align: left; margin-left: 5px;">
-            <a href="service">
+            <a href="user-services">
               <button style="background: #f4811e; color: #fff; border: none; border-radius: 24px; padding: 12px 32px; font-size: 1.1rem; font-weight: 450; box-shadow: 0 2px 8px rgba(244,129,30,0.12); cursor: pointer;">
                 Explore All Our Services
               </button>
@@ -562,7 +562,7 @@
           </div>
         </div>
         <div class="services-feature-footer">
-          <a href="../user-Page/services.html" class="view-full-menu-btn">View Full Service Menu <span>&rarr;</span></a>
+          <a href="user-services" class="view-full-menu-btn">View Full Service Menu <span>&rarr;</span></a>
         </div>
       </div>
     </section>

@@ -147,12 +147,11 @@ class RegisteredUserController extends Controller
         // Log in the user
         Auth::login($user);
 
-        // Clear OTP session state
-        $request->session()->forget('otp_pending');
-        $request->session()->forget('otp_registration_user');
-        $request->session()->regenerate();
+        return redirect(route('user.homepage', absolute: false));
 
-        return redirect(route('user.homepage', absolute: false))->with('success', 'Registration successful! Welcome to our platform.');
+        Auth::login($user, true); // Enable remember me by default for better persistence
+        
+        return redirect(route('user.homepage', absolute: false))->with('success', 'Registration completed successfully! Welcome to our platform.');
     }
 
     /**

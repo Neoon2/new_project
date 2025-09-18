@@ -79,38 +79,55 @@ class TherapistController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'first_name' => 'required|string|max:255',
-            'last_name' => 'required|string|max:255',
             'title' => 'required|in:Mr,Ms',
             'role' => 'required|string|max:255',
             'specialties' => 'required|array',
-            'experience' => 'required|integer|min:0|max:50',
+            'experience' => 'required|integer|min:0|max:5',
             'branch' => 'required|string|max:255',
-            'status' => 'required|in:Available,In Session,Off Duty',
-            'phone' => 'nullable|string|max:20',
-            'email' => 'nullable|email|max:255',
-            'bio' => 'nullable|string|max:1000',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048'
+            'status' => 'required|in:Available,In Session,Off Duty'
         ]);
 
         if ($validator->fails()) {
+            \Log::error('Therapist store validation failed', [
+                'errors' => $validator->errors(),
+                'request_data' => $request->all()
+            ]);
             return response()->json([
                 'success' => false,
                 'errors' => $validator->errors()
             ], 422);
         }
 
-        $data = $request->all();
-        
-        // Handle image upload
-        if ($request->hasFile('image')) {
-            $imagePath = $request->file('image')->store('therapists', 'public');
-            $data['image_url'] = $imagePath;
+        try {
+            $data = $request->all();
+            
+            // Combine title and name for storage
+            if ($request->has('title') && $request->has('first_name')) {
+                $data['first_name'] = trim($request->title . '. ' . $request->first_name);
+            }
+            
+            // Add empty last_name since database requires it but we don't use it
+            $data['last_name'] = '';
+            
+            // Remove title from data since we're storing it combined with first_name
+            unset($data['title']);
+            
+            \Log::info('Creating therapist with data', $data);
+
+            $therapist = Therapist::create($data);
+        } catch (\Exception $e) {
+            \Log::error('Error creating therapist', [
+                'error' => $e->getMessage(),
+                'data' => $data ?? null
+            ]);
+            return response()->json([
+                'success' => false,
+                'message' => 'Error creating therapist: ' . $e->getMessage()
+            ], 500);
         }
 
-        $therapist = Therapist::create($data);
-
         // Log the activity
-        ActivityLogger::logCreate($therapist, "Created new therapist: {$therapist->title} {$therapist->first_name} {$therapist->last_name} for {$therapist->branch}");
+        ActivityLogger::logCreate($therapist, "Created new therapist: {$therapist->first_name} for {$therapist->branch}");
 
         return response()->json([
             'success' => true,
@@ -137,17 +154,12 @@ class TherapistController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'first_name' => 'required|string|max:255',
-            'last_name' => 'required|string|max:255',
             'title' => 'required|in:Mr,Ms',
             'role' => 'required|string|max:255',
             'specialties' => 'required|array',
-            'experience' => 'required|integer|min:0|max:50',
+            'experience' => 'required|integer|min:0|max:5',
             'branch' => 'required|string|max:255',
-            'status' => 'required|in:Available,In Session,Off Duty',
-            'phone' => 'nullable|string|max:20',
-            'email' => 'nullable|email|max:255',
-            'bio' => 'nullable|string|max:1000',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048'
+            'status' => 'required|in:Available,In Session,Off Duty'
         ]);
 
         if ($validator->fails()) {
@@ -160,21 +172,22 @@ class TherapistController extends Controller
         $oldValues = $therapist->toArray();
         $data = $request->all();
         
-        // Handle image upload
-        if ($request->hasFile('image')) {
-            // Delete old image if exists
-            if ($therapist->image_url && Storage::disk('public')->exists($therapist->image_url)) {
-                Storage::disk('public')->delete($therapist->image_url);
-            }
-            
-            $imagePath = $request->file('image')->store('therapists', 'public');
-            $data['image_url'] = $imagePath;
+        // Combine title and name for storage
+        if ($request->has('title') && $request->has('first_name')) {
+            $data['first_name'] = trim($request->title . '. ' . $request->first_name);
         }
+        
+        // Add empty last_name since database requires it but we don't use it
+        $data['last_name'] = '';
+        
+        // Remove title from data since we're storing it combined with first_name
+        unset($data['title']);
+        
 
         $therapist->update($data);
 
         // Log the activity
-        ActivityLogger::logUpdate($therapist, $oldValues, "Updated therapist: {$therapist->title} {$therapist->first_name} {$therapist->last_name}");
+        ActivityLogger::logUpdate($therapist, $oldValues, "Updated therapist: {$therapist->title} {$therapist->first_name}");
 
         return response()->json([
             'success' => true,
@@ -194,7 +207,7 @@ class TherapistController extends Controller
         }
 
         // Log the activity before deletion
-        ActivityLogger::logDelete($therapist, "Deleted therapist: {$therapist->title} {$therapist->first_name} {$therapist->last_name}");
+        ActivityLogger::logDelete($therapist, "Deleted therapist: {$therapist->title} {$therapist->first_name}");
 
         $therapist->delete();
 
@@ -221,9 +234,9 @@ class TherapistController extends Controller
         // Log the activity
         $action = $newStatus === 'Available' ? 'activate' : 'deactivate';
         if ($action === 'activate') {
-            ActivityLogger::logActivate($therapist, "Activated therapist: {$therapist->title} {$therapist->first_name} {$therapist->last_name}");
+            ActivityLogger::logActivate($therapist, "Activated therapist: {$therapist->title} {$therapist->first_name}");
         } else {
-            ActivityLogger::logDeactivate($therapist, "Deactivated therapist: {$therapist->title} {$therapist->first_name} {$therapist->last_name}");
+            ActivityLogger::logDeactivate($therapist, "Deactivated therapist: {$therapist->title} {$therapist->first_name}");
         }
 
         return response()->json([
@@ -286,11 +299,13 @@ class TherapistController extends Controller
                 'bataan' => 'Bataan',
                 'tagaytay' => 'Tagaytay',
                 'sanrafael' => 'San Rafael - Baliuag',
+                'sanrafael-baliuag' => 'San Rafael - Baliuag',
                 'tarlac' => 'Tarlac',
                 'launion' => 'La Union',
                 'vigan' => 'Vigan',
                 'dagupan' => 'Dagupan',
                 'makati' => 'Makati - Mandaluyong',
+                'makati-mandaluyong' => 'Makati - Mandaluyong',
                 'malolos' => 'Malolos',
                 'olongapo' => 'Olongapo',
                 'batangas' => 'Batangas',
@@ -309,7 +324,7 @@ class TherapistController extends Controller
             return [
                 'id' => $therapist->id,
                 'name' => $title . '. ' . strtoupper($therapist->first_name),
-                'full_name' => $therapist->first_name . ' ' . $therapist->last_name,
+                'full_name' => $therapist->first_name,
                 'rating' => 4.5, // Default rating
                 'specialties' => $therapist->specialties,
                 'experience' => $therapist->experience . ' YRS',
