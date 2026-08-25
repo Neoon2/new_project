@@ -14,8 +14,10 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('homepage');
+    return view('menu');
 })->name('homepage')->middleware('guest');
+
+Route::view('/menu', 'menu')->name('menu')->middleware('guest');
 
 Route::get('/service', [ServiceController::class, 'servicePage'])->name('show.service')->middleware('guest');
 Route::get('/aboutus', [UserController::class, 'showAboutUs'])->name('show.aboutus')->middleware('guest');
